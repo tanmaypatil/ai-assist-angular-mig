@@ -107,7 +107,7 @@ The migrated app must send the same requests, because parity tests compare them.
 | One employee | `GET /api/employees/E1003` (404 for an unknown ID) |
 | Update balance | `PATCH /api/employees/E1004 {balance}` |
 | My requests | `GET /api/leaves?empId=E1003&_sort=createdAt,id&_order=desc,desc&_page=1&_limit=5` |
-| Pending for a supervisor | `GET /api/leaves?supervisorId=E1001&status=Pending&_sort=from,id&_order=asc,asc&_page=1&_limit=5` |
+| Pending for a supervisor (newest submitted first) | `GET /api/leaves?supervisorId=E1001&status=Pending&_sort=createdAt,id&_order=desc,desc&_page=1&_limit=5` |
 | Badge count | Same filter with `_page=1&_limit=5`; count read from the `X-Total-Count` header |
 | Overlap check | `GET /api/leaves?empId=E1003&status=Pending&status=Approved` |
 | Profile's latest requests | `GET /api/leaves?empId=E1003&_sort=from&_order=desc&_limit=5` |
@@ -153,6 +153,7 @@ The migration must reproduce these exactly, not fix them. They belong in the gui
 - The balance check ignores the user's other pending requests; two pending requests can together exceed the balance.
 - Approving is two separate API calls (status, then balance) with no rollback.
 - Home (`/`) and unknown URLs redirect to `/apply`.
+- Approvals lists the most recently submitted request first (decided 19 Dec 2026), not the earliest leave date.
 - Recent actions skip a "viewed" action only when it repeats the latest one; other repeats are recorded.
 - The calendar shows Pending and Approved requests, plus the highlighted one whatever its status.
 - Switching user clears the Apply form and returns My requests to page 1.

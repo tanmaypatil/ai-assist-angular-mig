@@ -14,9 +14,9 @@ angular.module('leaveApp').factory('LeaveService', ['$http', '$q', '$rootScope',
       return paged({ empId: empId, _sort: 'createdAt,id', _order: 'desc,desc' }, page);
     }
 
-    // Pending requests of a supervisor's direct reports, earliest leave first.
+    // Pending requests of a supervisor's direct reports, most recently submitted first.
     function pendingFor(supervisorId, page) {
-      return paged({ supervisorId: supervisorId, status: 'Pending', _sort: 'from,id', _order: 'asc,asc' }, page);
+      return paged({ supervisorId: supervisorId, status: 'Pending', _sort: 'createdAt,id', _order: 'desc,desc' }, page);
     }
 
     function pendingCount(supervisorId) {
