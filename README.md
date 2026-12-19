@@ -67,7 +67,8 @@ legacy-app/     The AngularJS 1.8 app: plain script tags, no build step
 tools/          make-seed.js (generates sample data around any date), static-server.js (serves an app and
                 forwards /api to its own API), smoke-check.js (Phase 1 click-through check)
 docs/           migration-plan.md, discovery-and-decisions.md, flyio-deployment-and-demo.md,
-                legacy-walkthrough.md (technical walkthrough of the legacy app)
+                legacy-walkthrough.md (technical walkthrough of the legacy app),
+                progress-log.md (what was done and decided, session by session)
 ```
 
 ### Isolated backends
