@@ -1,5 +1,6 @@
 // Mock REST API for the leave app. One process per app, each with its own data file.
-//   node api/server.js --port 3001 --db api/data/legacy.json [--seed api/seed.demo.json]
+//   node api/server.js --port 3001 --db api/data/legacy.json [--seed api/seed.demo.json] [--fresh]
+// Data in the --db file is kept between restarts; --fresh or POST /reset puts the seed back.
 // Routes (json-server): /employees, /leaves, /actions, with _page/_limit/_sort/_order and filters.
 // Extra: POST /reset copies the seed over this instance's data file. GET /meta tells which "today" the data is built around.
 const fs = require('fs');
@@ -15,8 +16,14 @@ const dbFile = path.resolve(arg('db', process.env.DB_FILE || path.join(__dirname
 const seedFile = path.resolve(arg('seed', process.env.SEED_FILE || path.join(__dirname, 'seed.json')));
 
 const seed = () => JSON.parse(fs.readFileSync(seedFile, 'utf8'));
+
+// Keep the data from the last run, so a restart does not lose requests made in the app.
+// Start from the seed only when there is no data file yet, or when --fresh is given.
+// Tests do not depend on this: they call POST /reset before every test.
+const readable = (file) => { try { JSON.parse(fs.readFileSync(file, 'utf8')); return true; } catch (e) { return false; } };
+const fresh = process.argv.includes('--fresh') || !readable(dbFile);
 fs.mkdirSync(path.dirname(dbFile), { recursive: true });
-fs.writeFileSync(dbFile, JSON.stringify(seed(), null, 2)); // every start begins from the seed
+if (fresh) { fs.writeFileSync(dbFile, JSON.stringify(seed(), null, 2)); }
 
 const server = jsonServer.create();
 const router = jsonServer.router(dbFile);
@@ -39,4 +46,8 @@ server.post('/leaves', (req, res, next) => {
 });
 
 server.use(router);
-server.listen(port, '0.0.0.0', () => console.log(`API on :${port} using ${dbFile}, seed ${path.basename(seedFile)} (today = ${seed().meta.today})`));
+server.listen(port, '0.0.0.0', () => {
+  const today = (router.db.get('meta').value() || {}).today;
+  console.log(`API on :${port}, data ${path.relative(process.cwd(), dbFile)} ` +
+    `(${fresh ? 'fresh from ' + path.basename(seedFile) : 'kept from last run'}, built around ${today})`);
+});

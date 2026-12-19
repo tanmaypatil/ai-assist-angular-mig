@@ -9,11 +9,11 @@ flowchart LR
   B[Browser] -->|"/apply, /employees/E1003, ..."| S["Static server :8080<br/>tools/static-server.js<br/>(nginx on Fly.io)"]
   S -->|"files from legacy-app/<br/>unknown paths -> index.html"| B
   S -->|"/api/* forwarded,<br/>/api prefix stripped"| A["Mock API :3001<br/>api/server.js (json-server)"]
-  A --> D[("api/data/legacy.json<br/>copied from api/seed.json<br/>on start and POST /reset")]
+  A --> D[("api/data/legacy.json<br/>kept between restarts;<br/>POST /reset restores api/seed.json")]
 ```
 
 - **Static server.** Serves the app's files, forwards `/api/*` to this app's API, and returns `index.html` for any other path, so deep links like `/employees/E1003` load.
-- **Mock API.** json-server 0.17 over a JSON file. Additions in `api/server.js`: `POST /reset` restores the seed, new leave requests get the next readable ID (`L051`, `L052`, ...), and `--seed` picks the data file. `GET /meta` returns the date the data was built around.
+- **Mock API.** json-server 0.17 over a JSON file. Additions in `api/server.js`: `POST /reset` restores the seed, new leave requests get the next readable ID (`L051`, `L052`, ...), `--seed` picks the sample data, and data is kept between restarts (`--fresh` or `POST /reset` restores the sample data). `GET /meta` returns the date the data was built around.
 - **Sample data.** `tools/make-seed.js --today <date|today>` builds the same people and pattern of requests around any date. The committed `api/seed.json` is built around 2 March 2026 for repeatable tests; `npm run start:legacy:demo` builds data around the real date for demos.
 - **Isolation.** The modern app will get its own API instance on `:3002` with its own data file, started from the same seed.
 

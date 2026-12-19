@@ -53,7 +53,11 @@ npm run api:legacy -- --seed api/seed.demo.json     # in one terminal
 npm run legacy                                      # in another
 ```
 
-The API reports which date its data was built for at `http://localhost:8080/api/meta`. Reset the data at any time with `curl -X POST http://localhost:3001/reset`; every API restart also starts from the seed.
+**Your changes are kept.** Requests, approvals and recent actions you make in the app survive stopping and restarting it. Test data and demo data are kept in separate files (`api/data/legacy.json` and `api/data/legacy.demo.json`), so switching between the two never mixes them.
+
+**To start clean,** with the app running: `npm run reset:legacy`. The tests reset the data themselves before every test.
+
+The API reports which date its data was built for at `http://localhost:8080/api/meta`.
 
 ## Repository layout
 
