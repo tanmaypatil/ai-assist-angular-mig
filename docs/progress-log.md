@@ -65,12 +65,12 @@ Hard-rule ideas collected for the migration guide:
 - Every business rule lives in `leave.rules.ts`; none inside components.
 - Every `subscribe()` uses `takeUntilDestroyed()` or is replaced by the `async` pipe.
 
-### Open decisions
+### Late decision
 
-- Convert the status badge to AngularJS `.component()` with lifecycle hooks, so the legacy app contains both directive styles found in real code. Recommended: yes.
+- **Status badge converted to AngularJS `.component()`** with `$onInit` and `$onChanges`, so the legacy app contains both directive styles found in real code. All 58 tests still pass (54 functional, 4 parity).
 
 ### Next session
 
-1. Code review stops 6 and 7 (filters and events; the digest cycle), then the `.component()` decision.
+1. Code review stops 6 and 7 (filters and events; the digest cycle).
 2. Interactive review of the Playwright tests: config, fixtures, page objects, one spec line by line, parity.
 3. Phase 3: discovery questionnaire, decision register, migration guide.

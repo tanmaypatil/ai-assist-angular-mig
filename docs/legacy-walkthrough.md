@@ -40,7 +40,7 @@ flowchart LR
 | `js/services/http-error.interceptor.js` | `$http` interceptor (`responseError`), `$httpProvider`, `$qProvider` | App-wide error banner for any failed request; `expectedErrors` config lets a request opt out (404 for an unknown employee) | `HttpInterceptorFn` registered with `provideHttpClient(withInterceptors([...]))`; banner in a small service |
 | `js/services/breadcrumb.service.js` | Factory, `$rootScope` | Build trail from route, override last label | Service fed by router events and route `data` |
 | `js/filters/working-days.filter.js` | Filter | `{{ from \| workingDays:to }}` | Pure pipe calling `leave.rules.ts` |
-| `js/directives/leave-status-badge.directive.js` | Element directive, isolate scope | Coloured status label | Standalone component, `@Input` |
+| `js/directives/leave-status-badge.directive.js` | `.component()` (AngularJS 1.5+ style) with `bindings`, `$onInit`, `$onChanges` | Coloured status label | Standalone component, `@Input`, `ngOnInit`, `ngOnChanges` |
 | `js/directives/pager.directive.js` | Element directive, `templateUrl`, `&` callback | Reusable pagination | Standalone component, `@Input` and `@Output` |
 | `js/directives/side-nav.directive.js` | Directive with its own controller (`controllerAs: 'nav'`) | Left menu, active item, badge, collapse | Standalone component, `routerLink`, `routerLinkActive` |
 | `js/directives/breadcrumbs.directive.js` | Directive, inline template | Breadcrumb trail | Standalone component |
@@ -51,6 +51,8 @@ flowchart LR
 | `js/controllers/employees.controller.js` | Controller with `$scope` | Search by ID, paged list, team filter | Component |
 | `js/controllers/employee-profile.controller.js` | Controller, `$routeParams` | Profile, balances, latest requests | Component reading `ActivatedRoute` |
 | `js/controllers/calendar.controller.js` | Controller with `$scope` | Hand-built month grid | Component |
+
+Two directive styles are mixed on purpose too: the status badge uses `.component()` with lifecycle hooks, while the pager, menu, breadcrumbs and recent actions use the older `.directive()` with `link` and watchers. Real legacy apps usually contain both.
 
 Two controller styles are mixed on purpose (`$scope` in Apply, Employees and Calendar; `controllerAs` in Approvals), because real legacy code mixes them and the migration should handle both.
 
