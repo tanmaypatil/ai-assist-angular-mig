@@ -1,0 +1,39 @@
+<h1 data-testid="page-title">Approvals</h1>
+<p data-testid="approvals-count">{{ vm.total }} pending {{ vm.total === 1 ? 'request' : 'requests' }}</p>
+
+<p class="text-muted" ng-if="!vm.total" data-testid="approvals-empty">Nothing waiting for your approval.</p>
+
+<table class="table" ng-if="vm.total" data-testid="approvals-table">
+  <thead>
+    <tr><th scope="col">ID</th><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Dates</th>
+        <th scope="col">Days</th><th scope="col">Reason</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+  </thead>
+  <tbody ng-repeat="l in vm.items">
+    <tr data-testid="approval-row-{{ l.id }}">
+      <td>{{ l.id }}</td>
+      <td><a ng-href="/employees/{{ l.empId }}" data-testid="approval-employee-{{ l.id }}">{{ vm.employeeName(l.empId) }}</a></td>
+      <td>{{ l.type }}</td>
+      <td>{{ l.from | date:'dd MMM yyyy' }} &ndash; {{ l.to | date:'dd MMM yyyy' }}</td>
+      <td>{{ l.days }}</td>
+      <td>{{ l.reason }}</td>
+      <td class="text-nowrap">
+        <button type="button" class="btn btn-success btn-xs" data-testid="approve-{{ l.id }}"
+                ng-disabled="vm.busy" ng-click="vm.approve(l)">Approve</button>
+        <button type="button" class="btn btn-danger btn-xs" data-testid="reject-{{ l.id }}"
+                ng-disabled="vm.busy" ng-click="vm.startReject(l)">Reject</button>
+      </td>
+    </tr>
+    <tr ng-if="vm.rejecting === l.id" data-testid="reject-box-{{ l.id }}">
+      <td colspan="7">
+        <label for="reject-comment-{{ l.id }}">Reason for rejecting {{ l.id }}</label>
+        <textarea id="reject-comment-{{ l.id }}" class="form-control" rows="2" data-testid="reject-comment"
+                  ng-model="vm.comment"></textarea>
+        <div class="alert alert-danger" role="alert" ng-if="vm.commentError" data-testid="reject-error">{{ vm.commentError }}</div>
+        <button type="button" class="btn btn-danger btn-sm" data-testid="reject-confirm"
+                ng-disabled="vm.busy" ng-click="vm.confirmReject(l)">Confirm rejection</button>
+        <button type="button" class="btn btn-link btn-sm" data-testid="reject-cancel" ng-click="vm.cancelReject()">Cancel</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<pager page="vm.page" total="vm.total" page-size="vm.pageSize" test-id="approvals-pager" on-change="vm.goToPage(page)"></pager>

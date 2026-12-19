@@ -1,0 +1,58 @@
+<h1 data-testid="page-title">Leave calendar</h1>
+
+<div class="calendar-toolbar">
+  <button type="button" class="btn btn-default btn-sm" data-testid="calendar-prev" ng-click="prev()" aria-label="Previous month">&lsaquo; Previous</button>
+  <h2 class="calendar-month" data-testid="calendar-month-label" aria-live="polite">{{ monthLabel }}</h2>
+  <button type="button" class="btn btn-default btn-sm" data-testid="calendar-next" ng-click="next()" aria-label="Next month">Next &rsaquo;</button>
+
+  <div class="form-inline calendar-filter">
+    <label for="calendar-team">Team</label>
+    <select id="calendar-team" class="form-control input-sm" data-testid="calendar-team-filter"
+            ng-model="team" ng-change="changeTeam()">
+      <option value="">All teams</option>
+      <option ng-repeat="t in teams" value="{{ t }}">{{ t }}</option>
+    </select>
+  </div>
+</div>
+
+<p class="calendar-legend small">
+  <span class="chip status-approved">Approved</span>
+  <span class="chip status-pending">Pending</span>
+  <span class="text-muted">Weekends are shaded.</span>
+</p>
+
+<table class="calendar" data-testid="calendar-grid">
+  <thead><tr><th scope="col" ng-repeat="w in weekdays">{{ w }}</th></tr></thead>
+  <tbody>
+    <tr ng-repeat="week in weeks">
+      <td ng-repeat="d in week" data-testid="calendar-day-{{ d.iso }}"
+          ng-class="{weekend: d.weekend, 'other-month': !d.inMonth, today: d.today}"
+          data-weekend="{{ d.weekend }}">
+        <span class="day-number">{{ d.day }}</span>
+        <button type="button" ng-repeat="l in d.leaves" class="chip"
+                ng-class="['status-' + (l.status | lowercase), {highlighted: l.id === highlight}]"
+                data-testid="leave-chip-{{ l.id }}" data-status="{{ l.status }}"
+                data-highlighted="{{ l.id === highlight }}"
+                aria-label="{{ employeeName(l.empId) }}, {{ l.type }} leave, {{ l.status }}"
+                ng-click="select(l)">{{ firstName(l.empId) }}</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<section class="panel panel-info leave-details" ng-if="selected" data-testid="leave-details" aria-labelledby="leave-details-title">
+  <div class="panel-heading">
+    <h3 class="panel-title" id="leave-details-title">Request {{ selected.id }}</h3>
+  </div>
+  <div class="panel-body">
+    <dl class="dl-horizontal">
+      <dt>Employee</dt><dd><a ng-href="/employees/{{ selected.empId }}" data-testid="details-employee">{{ employeeName(selected.empId) }}</a></dd>
+      <dt>Type</dt><dd data-testid="details-type">{{ selected.type }}</dd>
+      <dt>Dates</dt><dd data-testid="details-dates">{{ selected.from | date:'dd MMM yyyy' }} &ndash; {{ selected.to | date:'dd MMM yyyy' }}</dd>
+      <dt>Working days</dt><dd data-testid="details-days">{{ selected.days }}</dd>
+      <dt>Status</dt><dd><leave-status-badge status="selected.status"></leave-status-badge></dd>
+      <dt>Reason</dt><dd data-testid="details-reason">{{ selected.reason }}</dd>
+    </dl>
+    <button type="button" class="btn btn-default btn-sm" data-testid="details-close" ng-click="closeDetails()">Close</button>
+  </div>
+</section>

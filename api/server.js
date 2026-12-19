@@ -1,0 +1,42 @@
+// Mock REST API for the leave app. One process per app, each with its own data file.
+//   node api/server.js --port 3001 --db api/data/legacy.json
+// Routes (json-server): /employees, /leaves, /actions, with _page/_limit/_sort/_order and filters.
+// Extra: POST /reset copies seed.json over this instance's data file.
+const fs = require('fs');
+const path = require('path');
+const jsonServer = require('json-server');
+
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > -1 ? process.argv[i + 1] : fallback;
+};
+const port = Number(arg('port', process.env.PORT || 3000));
+const dbFile = path.resolve(arg('db', process.env.DB_FILE || path.join(__dirname, 'data', 'db.json')));
+const seedFile = path.join(__dirname, 'seed.json');
+
+const seed = () => JSON.parse(fs.readFileSync(seedFile, 'utf8'));
+fs.mkdirSync(path.dirname(dbFile), { recursive: true });
+fs.writeFileSync(dbFile, JSON.stringify(seed(), null, 2)); // every start begins from the seed
+
+const server = jsonServer.create();
+const router = jsonServer.router(dbFile);
+server.use(jsonServer.defaults({ logger: process.env.QUIET ? false : true, noCors: false }));
+
+server.post('/reset', (req, res) => {
+  const data = seed();
+  router.db.setState(data).write();
+  res.json({ reset: true, employees: data.employees.length, leaves: data.leaves.length });
+});
+
+// New leave requests get the next readable ID (L051, L052, ...) instead of a random one.
+server.use(jsonServer.bodyParser);
+server.post('/leaves', (req, res, next) => {
+  if (!req.body.id) {
+    const nums = router.db.get('leaves').map('id').value().map((id) => parseInt(String(id).slice(1), 10) || 0);
+    req.body.id = 'L' + String(Math.max(0, ...nums) + 1).padStart(3, '0');
+  }
+  next();
+});
+
+server.use(router);
+server.listen(port, '0.0.0.0', () => console.log(`API on :${port} using ${dbFile}`));

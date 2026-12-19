@@ -1,0 +1,79 @@
+// Generates api/seed.json deterministically. Run: node tools/make-seed.js
+// "Today" for the app and tests is fixed at 2026-03-02 (a Monday).
+const fs = require('fs');
+const path = require('path');
+
+const employees = [
+  ['E1001', 'Anita Rao', 'Platform', null, 'supervisor'],
+  ['E1002', 'Vikram Mehta', 'Payments', null, 'supervisor'],
+  ['E1003', 'Priya Sharma', 'Platform', 'E1001'],
+  ['E1004', 'Rahul Verma', 'Platform', 'E1001'],
+  ['E1005', 'Sneha Iyer', 'Platform', 'E1001'],
+  ['E1006', 'Arjun Nair', 'Platform', 'E1001'],
+  ['E1007', 'Kavya Reddy', 'Platform', 'E1001'],
+  ['E1008', 'Rohan Gupta', 'Platform', 'E1001'],
+  ['E1009', 'Meera Pillai', 'Platform', 'E1001'],
+  ['E1010', 'Aditya Joshi', 'Payments', 'E1002'],
+  ['E1011', 'Divya Menon', 'Payments', 'E1002'],
+  ['E1012', 'Karan Malhotra', 'Payments', 'E1002'],
+  ['E1013', 'Pooja Desai', 'Payments', 'E1002'],
+  ['E1014', 'Nikhil Bose', 'Payments', 'E1002'],
+  ['E1015', 'Ananya Kulkarni', 'Payments', 'E1002'],
+  ['E1016', 'Siddharth Rao', 'Payments', 'E1002'],
+].map(([id, name, team, supervisorId, role], i) => ({
+  id, name, team, supervisorId, role: role || 'employee',
+  balance: { annual: 18 - (i % 4), sick: 8 - (i % 3), casual: 6 - (i % 2) },
+}));
+
+// Small deterministic pseudo-random generator.
+let state = 42;
+const rand = () => (state = (state * 1103515245 + 12345) % 2147483648) / 2147483648;
+const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+
+const DAY = 864e5;
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
+const firstMonday = Date.UTC(2026, 1, 2); // 2026-02-02
+const today = Date.UTC(2026, 2, 2);       // 2026-03-02
+
+const types = ['Annual', 'Sick', 'Casual'];
+const reasons = [
+  'Family function in hometown', 'Medical appointment and rest',
+  'Personal work at the bank', 'Short trip with family',
+  'Child school annual day', 'House shifting',
+];
+
+// How many requests each employee gets: Priya (E1003) gets 12 so "My requests" has 3 pages.
+const counts = { E1003: 12, E1004: 3, E1005: 3, E1006: 2, E1007: 2, E1008: 2, E1009: 2,
+  E1010: 4, E1011: 4, E1012: 4, E1013: 3, E1014: 3, E1015: 3, E1016: 3 };
+
+const raw = [];
+for (const emp of employees.filter((e) => counts[e.id])) {
+  // Distinct weeks per employee, so one person's requests never overlap.
+  const weeks = [...Array(13).keys()].sort(() => rand() - 0.5).slice(0, counts[emp.id]);
+  for (const w of weeks) {
+    const startOffset = Math.floor(rand() * 3);       // Mon, Tue or Wed
+    const len = 1 + Math.floor(rand() * 3);           // 1 to 3 working days
+    const from = firstMonday + (w * 7 + startOffset) * DAY;
+    const to = from + (len - 1) * DAY;
+    const future = from >= today;
+    const status = future
+      ? (rand() < 0.75 ? 'Pending' : 'Approved')
+      : pick(['Approved', 'Approved', 'Approved', 'Rejected', 'Cancelled']);
+    raw.push({
+      empId: emp.id, supervisorId: emp.supervisorId, type: pick(types),
+      from: iso(from), to: iso(to), days: len, reason: pick(reasons), status,
+      comment: status === 'Rejected' ? 'Team release that week' : '',
+      createdAt: iso(Math.min(from, today) - (3 + Math.floor(rand() * 10)) * DAY) + 'T09:00:00Z',
+    });
+  }
+}
+raw.sort((a, b) => (a.createdAt + a.empId).localeCompare(b.createdAt + b.empId));
+const leaves = raw.map((l, i) => ({ id: 'L' + String(i + 1).padStart(3, '0'), ...l }));
+
+const seed = { employees, leaves, actions: [] };
+fs.writeFileSync(path.join(__dirname, '..', 'api', 'seed.json'), JSON.stringify(seed, null, 2) + '\n');
+
+const pending = (sup) => leaves.filter((l) => l.supervisorId === sup && l.status === 'Pending').length;
+console.log(`employees ${employees.length}, leaves ${leaves.length}, ` +
+  `pending E1001 ${pending('E1001')}, pending E1002 ${pending('E1002')}, ` +
+  `E1003 requests ${leaves.filter((l) => l.empId === 'E1003').length}`);

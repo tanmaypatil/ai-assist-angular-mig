@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="leaveApp" ng-strict-di>
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <title>Leave Manager</title>
+  <link rel="stylesheet" href="vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body ng-controller="ShellController as shell" ng-cloak>
+
+  <header class="app-header" data-testid="app-header">
+    <span class="brand">Leave Manager</span>
+    <div class="user-switch">
+      <label for="user-switcher">Signed in as</label>
+      <select id="user-switcher" class="form-control input-sm" data-testid="user-switcher"
+              ng-model="shell.selectedUserId" ng-change="shell.switchUser()">
+        <option ng-repeat="e in shell.employees" value="{{ e.id }}">{{ shell.userLabel(e) }}</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="layout" ng-class="{'nav-collapsed': shell.navCollapsed()}">
+    <side-nav></side-nav>
+    <main class="content" id="main">
+      <breadcrumbs></breadcrumbs>
+      <div ng-view></div>
+    </main>
+  </div>
+
+  <script src="vendor/angular.min.js"></script>
+  <script src="vendor/angular-route.min.js"></script>
+  <script src="js/app.module.js"></script>
+  <script src="js/app.config.js"></script>
+  <script src="js/app.run.js"></script>
+  <script src="js/services/leave-rules.service.js"></script>
+  <script src="js/services/user.service.js"></script>
+  <script src="js/services/employee.service.js"></script>
+  <script src="js/services/leave.service.js"></script>
+  <script src="js/services/recent-actions.service.js"></script>
+  <script src="js/services/breadcrumb.service.js"></script>
+  <script src="js/filters/working-days.filter.js"></script>
+  <script src="js/directives/leave-status-badge.directive.js"></script>
+  <script src="js/directives/pager.directive.js"></script>
+  <script src="js/directives/side-nav.directive.js"></script>
+  <script src="js/directives/breadcrumbs.directive.js"></script>
+  <script src="js/directives/recent-actions.directive.js"></script>
+  <script src="js/controllers/shell.controller.js"></script>
+  <script src="js/controllers/apply.controller.js"></script>
+  <script src="js/controllers/approvals.controller.js"></script>
+  <script src="js/controllers/employees.controller.js"></script>
+  <script src="js/controllers/employee-profile.controller.js"></script>
+  <script src="js/controllers/calendar.controller.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<p ng-if="loading" class="text-muted">Loading&hellip;</p>
+
+<div ng-if="notFound" data-testid="employee-not-found">
+  <h1 data-testid="page-title">No employee found</h1>
+  <div class="alert alert-warning" role="alert">No employee found with ID <strong data-testid="not-found-id">{{ notFoundId }}</strong>.</div>
+  <a href="/employees" data-testid="back-to-employees">Back to employees</a>
+</div>
+
+<div ng-if="employee" data-testid="employee-profile">
+  <h1 data-testid="page-title">{{ employee.name }} <small data-testid="profile-id">{{ employee.id }}</small></h1>
+
+  <dl class="dl-horizontal profile-details">
+    <dt>Team</dt><dd data-testid="profile-team">{{ employee.team }}</dd>
+    <dt>Role</dt><dd data-testid="profile-role">{{ employee.role === 'supervisor' ? 'Supervisor' : 'Employee' }}</dd>
+    <dt>Supervisor</dt>
+    <dd data-testid="profile-supervisor">
+      <a ng-if="supervisorName()" ng-href="/employees/{{ employee.supervisorId }}">{{ supervisorName() }}</a>
+      <span ng-if="!supervisorName()">None</span>
+    </dd>
+  </dl>
+
+  <h2>Leave balance</h2>
+  <table class="table table-condensed balance-table" data-testid="profile-balances">
+    <thead><tr><th scope="col">Annual</th><th scope="col">Sick</th><th scope="col">Casual</th></tr></thead>
+    <tbody><tr>
+      <td data-testid="balance-annual">{{ employee.balance.annual }}</td>
+      <td data-testid="balance-sick">{{ employee.balance.sick }}</td>
+      <td data-testid="balance-casual">{{ employee.balance.casual }}</td>
+    </tr></tbody>
+  </table>
+
+  <h2>Latest leave requests</h2>
+  <p class="text-muted" ng-if="!leaves.length">No leave requests.</p>
+  <ul class="list-unstyled profile-leaves" ng-if="leaves.length" data-testid="profile-leaves">
+    <li ng-repeat="l in leaves" data-testid="profile-leave-{{ l.id }}">
+      <a ng-href="{{ calendarLink(l) }}" data-testid="profile-leave-link-{{ l.id }}">{{ l.id }}: {{ l.type }}, {{ l.from | date:'dd MMM yyyy' }} &ndash; {{ l.to | date:'dd MMM yyyy' }}</a>
+      <leave-status-badge status="l.status"></leave-status-badge>
+    </li>
+  </ul>
+</div>

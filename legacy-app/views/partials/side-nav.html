@@ -1,0 +1,31 @@
+<aside class="side-nav" data-testid="side-nav" data-collapsed="{{ nav.collapsed }}">
+  <button type="button" class="btn btn-default btn-sm nav-toggle" data-testid="nav-toggle"
+          aria-expanded="{{ !nav.collapsed }}" aria-controls="main-menu" ng-click="nav.toggle()">
+    <span ng-if="!nav.collapsed">&laquo; Collapse menu</span>
+    <span ng-if="nav.collapsed" aria-label="Expand menu">&raquo;</span>
+  </button>
+
+  <nav aria-label="Main menu" id="main-menu">
+    <ul class="nav nav-pills nav-stacked">
+      <li ng-class="{active: nav.isActive('/apply')}">
+        <a href="/apply" data-testid="nav-apply" ng-attr-aria-current="{{ nav.isActive('/apply') ? 'page' : undefined }}">
+          <span class="nav-icon" aria-hidden="true">A</span><span class="nav-label">Apply for leave</span></a>
+      </li>
+      <li ng-class="{active: nav.isActive('/employees')}">
+        <a href="/employees" data-testid="nav-employees" ng-attr-aria-current="{{ nav.isActive('/employees') ? 'page' : undefined }}">
+          <span class="nav-icon" aria-hidden="true">E</span><span class="nav-label">Employees</span></a>
+      </li>
+      <li ng-class="{active: nav.isActive('/calendar')}">
+        <a href="/calendar" data-testid="nav-calendar" ng-attr-aria-current="{{ nav.isActive('/calendar') ? 'page' : undefined }}">
+          <span class="nav-icon" aria-hidden="true">C</span><span class="nav-label">Leave calendar</span></a>
+      </li>
+      <li ng-if="nav.isSupervisor()" ng-class="{active: nav.isActive('/approvals')}">
+        <a href="/approvals" data-testid="nav-approvals" ng-attr-aria-current="{{ nav.isActive('/approvals') ? 'page' : undefined }}">
+          <span class="nav-icon" aria-hidden="true">P</span><span class="nav-label">Approvals</span>
+          <span class="badge" data-testid="nav-approvals-badge" aria-label="{{ nav.pendingCount }} pending">{{ nav.pendingCount }}</span></a>
+      </li>
+    </ul>
+  </nav>
+
+  <recent-actions ng-if="!nav.collapsed"></recent-actions>
+</aside>

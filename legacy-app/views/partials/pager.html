@@ -1,0 +1,18 @@
+<nav class="pager-bar" aria-label="Pagination" data-testid="{{ testId }}" ng-if="total > 0">
+  <span class="pager-summary" data-testid="{{ testId }}-summary">Showing {{ first }}&ndash;{{ last }} of {{ total }}</span>
+  <ul class="pagination pagination-sm">
+    <li ng-class="{disabled: page <= 1}">
+      <button type="button" class="btn btn-link" data-testid="{{ testId }}-prev"
+              ng-disabled="page <= 1" ng-click="go(page - 1)">Previous</button>
+    </li>
+    <li ng-repeat="p in pages" ng-class="{active: p === page}">
+      <button type="button" class="btn btn-link" data-testid="{{ testId }}-page-{{ p }}"
+              aria-label="Page {{ p }}" ng-attr-aria-current="{{ p === page ? 'page' : undefined }}"
+              ng-click="go(p)">{{ p }}</button>
+    </li>
+    <li ng-class="{disabled: page >= pageCount}">
+      <button type="button" class="btn btn-link" data-testid="{{ testId }}-next"
+              ng-disabled="page >= pageCount" ng-click="go(page + 1)">Next</button>
+    </li>
+  </ul>
+</nav>

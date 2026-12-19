@@ -1,0 +1,63 @@
+<h1 data-testid="page-title">Apply for leave</h1>
+
+<form name="applyForm" class="panel panel-default apply-form" novalidate ng-submit="submit()" data-testid="apply-form">
+  <div class="panel-body">
+    <div class="row">
+      <div class="form-group col-sm-4">
+        <label for="leave-type">Leave type</label>
+        <select id="leave-type" name="type" class="form-control" data-testid="apply-type"
+                ng-model="form.type" required>
+          <option ng-repeat="t in types" value="{{ t }}">{{ t }}</option>
+        </select>
+        <p class="help-block" data-testid="apply-balance">Balance: {{ balanceFor(form.type) }} days</p>
+      </div>
+      <div class="form-group col-sm-4">
+        <label for="from-date">From</label>
+        <input id="from-date" name="from" type="date" class="form-control" data-testid="apply-from"
+               ng-model="form.from" required>
+      </div>
+      <div class="form-group col-sm-4">
+        <label for="to-date">To</label>
+        <input id="to-date" name="to" type="date" class="form-control" data-testid="apply-to"
+               ng-model="form.to" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="reason">Reason</label>
+      <textarea id="reason" name="reason" class="form-control" rows="2" data-testid="apply-reason"
+                ng-model="form.reason" required></textarea>
+    </div>
+
+    <p data-testid="apply-working-days">Working days: <strong>{{ workingDays }}</strong></p>
+
+    <div class="alert alert-danger" role="alert" ng-if="errors.past" data-testid="apply-error-past">{{ errors.past }}</div>
+    <div class="alert alert-danger" role="alert" ng-if="errors.range" data-testid="apply-error-range">{{ errors.range }}</div>
+    <div class="alert alert-danger" role="alert" ng-if="errors.reason" data-testid="apply-error-reason">{{ errors.reason }}</div>
+    <div class="alert alert-danger" role="alert" ng-if="errors.balance" data-testid="apply-error-balance">{{ errors.balance }}</div>
+    <div class="alert alert-danger" role="alert" ng-if="errors.overlap" data-testid="apply-error-overlap">{{ errors.overlap }}</div>
+    <div class="alert alert-success" role="status" ng-if="message" data-testid="apply-success">{{ message }}</div>
+
+    <button type="submit" class="btn btn-primary" data-testid="apply-submit" ng-disabled="!canSubmit()">Submit request</button>
+  </div>
+</form>
+
+<h2>My requests</h2>
+<p class="text-muted" ng-if="!total" data-testid="my-requests-empty">You have no leave requests yet.</p>
+<table class="table table-striped" ng-if="total" data-testid="my-requests">
+  <thead>
+    <tr><th scope="col">ID</th><th scope="col">Type</th><th scope="col">Dates</th><th scope="col">Days</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+  </thead>
+  <tbody>
+    <tr ng-repeat="l in mine" data-testid="my-request-{{ l.id }}">
+      <td>{{ l.id }}</td>
+      <td>{{ l.type }}</td>
+      <td><a ng-href="{{ calendarLink(l) }}" data-testid="my-request-link-{{ l.id }}">{{ l.from | date:'dd MMM yyyy' }} &ndash; {{ l.to | date:'dd MMM yyyy' }}</a></td>
+      <td>{{ l.from | workingDays:l.to }}</td>
+      <td><leave-status-badge status="l.status"></leave-status-badge></td>
+      <td><button type="button" class="btn btn-default btn-xs" ng-if="l.status === 'Pending'"
+                  data-testid="cancel-{{ l.id }}" ng-click="cancel(l)">Cancel</button></td>
+    </tr>
+  </tbody>
+</table>
+<pager page="page" total="total" page-size="pageSize" test-id="my-requests-pager" on-change="goToPage(page)"></pager>
