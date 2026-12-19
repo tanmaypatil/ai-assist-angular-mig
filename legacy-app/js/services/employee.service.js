@@ -11,7 +11,8 @@ angular.module('leaveApp').factory('EmployeeService', ['$http', 'API_BASE', 'PAG
 
     // Resolves to the employee, or null when the ID does not exist.
     function get(id) {
-      return $http.get(API_BASE + '/employees/' + encodeURIComponent(id)).then(
+      // 404 is an expected answer here (unknown ID), so it must not show the error banner.
+      return $http.get(API_BASE + '/employees/' + encodeURIComponent(id), { expectedErrors: [404] }).then(
         function (res) { return res.data; },
         function (res) { if (res.status === 404) { return null; } throw res; });
     }

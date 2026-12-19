@@ -257,6 +257,29 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   await page.waitForTimeout(300);
   ok('Not added to anyone\'s approvals', (await t('nav-approvals-badge').innerText()).trim() === badgeBefore);
 
+  // ---- App-wide error banner ----
+  await page.goto(BASE + '/employees/E9999');
+  await t('employee-not-found').waitFor();
+  ok('Expected 404 shows no banner', (await t('error-banner').count()) === 0);
+  await page.goto(BASE + '/apply');
+  await t('apply-form').waitFor();
+  await page.route('**/api/leaves**', (r) => r.fulfill({ status: 500, body: 'boom' }));
+  await t('my-requests-pager-next').click().catch(() => {});
+  await page.goto(BASE + '/approvals?page=1').catch(() => {});
+  await t('error-banner').waitFor({ timeout: 3000 }).catch(() => {});
+  ok('Server error shows banner', ((await t('error-banner').innerText().catch(() => '')) || '').includes('error 500'), await t('error-banner').innerText().catch(() => 'no banner'));
+  await page.unroute('**/api/leaves**');
+  await page.route('**/api/leaves**', (r) => r.abort());
+  await t('nav-calendar').click();
+  await until(() => (document.querySelector('[data-testid="error-banner"]') || {}).innerText?.includes('Could not reach'));
+  ok('Network failure shows banner', ((await t('error-banner').innerText().catch(() => '')) || '').includes('Could not reach the server'), await t('error-banner').innerText().catch(() => 'no banner'));
+  await t('error-banner-close').click();
+  ok('Banner can be closed', (await t('error-banner').count()) === 0);
+  await page.unroute('**/api/leaves**');
+  await t('nav-employees').click();
+  await t('employee-list').waitFor();
+  ok('Banner gone after navigating', (await t('error-banner').count()) === 0);
+
   results.push('ERRORS: ' + (errors.length ? errors.join(' | ') : 'none'));
   console.log(results.join('\n'));
   await browser.close();

@@ -24,6 +24,10 @@
   <div class="layout" ng-class="{'nav-collapsed': shell.navCollapsed()}">
     <side-nav></side-nav>
     <main class="content" id="main">
+      <div class="alert alert-danger error-banner" role="alert" data-testid="error-banner" ng-if="httpError">
+        <button type="button" class="close" data-testid="error-banner-close" aria-label="Close" ng-click="dismissHttpError()">&times;</button>
+        {{ httpError }}
+      </div>
       <breadcrumbs></breadcrumbs>
       <div ng-view></div>
     </main>
@@ -34,6 +38,7 @@
   <script src="js/app.module.js"></script>
   <script src="js/app.config.js"></script>
   <script src="js/app.run.js"></script>
+  <script src="js/services/http-error.interceptor.js"></script>
   <script src="js/services/leave-rules.service.js"></script>
   <script src="js/services/user.service.js"></script>
   <script src="js/services/employee.service.js"></script>

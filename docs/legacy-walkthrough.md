@@ -37,6 +37,7 @@ flowchart LR
 | `js/services/employee.service.js` | Factory, `$http` | Employee list (paged), get one, update balance | `@Injectable` service with `HttpClient` returning Observables |
 | `js/services/leave.service.js` | Factory, `$http`, `$q`, `$broadcast` | All leave queries and updates | Same, plus a "leaves changed" Subject |
 | `js/services/recent-actions.service.js` | Factory | Read and record the user's last 5 actions | Service with `HttpClient` |
+| `js/services/http-error.interceptor.js` | `$http` interceptor (`responseError`), `$httpProvider`, `$qProvider` | App-wide error banner for any failed request; `expectedErrors` config lets a request opt out (404 for an unknown employee) | `HttpInterceptorFn` registered with `provideHttpClient(withInterceptors([...]))`; banner in a small service |
 | `js/services/breadcrumb.service.js` | Factory, `$rootScope` | Build trail from route, override last label | Service fed by router events and route `data` |
 | `js/filters/working-days.filter.js` | Filter | `{{ from \| workingDays:to }}` | Pure pipe calling `leave.rules.ts` |
 | `js/directives/leave-status-badge.directive.js` | Element directive, isolate scope | Coloured status label | Standalone component, `@Input` |
@@ -138,6 +139,7 @@ All dates travel as `YYYY-MM-DD` strings. They are displayed with AngularJS's `d
 - Every input has a real `<label>`. Errors use `role="alert"`; the success message uses `role="status"`.
 - The active menu item and the last breadcrumb carry `aria-current="page"`. Calendar day cells carry `data-weekend`, and chips carry `data-status` and `data-highlighted`.
 - Dropdowns use plain `<option value="E1001">` values (see 10.1).
+- The error banner is `error-banner`, with `error-banner-close`.
 
 ## 10. Lessons from building it
 
@@ -172,3 +174,5 @@ The migration must reproduce these exactly, not fix them. They belong in the gui
 | Balance check ignored pending requests | Fixed: pending days of the same type are counted |
 | Approve is two API calls with no rollback | Kept as a legacy quirk |
 | Team list typed in two controllers | Kept as a legacy quirk |
+| Failed requests were silent, and some looked like empty lists | Added: app-wide error banner through an `$http` interceptor. "Could not reach the server..." for network failures, "The server had a problem (error 500)..." for server errors. It clears on close or on the next page. Screens still show what they had; the banner explains. |
+| `$q` injected but unused in two services; `X-Total-Count` parsing copied twice | Kept as a legacy quirk (housekeeping) |

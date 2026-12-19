@@ -32,6 +32,9 @@ side-nav { display: block; flex-shrink: 0; }
 .recent-actions ol { padding-left: 18px; font-size: 13px; }
 .recent-actions li { margin-bottom: 6px; }
 
+/* App-wide error banner */
+.error-banner { margin-bottom: 8px; }
+
 /* Breadcrumbs */
 .breadcrumb { background: transparent; padding: 4px 0; margin-bottom: 8px; }
 
