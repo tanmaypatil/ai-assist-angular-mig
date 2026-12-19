@@ -1,7 +1,27 @@
-// Generates api/seed.json deterministically. Run: node tools/make-seed.js
-// "Today" for the app and tests is fixed at 2026-03-02 (a Monday).
+// Generates the sample data deterministically.
+//   node tools/make-seed.js                                   -> api/seed.json around 2026-03-02 (used by tests)
+//   node tools/make-seed.js --today today --out api/seed.demo.json      -> around the real current date
+//   node tools/make-seed.js --today 2027-01-11 --out api/seed.demo.json -> around any date you choose
+// The data covers 4 weeks before the week of "today" and 9 weeks from it. The chosen date is saved
+// in the data as meta.today (GET /api/meta), so tests and tools know which "today" it was built for.
 const fs = require('fs');
 const path = require('path');
+
+const arg = (name, fallback) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > -1 ? process.argv[i + 1] : fallback;
+};
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const todayArg = arg('today', '2026-03-02');
+const todayIso = todayArg === 'today' ? localToday() : todayArg;
+if (!/^\d{4}-\d{2}-\d{2}$/.test(todayIso) || isNaN(Date.parse(todayIso))) {
+  console.error(`--today must be a date like 2026-03-02, or the word today (got "${todayArg}")`);
+  process.exit(1);
+}
+const outFile = path.resolve(arg('out', path.join(__dirname, '..', 'api', 'seed.json')));
 
 const employees = [
   ['E1001', 'Anita Rao', 'Platform', null, 'supervisor'],
@@ -32,8 +52,9 @@ const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 
 const DAY = 864e5;
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
-const firstMonday = Date.UTC(2026, 1, 2); // 2026-02-02
-const today = Date.UTC(2026, 2, 2);       // 2026-03-02
+const today = Date.parse(todayIso);                                  // UTC midnight of "today"
+const mondayOfToday = today - ((new Date(today).getUTCDay() + 6) % 7) * DAY;
+const firstMonday = mondayOfToday - 28 * DAY;                         // data starts 4 weeks earlier
 
 const types = ['Annual', 'Sick', 'Casual'];
 const reasons = [
@@ -70,10 +91,12 @@ for (const emp of employees.filter((e) => counts[e.id])) {
 raw.sort((a, b) => (a.createdAt + a.empId).localeCompare(b.createdAt + b.empId));
 const leaves = raw.map((l, i) => ({ id: 'L' + String(i + 1).padStart(3, '0'), ...l }));
 
-const seed = { employees, leaves, actions: [] };
-fs.writeFileSync(path.join(__dirname, '..', 'api', 'seed.json'), JSON.stringify(seed, null, 2) + '\n');
+const seed = { meta: { today: todayIso }, employees, leaves, actions: [] };
+fs.writeFileSync(outFile, JSON.stringify(seed, null, 2) + '\n');
 
 const pending = (sup) => leaves.filter((l) => l.supervisorId === sup && l.status === 'Pending').length;
+console.log(`Wrote ${path.relative(process.cwd(), outFile)} around ${todayIso} ` +
+  `(${iso(firstMonday)} to ${iso(firstMonday + 13 * 7 * DAY - DAY)})`);
 console.log(`employees ${employees.length}, leaves ${leaves.length}, ` +
   `pending E1001 ${pending('E1001')}, pending E1002 ${pending('E1002')}, ` +
   `E1003 requests ${leaves.filter((l) => l.empId === 'E1003').length}`);

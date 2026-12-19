@@ -1,7 +1,7 @@
 // Mock REST API for the leave app. One process per app, each with its own data file.
-//   node api/server.js --port 3001 --db api/data/legacy.json
+//   node api/server.js --port 3001 --db api/data/legacy.json [--seed api/seed.demo.json]
 // Routes (json-server): /employees, /leaves, /actions, with _page/_limit/_sort/_order and filters.
-// Extra: POST /reset copies seed.json over this instance's data file.
+// Extra: POST /reset copies the seed over this instance's data file. GET /meta tells which "today" the data is built around.
 const fs = require('fs');
 const path = require('path');
 const jsonServer = require('json-server');
@@ -12,7 +12,7 @@ const arg = (name, fallback) => {
 };
 const port = Number(arg('port', process.env.PORT || 3000));
 const dbFile = path.resolve(arg('db', process.env.DB_FILE || path.join(__dirname, 'data', 'db.json')));
-const seedFile = path.join(__dirname, 'seed.json');
+const seedFile = path.resolve(arg('seed', process.env.SEED_FILE || path.join(__dirname, 'seed.json')));
 
 const seed = () => JSON.parse(fs.readFileSync(seedFile, 'utf8'));
 fs.mkdirSync(path.dirname(dbFile), { recursive: true });
@@ -39,4 +39,4 @@ server.post('/leaves', (req, res, next) => {
 });
 
 server.use(router);
-server.listen(port, '0.0.0.0', () => console.log(`API on :${port} using ${dbFile}`));
+server.listen(port, '0.0.0.0', () => console.log(`API on :${port} using ${dbFile}, seed ${path.basename(seedFile)} (today = ${seed().meta.today})`));

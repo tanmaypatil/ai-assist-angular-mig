@@ -9,6 +9,12 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
 
 (async () => {
   require('fs').mkdirSync('screenshots', { recursive: true });
+  const meta = await (await fetch(API + '/meta')).json();
+  if (meta.today !== '2026-03-02') {
+    console.log(`The smoke check expects the default data (today = 2026-03-02), but the API was started with data for ${meta.today}.`);
+    console.log('Restart with: npm run start:legacy');
+    process.exit(1);
+  }
   await fetch(API + '/reset', { method: 'POST' });
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, channel: process.env.CHROME_PATH ? undefined : 'chrome' });
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, timezoneId: 'Asia/Kolkata' });

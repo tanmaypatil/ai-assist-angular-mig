@@ -161,3 +161,6 @@ api/data/
 
 # Smoke-check screenshots
 screenshots/
+
+# Demo data generated around the current date (npm run seed:demo)
+api/seed.demo.json

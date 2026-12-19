@@ -13,7 +13,8 @@ flowchart LR
 ```
 
 - **Static server.** Serves the app's files, forwards `/api/*` to this app's API, and returns `index.html` for any other path, so deep links like `/employees/E1003` load.
-- **Mock API.** json-server 0.17 over a JSON file. Two additions in `api/server.js`: `POST /reset` restores the seed, and new leave requests get the next readable ID (`L051`, `L052`, ...).
+- **Mock API.** json-server 0.17 over a JSON file. Additions in `api/server.js`: `POST /reset` restores the seed, new leave requests get the next readable ID (`L051`, `L052`, ...), and `--seed` picks the data file. `GET /meta` returns the date the data was built around.
+- **Sample data.** `tools/make-seed.js --today <date|today>` builds the same people and pattern of requests around any date. The committed `api/seed.json` is built around 2 March 2026 for repeatable tests; `npm run start:legacy:demo` builds data around the real date for demos.
 - **Isolation.** The modern app will get its own API instance on `:3002` with its own data file, started from the same seed.
 
 ## 2. Boot sequence
