@@ -34,17 +34,28 @@ angular.module('leaveApp').controller('ApprovalsController', [
 
     vm.goToPage = function (p) { $location.search('page', p > 1 ? p : null); };
 
+    vm.approveErrors = {};   // leave ID -> message, shown on that row
+
+    // The balance is checked again at approval time, with fresh data: it may have changed
+    // since the employee applied. A short balance blocks the approval and changes nothing.
     vm.approve = function (leave) {
       vm.busy = true;
-      LeaveService.setStatus(leave, 'Approved').then(function () {
-        return EmployeeService.get(leave.empId);
-      }).then(function (employee) {
-        return EmployeeService.updateBalance(employee, leave.type, leave.days);
-      }).then(function () {
-        RecentActionsService.add('approved', 'Approved ' + leave.id + ' for ' + vm.employeeName(leave.empId),
-          '/employees/' + leave.empId);
-        return UserService.refresh();
-      }).then(load).finally(function () { vm.busy = false; });
+      delete vm.approveErrors[leave.id];
+      EmployeeService.get(leave.empId).then(function (employee) {
+        var available = employee.balance[leave.type.toLowerCase()];
+        if (leave.days > available) {
+          vm.approveErrors[leave.id] = 'Cannot approve: ' + leave.days + ' days requested, only ' +
+            available + ' ' + leave.type + (available === 1 ? ' day' : ' days') + ' left.';
+          return;
+        }
+        return LeaveService.setStatus(leave, 'Approved').then(function () {
+          return EmployeeService.updateBalance(employee, leave.type, leave.days);
+        }).then(function () {
+          RecentActionsService.add('approved', 'Approved ' + leave.id + ' for ' + vm.employeeName(leave.empId),
+            '/employees/' + leave.empId);
+          return UserService.refresh();
+        }).then(load);
+      }).finally(function () { vm.busy = false; });
     };
 
     vm.startReject = function (leave) {

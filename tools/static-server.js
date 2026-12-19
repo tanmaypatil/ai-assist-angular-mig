@@ -16,5 +16,10 @@ const api = arg('api', 'http://localhost:3001');
 const app = express();
 app.use('/api', createProxyMiddleware({ target: api, changeOrigin: true }));
 app.use(express.static(root, { index: 'index.html' }));
-app.get('*', (req, res) => res.sendFile(path.join(root, 'index.html')));
+// Only page URLs fall back to index.html. A missing file such as /js/typo.js gets a real 404,
+// instead of index.html, which would hide the mistake behind a confusing script error.
+app.get('*', (req, res) => {
+  if (path.extname(req.path)) { return res.status(404).send('Not found'); }
+  res.sendFile(path.join(root, 'index.html'));
+});
 app.listen(port, () => console.log(`Serving ${root} on :${port}, /api -> ${api}`));

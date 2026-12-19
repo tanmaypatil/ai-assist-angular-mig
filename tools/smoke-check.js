@@ -206,6 +206,57 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   await page.waitForTimeout(300);
   ok('User and actions survive reload', (await t('recent-actions').innerText()).includes('L051'));
 
+  // ---- Review decisions (19 Dec 2026) ----
+  await fetch(API + '/reset', { method: 'POST' });
+  const all = await (await fetch(API + '/leaves?empId=E1003&status=Pending')).json();
+  const pendingCasual = all.filter((l) => l.type === 'Casual').reduce((n, l) => n + l.days, 0);
+  const priya = await (await fetch(API + '/employees/E1003')).json();
+  await t('user-switcher').selectOption('E1003');
+  await page.goto(BASE + '/apply');
+  await t('apply-form').waitFor();
+  await t('apply-type').selectOption('Casual');
+  ok('Balance hint shows pending days', (await t('apply-balance').innerText()).includes(`${pendingCasual} already pending`), await t('apply-balance').innerText());
+  // ask for exactly (balance - pending + 1) working days in a free week: must be refused
+  const want = priya.balance.casual - pendingCasual + 1;
+  const mondays = ['2026-06-01', '2026-06-02', '2026-06-03', '2026-06-04', '2026-06-05', '2026-06-08', '2026-06-09', '2026-06-10'];
+  await t('apply-from').fill('2026-06-01');
+  await t('apply-to').fill(mondays[want - 1]);
+  await t('apply-reason').fill('Checking the pending rule');
+  ok('Pending requests count against balance', await t('apply-error-balance').isVisible(),
+    `${want} days, balance ${priya.balance.casual}, pending ${pendingCasual}: ` + await t('apply-error-balance').innerText().catch(() => 'no error'));
+
+  // approval blocked when balance is short
+  await t('user-switcher').selectOption('E1001');
+  await page.goto(BASE + '/approvals');
+  await t('approvals-table').waitFor();
+  const shortId = (await page.locator('[data-testid^="approval-row-"]').first().getAttribute('data-testid')).replace('approval-row-', '');
+  const shortLeave = await (await fetch(API + '/leaves/' + shortId)).json();
+  const emp = await (await fetch(API + '/employees/' + shortLeave.empId)).json();
+  const lowered = Object.assign({}, emp.balance, { [shortLeave.type.toLowerCase()]: shortLeave.days - 1 });
+  await fetch(API + '/employees/' + emp.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ balance: lowered }) });
+  await t('approve-' + shortId).click();
+  await t('approve-error-' + shortId).waitFor({ timeout: 3000 }).catch(() => {});
+  ok('Approval blocked when balance is short', await t('approve-error-' + shortId).isVisible().catch(() => false), await t('approve-error-' + shortId).innerText().catch(() => 'no error'));
+  const after2 = await (await fetch(API + '/leaves/' + shortId)).json();
+  ok('Blocked approval changes nothing', after2.status === 'Pending');
+
+  // managers' own requests are approved automatically
+  const anitaBefore = await (await fetch(API + '/employees/E1001')).json();
+  const badgeBefore = (await t('nav-approvals-badge').innerText()).trim();
+  await page.goto(BASE + '/apply');
+  await t('apply-form').waitFor();
+  ok('Manager note shown', await t('apply-manager-note').isVisible());
+  await t('apply-from').fill('2026-05-18');
+  await t('apply-to').fill('2026-05-19');
+  await t('apply-reason').fill('Manager offsite travel');
+  await t('apply-submit').click();
+  await t('apply-success').waitFor();
+  ok('Manager request approved automatically', (await t('apply-success').innerText()).includes('approved automatically'), await t('apply-success').innerText());
+  const anitaAfter = await (await fetch(API + '/employees/E1001')).json();
+  ok('Manager balance deducted', anitaAfter.balance.annual === anitaBefore.balance.annual - 2, `${anitaBefore.balance.annual} -> ${anitaAfter.balance.annual}`);
+  await page.waitForTimeout(300);
+  ok('Not added to anyone\'s approvals', (await t('nav-approvals-badge').innerText()).trim() === badgeBefore);
+
   results.push('ERRORS: ' + (errors.length ? errors.join(' | ') : 'none'));
   console.log(results.join('\n'));
   await browser.close();

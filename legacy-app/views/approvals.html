@@ -23,6 +23,9 @@
                 ng-disabled="vm.busy" ng-click="vm.startReject(l)">Reject</button>
       </td>
     </tr>
+    <tr ng-if="vm.approveErrors[l.id]">
+      <td colspan="7"><div class="alert alert-danger" role="alert" data-testid="approve-error-{{ l.id }}">{{ vm.approveErrors[l.id] }}</div></td>
+    </tr>
     <tr ng-if="vm.rejecting === l.id" data-testid="reject-box-{{ l.id }}">
       <td colspan="7">
         <label for="reject-comment-{{ l.id }}">Reason for rejecting {{ l.id }}</label>

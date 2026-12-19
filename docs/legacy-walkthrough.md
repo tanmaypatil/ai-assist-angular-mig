@@ -90,11 +90,12 @@ Components talk through three `$rootScope` events:
 ## 6. Example flow: a supervisor approves a request
 
 1. `vm.approve(leave)` sets `vm.busy` (buttons disabled).
-2. `PATCH /api/leaves/L022 {status: 'Approved'}`, and `LeaveService` broadcasts `leaves:changed` (the side nav badge refreshes).
-3. `GET /api/employees/E1004`, then `PATCH /api/employees/E1004 {balance: {...}}` with that leave type reduced by `leave.days`.
-4. `POST /api/actions` records "Approved L022 for Rahul Verma" (after checking the latest action), then `actions:changed` refreshes the panel.
-5. `UserService.refresh()` reloads the employee cache, then `load()` fetches the current page again.
-6. If the current page is now past the last page (you approved its only row), `load()` moves to the previous page instead of showing an empty table.
+2. `GET /api/employees/E1004` fetches the employee fresh, and the balance of that leave type is checked again. If it is shorter than `leave.days`, the row shows "Cannot approve: 2 days requested, only 1 Annual day left." (`approve-error-L022`) and nothing is changed.
+3. `PATCH /api/leaves/L022 {status: 'Approved'}`; `LeaveService` broadcasts `leaves:changed` (the side nav badge refreshes).
+4. `PATCH /api/employees/E1004 {balance: {...}}` with that leave type reduced by `leave.days`.
+5. `POST /api/actions` records "Approved L022 for Rahul Verma" (after checking the latest action), then `actions:changed` refreshes the panel.
+6. `UserService.refresh()` reloads the employee cache, then `load()` fetches the current page again.
+7. If the current page is now past the last page (you approved its only row), `load()` moves to the previous page instead of showing an empty table.
 
 ## 7. API contract
 
@@ -124,9 +125,10 @@ Totals for every paged list come from the `X-Total-Count` response header, not t
 - **No past dates:** from must be today or later (today = the browser's local date).
 - **Range:** to must be on or after from.
 - **Reason:** at least 10 characters after trimming.
-- **Balance:** working days requested must not exceed the current balance of that leave type.
+- **Balance:** working days requested must not exceed the balance of that leave type minus the days already asked for in the user's *pending* requests of that type. (Approved requests are already deducted from the balance.) The form shows "Balance: 6 days, 5 already pending".
 - **Overlap:** no overlap with the user's own Pending or Approved requests.
-- **Approve** deducts the request's `days` from the employee's balance of that type. **Reject** needs a non-empty comment. **Cancel** is only offered on Pending requests.
+- **Approve** re-checks the balance with fresh data, then deducts the request's `days` from it; a short balance blocks the approval. **Reject** needs a non-empty comment. **Cancel** is only offered on Pending requests, and is disabled while one is in progress.
+- **Managers** (employees with no supervisor: Anita, Vikram) have their own requests approved automatically: the request is saved as Approved with the comment "Approved automatically (manager)" and the balance is deducted at once. It never appears in anyone's approvals.
 
 All dates travel as `YYYY-MM-DD` strings. They are displayed with AngularJS's `date` filter in the explicit format `dd MMM yyyy`.
 
@@ -150,12 +152,23 @@ Four problems came up while building and checking Phase 1. Each is a trap the mi
 
 The migration must reproduce these exactly, not fix them. They belong in the guide's screen plan under "quirks to keep".
 
-- The balance check ignores the user's other pending requests; two pending requests can together exceed the balance.
-- Approving is two separate API calls (status, then balance) with no rollback.
+- Approving is two separate API calls (status, then balance) with no rollback; the same applies to a manager's automatic approval (create, then balance).
 - Home (`/`) and unknown URLs redirect to `/apply`.
 - Approvals lists the most recently submitted request first (decided 19 Dec 2026), not the earliest leave date.
 - Recent actions skip a "viewed" action only when it repeats the latest one; other repeats are recorded.
 - The calendar shows Pending and Approved requests, plus the highlighted one whatever its status.
 - Switching user clears the Apply form and returns My requests to page 1.
 - Employee ID search trims and upper-cases the input before checking the `E` + 4 digits format.
-- The supervisor role is a field on the employee record, not derived from who reports to whom.
+- The supervisor role is a field on the employee record, not derived from who reports to whom. "Manager" for automatic approval means "has no supervisor".
+
+### Decided in the code review (19 Dec 2026)
+
+| Finding | Decision |
+| --- | --- |
+| Cancel could be clicked twice | Fixed: button disabled while cancelling |
+| Static server answered missing files with `index.html` | Fixed: real 404 for file paths |
+| Approving could make a balance negative | Fixed: approval re-checks the balance and is blocked if short |
+| Supervisors' own requests could never be approved | Changed: managers' requests are approved automatically |
+| Balance check ignored pending requests | Fixed: pending days of the same type are counted |
+| Approve is two API calls with no rollback | Kept as a legacy quirk |
+| Team list typed in two controllers | Kept as a legacy quirk |

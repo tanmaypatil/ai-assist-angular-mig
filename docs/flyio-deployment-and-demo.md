@@ -52,7 +52,7 @@ primary_region = "bom"
 
 Other apps reach them at `http://leave-api-legacy.flycast` and `http://leave-api-modern.flycast`. Data returns to the seed whenever a machine restarts, which suits a demo.
 
-**Demo data.** For the team demo, build the data around the current date when the API starts, so the calendar opens on a month full of leave. In the API's Dockerfile: `CMD node tools/make-seed.js --today today --out api/seed.demo.json && node api/server.js --port 3000 --db api/data/db.json --seed api/seed.demo.json`. Test runs inside the runner keep using the fixed test data.
+**Demo data.** For the team demo, build the data around the current date when the API starts, so the calendar opens on a month full of leave. In the API’s Dockerfile: `CMD node tools/make-seed.js --today today --out api/seed.demo.json && node api/server.js --port 3000 --db api/data/db.json --seed api/seed.demo.json`. Test runs inside the runner keep using the fixed test data.
 
 ## Step 2: Public web apps
 

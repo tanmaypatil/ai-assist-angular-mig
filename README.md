@@ -83,7 +83,7 @@ Both apps call a relative `/api` path; the server in front of each app forwards 
 
 ## Smoke check
 
-A quick scripted click-through of every screen and shared feature (52 checks), used to verify Phase 1. It is not the Phase 2 test suite.
+A quick scripted click-through of every screen and shared feature (60 checks), used to verify Phase 1. It is not the Phase 2 test suite.
 
 ```bash
 npm run start:legacy       # test data, in one terminal
