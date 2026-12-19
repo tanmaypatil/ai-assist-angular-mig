@@ -1,0 +1,159 @@
+# Legacy app: technical walkthrough
+
+The legacy Leave Manager is an AngularJS 1.8.3 single-page app of about 1,200 lines including HTML and CSS (vendor files excluded), served as plain script tags with no build step. It talks to its own mock REST API through a relative `/api` path. This document explains how it is put together, so that whoever writes the migration guide, and whoever reviews the agent's output, knows exactly what has to survive the move to Angular 22.
+
+## 1. Runtime architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -->|"/apply, /employees/E1003, ..."| S["Static server :8080<br/>tools/static-server.js<br/>(nginx on Fly.io)"]
+  S -->|"files from legacy-app/<br/>unknown paths -> index.html"| B
+  S -->|"/api/* forwarded,<br/>/api prefix stripped"| A["Mock API :3001<br/>api/server.js (json-server)"]
+  A --> D[("api/data/legacy.json<br/>copied from api/seed.json<br/>on start and POST /reset")]
+```
+
+- **Static server.** Serves the app's files, forwards `/api/*` to this app's API, and returns `index.html` for any other path, so deep links like `/employees/E1003` load.
+- **Mock API.** json-server 0.17 over a JSON file. Two additions in `api/server.js`: `POST /reset` restores the seed, and new leave requests get the next readable ID (`L051`, `L052`, ...).
+- **Isolation.** The modern app will get its own API instance on `:3002` with its own data file, started from the same seed.
+
+## 2. Boot sequence
+
+1. `index.html` sets `<base href="/">`, loads Angular, ngRoute, then every app file in dependency order, and declares `ng-app="leaveApp" ng-strict-di`. Strict DI forces the array annotation style (`['$http', function ($http) {...}]`) used throughout.
+2. `app.module.js` creates the `leaveApp` module and two constants: `API_BASE = '/api'` and `PAGE_SIZE = 5`.
+3. `app.config.js` turns on HTML5 mode (clean URLs) and defines the routes. Every route has a `resolve` that waits for `UserService.ready()`, so no controller runs before the current user is known.
+4. `app.run.js` registers three global listeners: the supervisor-only route check, breadcrumb rebuilding, and leaving `/approvals` when the user switches to an employee.
+5. `ShellController` (on `<body>`) fills the "Signed in as" switcher. `<side-nav>` and `<breadcrumbs>` render around `ng-view`.
+
+## 3. File map
+
+| File | AngularJS construct | What it does | Angular 22 target (pattern baseline) |
+| --- | --- | --- | --- |
+| `js/app.module.js` | `angular.module`, `.constant` | Module, API base path, page size | `app.config.ts` providers; constants or injection tokens |
+| `js/app.config.js` | `$routeProvider`, `$locationProvider` | Routes, HTML5 mode, route `resolve`, custom route data (`title`, `crumbs`, `supervisorOnly`) | `provideRouter(routes)` with route `data`; resolver or load in component |
+| `js/app.run.js` | `.run`, `$routeChangeStart`, `$routeChangeSuccess` | Role check, breadcrumbs, redirect on user switch | Functional `CanActivateFn` guard; router events in a breadcrumb service |
+| `js/services/leave-rules.service.js` | Factory | Working days, overlap, ISO date helpers | Plain functions in `leave.rules.ts` |
+| `js/services/user.service.js` | Factory, `$rootScope`, `$broadcast`, `localStorage` | Current user (no real login), employee cache | `CurrentUserService` with a BehaviorSubject |
+| `js/services/employee.service.js` | Factory, `$http` | Employee list (paged), get one, update balance | `@Injectable` service with `HttpClient` returning Observables |
+| `js/services/leave.service.js` | Factory, `$http`, `$q`, `$broadcast` | All leave queries and updates | Same, plus a "leaves changed" Subject |
+| `js/services/recent-actions.service.js` | Factory | Read and record the user's last 5 actions | Service with `HttpClient` |
+| `js/services/breadcrumb.service.js` | Factory, `$rootScope` | Build trail from route, override last label | Service fed by router events and route `data` |
+| `js/filters/working-days.filter.js` | Filter | `{{ from \| workingDays:to }}` | Pure pipe calling `leave.rules.ts` |
+| `js/directives/leave-status-badge.directive.js` | Element directive, isolate scope | Coloured status label | Standalone component, `@Input` |
+| `js/directives/pager.directive.js` | Element directive, `templateUrl`, `&` callback | Reusable pagination | Standalone component, `@Input` and `@Output` |
+| `js/directives/side-nav.directive.js` | Directive with its own controller (`controllerAs: 'nav'`) | Left menu, active item, badge, collapse | Standalone component, `routerLink`, `routerLinkActive` |
+| `js/directives/breadcrumbs.directive.js` | Directive, inline template | Breadcrumb trail | Standalone component |
+| `js/directives/recent-actions.directive.js` | Directive with controller | Recent actions panel | Standalone component |
+| `js/controllers/shell.controller.js` | Controller, `controllerAs: 'shell'` | User switcher, collapsed state | App root component |
+| `js/controllers/apply.controller.js` | Controller with `$scope`, deep `$scope.$watch` | Apply form, rules, My requests, cancel | Component with a reactive form; `valueChanges` replaces the watch |
+| `js/controllers/approvals.controller.js` | Controller with `controllerAs: 'vm'` | Pending list, approve, reject with comment | Component |
+| `js/controllers/employees.controller.js` | Controller with `$scope` | Search by ID, paged list, team filter | Component |
+| `js/controllers/employee-profile.controller.js` | Controller, `$routeParams` | Profile, balances, latest requests | Component reading `ActivatedRoute` |
+| `js/controllers/calendar.controller.js` | Controller with `$scope` | Hand-built month grid | Component |
+
+Two controller styles are mixed on purpose (`$scope` in Apply, Employees and Calendar; `controllerAs` in Approvals), because real legacy code mixes them and the migration should handle both.
+
+## 4. Routes and URL state
+
+| Route | Controller | Query parameters | Notes |
+| --- | --- | --- | --- |
+| `/` | none | none | Redirects to `/apply` |
+| `/apply` | `ApplyController` | `page` | `reloadOnSearch: false` |
+| `/approvals` | `ApprovalsController as vm` | `page` | `supervisorOnly: true`; employees are redirected to `/apply` |
+| `/employees` | `EmployeesController` | `page`, `team` | Changing the team removes `page` |
+| `/employees/:id` | `EmployeeProfileController` | none | Breadcrumb last label set after load |
+| `/calendar` | `CalendarController` | `month` (`2026-03`), `team`, `highlight` (`L007`) | Defaults to the current month |
+| anything else | none | none | Redirects to `/apply` |
+
+**How URL state works.** Pages with lists set `reloadOnSearch: false`, so changing `?page=` does not recreate the controller. Instead they listen for `$routeUpdate` and reload their data. Every page or filter change is a new history entry, which is why Back returns to the previous page of a list. Page 1 is written as "no `page` parameter", never `?page=1`.
+
+## 5. State and events
+
+There is no state library. State lives in three places:
+
+| Where | What |
+| --- | --- |
+| `$rootScope` | `currentUser`, `breadcrumbs`, `navCollapsed` |
+| `localStorage` | `leave.currentUserId` (who you are), `leave.navCollapsed` (menu state) |
+| The API | Everything else, including recent actions |
+
+Components talk through three `$rootScope` events:
+
+| Event | Sent by | Heard by |
+| --- | --- | --- |
+| `user:changed` | `UserService.setCurrent` | `app.run.js` (leave `/approvals`), side nav badge, recent actions, Apply, Approvals |
+| `leaves:changed` | `LeaveService.create` and `setStatus` | Side nav badge |
+| `actions:changed` | `RecentActionsService.add` | Recent actions panel |
+
+**Why plain fields "just work" here.** Every `$http` response and every `ng-click` runs inside AngularJS's digest cycle, which re-checks every binding on the page. That is why controllers can set `$scope.items = ...` inside a promise callback and the screen updates. The Angular 22 equivalent of this behaviour is zone.js plus Default change detection, which is what the pattern baseline chooses. Under OnPush, the same code would leave stale screens.
+
+## 6. Example flow: a supervisor approves a request
+
+1. `vm.approve(leave)` sets `vm.busy` (buttons disabled).
+2. `PATCH /api/leaves/L022 {status: 'Approved'}`, and `LeaveService` broadcasts `leaves:changed` (the side nav badge refreshes).
+3. `GET /api/employees/E1004`, then `PATCH /api/employees/E1004 {balance: {...}}` with that leave type reduced by `leave.days`.
+4. `POST /api/actions` records "Approved L022 for Rahul Verma" (after checking the latest action), then `actions:changed` refreshes the panel.
+5. `UserService.refresh()` reloads the employee cache, then `load()` fetches the current page again.
+6. If the current page is now past the last page (you approved its only row), `load()` moves to the previous page instead of showing an empty table.
+
+## 7. API contract
+
+The migrated app must send the same requests, because parity tests compare them.
+
+| Purpose | Request |
+| --- | --- |
+| All employees (switcher, names) | `GET /api/employees` |
+| Employee list page | `GET /api/employees?_page=2&_limit=5&_sort=id&_order=asc[&team=Platform]` |
+| One employee | `GET /api/employees/E1003` (404 for an unknown ID) |
+| Update balance | `PATCH /api/employees/E1004 {balance}` |
+| My requests | `GET /api/leaves?empId=E1003&_sort=createdAt,id&_order=desc,desc&_page=1&_limit=5` |
+| Pending for a supervisor | `GET /api/leaves?supervisorId=E1001&status=Pending&_sort=from,id&_order=asc,asc&_page=1&_limit=5` |
+| Badge count | Same filter with `_page=1&_limit=5`; count read from the `X-Total-Count` header |
+| Overlap check | `GET /api/leaves?empId=E1003&status=Pending&status=Approved` |
+| Profile's latest requests | `GET /api/leaves?empId=E1003&_sort=from&_order=desc&_limit=5` |
+| Calendar month | `GET /api/leaves?from_lte=2026-03-31&to_gte=2026-03-01` |
+| New request | `POST /api/leaves {empId, supervisorId, type, from, to, days, reason, status: 'Pending', comment: '', createdAt}` |
+| Approve, reject, cancel | `PATCH /api/leaves/L022 {status[, comment]}` |
+| Recent actions | `GET /api/actions?userId=E1003&_sort=id&_order=desc&_limit=5`; `POST /api/actions {userId, type, label, url, at}` |
+
+Totals for every paged list come from the `X-Total-Count` response header, not the body.
+
+## 8. Business rules (`LeaveRules` and `ApplyController`)
+
+- **Working days:** Monday to Friday between from and to, both included. No public holidays.
+- **No past dates:** from must be today or later (today = the browser's local date).
+- **Range:** to must be on or after from.
+- **Reason:** at least 10 characters after trimming.
+- **Balance:** working days requested must not exceed the current balance of that leave type.
+- **Overlap:** no overlap with the user's own Pending or Approved requests.
+- **Approve** deducts the request's `days` from the employee's balance of that type. **Reject** needs a non-empty comment. **Cancel** is only offered on Pending requests.
+
+All dates travel as `YYYY-MM-DD` strings. They are displayed with AngularJS's `date` filter in the explicit format `dd MMM yyyy`.
+
+## 9. Testability hooks
+
+- Every element a test touches has a `data-testid`. Patterns: `page-title`; `apply-*` for the form; `apply-error-past|range|reason|balance|overlap`; `my-request-L051`; `approval-row-L022`; `approve-L022`; `reject-L022`; `<pager>-prev|next|page-N|summary`; `nav-apply|employees|calendar|approvals`; `nav-approvals-badge`; `crumb-current`; `recent-action`; `calendar-day-2026-03-12`; `leave-chip-L007`.
+- Every input has a real `<label>`. Errors use `role="alert"`; the success message uses `role="status"`.
+- The active menu item and the last breadcrumb carry `aria-current="page"`. Calendar day cells carry `data-weekend`, and chips carry `data-status` and `data-highlighted`.
+- Dropdowns use plain `<option value="E1001">` values (see 10.1).
+
+## 10. Lessons from building it
+
+Four problems came up while building and checking Phase 1. Each is a trap the migration, or its tests, could fall into.
+
+1. **`ng-options` leaks AngularJS internals into the page.** It writes option values like `string:E1001`. Tests that select by value then break, and an Angular app would write different values. Both dropdowns now use plain `<option>` elements. The migration guide should say: preserve option values exactly.
+2. **Dates shifted by one day.** AngularJS reads a date-only string as local midnight. Displaying it in UTC showed the previous day for anyone east of Greenwich. The fix was to format in local time. Angular's `DatePipe` has the same trap with a timezone argument, so the tests must check exact date text.
+3. **Asynchronous updates.** The badge and recent actions panel update a moment after an action. A check that reads them immediately fails at random. Playwright's waiting assertions (`expect(...).toHaveText`) handle this; manual reads do not.
+4. **A link to a cancelled request highlighted nothing,** because the calendar hid cancelled requests. The calendar now always shows the request a link points at. This is the kind of cross-page behaviour the `@shell` tests exist to protect.
+
+## 11. Quirks to keep in the migration
+
+The migration must reproduce these exactly, not fix them. They belong in the guide's screen plan under "quirks to keep".
+
+- The balance check ignores the user's other pending requests; two pending requests can together exceed the balance.
+- Approving is two separate API calls (status, then balance) with no rollback.
+- Home (`/`) and unknown URLs redirect to `/apply`.
+- Recent actions skip a "viewed" action only when it repeats the latest one; other repeats are recorded.
+- The calendar shows Pending and Approved requests, plus the highlighted one whatever its status.
+- Switching user clears the Apply form and returns My requests to page 1.
+- Employee ID search trims and upper-cases the input before checking the `E` + 4 digits format.
+- The supervisor role is a field on the employee record, not derived from who reports to whom.

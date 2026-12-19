@@ -43,7 +43,8 @@ api/            Mock REST API (json-server): seed.json, server.js with POST /res
 legacy-app/     The AngularJS 1.8 app: plain script tags, no build step
 tools/          make-seed.js (regenerates api/seed.json), static-server.js (serves an app and
                 forwards /api to its own API), smoke-check.js (Phase 1 click-through check)
-docs/           Plan, discovery questionnaire, Fly.io runbook, legacy app walkthrough
+docs/           migration-plan.md, discovery-and-decisions.md, flyio-deployment-and-demo.md,
+                legacy-walkthrough.md (technical walkthrough of the legacy app)
 ```
 
 ### Isolated backends
