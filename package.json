@@ -11,7 +11,11 @@
     "start:legacy": "concurrently -k -n api,web \"npm run api:legacy\" \"npm run legacy\"",
     "start:legacy:demo": "npm run seed:demo && concurrently -k -n api,web \"node api/server.js --port 3001 --db api/data/legacy.demo.json --seed api/seed.demo.json\" \"npm run legacy\"",
     "smoke": "node tools/smoke-check.js",
-    "reset:legacy": "node -e \"fetch('http://localhost:3001/reset',{method:'POST'}).then(r=>r.json()).then(r=>console.log('Reset to sample data:',r))\""
+    "reset:legacy": "node -e \"fetch('http://localhost:3001/reset',{method:'POST'}).then(r=>r.json()).then(r=>console.log('Reset to sample data:',r))\"",
+    "test:legacy": "playwright test --project=legacy",
+    "test:legacy:3x": "playwright test --project=legacy --repeat-each=3",
+    "test:parity": "playwright test --project=parity",
+    "test:report": "playwright show-report"
   },
   "license": "MIT",
   "dependencies": {
@@ -24,6 +28,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "concurrently": "^9.2.5"
   }
 }

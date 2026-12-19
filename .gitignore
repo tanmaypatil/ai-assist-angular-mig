@@ -164,3 +164,7 @@ screenshots/
 
 # Demo data generated around the current date (npm run seed:demo)
 api/seed.demo.json
+
+# Playwright output
+test-results/
+playwright-report/

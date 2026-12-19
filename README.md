@@ -9,8 +9,8 @@ The exercise: build a small, deliberately classic AngularJS leave-management app
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Legacy AngularJS app and mock APIs | Done |
-| 2 | Playwright suite against the legacy app | Next |
-| 3 | Pre-work: discovery, decision register, migration guide | Planned |
+| 2 | Playwright suite against the legacy app | Done: 54 tests, green 3 runs in a row; 4 parity tests |
+| 3 | Pre-work: discovery, decision register, migration guide | Next |
 | 4 | Migration with both apps under test | Planned |
 | 5 | Verify, compare, measure | Planned |
 | 6 | Recorded demo video | Planned (last step) |
@@ -80,6 +80,29 @@ Each app gets its own API instance from the same seed, so tests on one app can n
 | Modern (Phase 4) | http://localhost:4200 | http://localhost:3002 (`npm run api:modern`) |
 
 Both apps call a relative `/api` path; the server in front of each app forwards it to that app's API (`tools/static-server.js` locally, nginx on Fly.io).
+
+## Tests (Phase 2)
+
+The Playwright suite is the contract for the migration: written against the AngularJS app, then frozen. It only uses URLs, visible text, roles and `data-testid`, so the same files run against the Angular 22 app.
+
+```bash
+npx playwright install chromium      # once
+npm run test:legacy                  # 54 tests against the AngularJS app (starts the servers itself)
+npm run test:legacy:3x               # the Phase 2 gate: every test, three runs in a row
+npm run test:parity                  # the same steps on two apps, compared side by side
+npm run test:report                  # open the last HTML report
+```
+
+Stop `npm run start:legacy:demo` before running tests: they need the test data and refuse demo data with a clear message.
+
+| Folder | Contents |
+| --- | --- |
+| `e2e/specs/` | Functional tests by screen (`@apply`, `@approvals`, `@search`, `@calendar`) and shared features (`@shell`: pagination, links, menu, breadcrumbs, recent actions, error banner) |
+| `e2e/parity/` | Same steps on two apps; compares the screen structure (ARIA snapshot) and the exact API requests. Legacy vs legacy until Phase 4 |
+| `e2e/pages/` | Page objects: one class per screen, the only place that knows `data-testid` values |
+| `e2e/support/fixtures.ts` | Resets the app's own API and fixes "today" at 2 March 2026 before every test |
+
+Run one screen: `npx playwright test --project=legacy --grep @approvals`.
 
 ## Smoke check
 

@@ -1,0 +1,93 @@
+import { test, expect } from '../support/fixtures';
+
+// Apply for leave. Signed in as Priya Sharma (E1003, the default user), "today" = 2 March 2026.
+// Her balances: Annual 16, Sick 6, Casual 6. Pending Casual days: 5 (L020: 2, L025: 3).
+
+test.describe('Apply for leave', { tag: '@apply' }, () => {
+  test.beforeEach(async ({ applyPage, shell }) => {
+    await applyPage.open();
+    await expect(shell.pageTitle).toHaveText('Apply for leave');
+  });
+
+  test('A1 a valid request is submitted and shown as Pending at the top of My requests', async ({ applyPage, api }) => {
+    await applyPage.applyFor({ type: 'Annual', from: '2026-05-08', to: '2026-05-11', reason: 'Cousin wedding in Pune' });
+
+    await expect(applyPage.success).toHaveText('Leave request L051 submitted.');
+    expect((await applyPage.rowIds())[0]).toBe('L051');
+    await expect(applyPage.request('L051')).toContainText('08 May 2026 – 11 May 2026');
+    await expect(applyPage.request('L051')).toContainText('Pending');
+
+    const saved = await api.leave('L051');
+    expect(saved).toMatchObject({ empId: 'E1003', supervisorId: 'E1001', type: 'Annual',
+      from: '2026-05-08', to: '2026-05-11', days: 2, status: 'Pending' });
+  });
+
+  test('A2 a to-date before the from-date shows an error and disables submit', async ({ applyPage }) => {
+    await applyPage.fill({ from: '2026-03-10', to: '2026-03-09', reason: 'Family function at home' });
+
+    await expect(applyPage.error('range')).toHaveText('To date must be on or after the from date.');
+    await expect(applyPage.submit).toBeDisabled();
+  });
+
+  test('A2b a from-date in the past is rejected', async ({ applyPage }) => {
+    await applyPage.fill({ from: '2026-02-27', to: '2026-03-03', reason: 'Family function at home' });
+
+    await expect(applyPage.error('past')).toHaveText('From date cannot be in the past.');
+    await expect(applyPage.submit).toBeDisabled();
+  });
+
+  test('A3 Friday to Monday counts 2 working days', async ({ applyPage }) => {
+    await applyPage.fill({ from: '2026-05-08', to: '2026-05-11', reason: 'Long weekend trip' });
+
+    await expect(applyPage.workingDays).toHaveText('Working days: 2');
+  });
+
+  test('A4 a request above the balance, pending days included, is blocked', async ({ applyPage }) => {
+    await applyPage.type.selectOption('Casual');
+    await expect(applyPage.balance).toHaveText('Balance: 6 days, 5 already pending');
+
+    // 2 working days, but only 6 - 5 = 1 Casual day is really free
+    await applyPage.fill({ type: 'Casual', from: '2026-06-01', to: '2026-06-02', reason: 'Checking the balance rule' });
+
+    await expect(applyPage.error('balance')).toHaveText(
+      'Not enough Casual balance: 2 days requested, 1 available (5 already pending).');
+    await expect(applyPage.submit).toBeDisabled();
+  });
+
+  test('A5 a request overlapping an existing one is rejected', async ({ applyPage }) => {
+    // L017 is Priya's pending request for 3 to 4 March
+    await applyPage.fill({ from: '2026-03-04', to: '2026-03-05', reason: 'Overlapping on purpose' });
+
+    await expect(applyPage.error('overlap')).toHaveText('You already have a leave request for these dates (L017).');
+    await expect(applyPage.submit).toBeDisabled();
+  });
+
+  test('A6 a reason shorter than 10 characters is rejected', async ({ applyPage }) => {
+    await applyPage.fill({ from: '2026-05-08', to: '2026-05-08', reason: 'short' });
+
+    await expect(applyPage.error('reason')).toHaveText('Reason must be at least 10 characters.');
+    await expect(applyPage.submit).toBeDisabled();
+  });
+
+  test('A7 cancelling a pending request marks it Cancelled', async ({ applyPage, api }) => {
+    // L039 (Annual, 7 to 8 April) is on page 1 of My requests
+    await applyPage.cancelButton('L039').click();
+
+    await expect(applyPage.request('L039')).toContainText('Cancelled');
+    await expect(applyPage.cancelButton('L039')).toHaveCount(0);
+    expect((await api.leave('L039')).status).toBe('Cancelled');
+  });
+
+  test('A8 a manager\'s own request is approved automatically and deducted at once', async ({ applyPage, shell, api }) => {
+    await shell.signInAs('E1001');   // Anita Rao: no supervisor above her
+    await expect(applyPage.managerNote).toHaveText('As a manager, your requests are approved automatically.');
+    const badge = await shell.approvalsBadge.innerText();
+
+    await applyPage.applyFor({ type: 'Annual', from: '2026-05-18', to: '2026-05-19', reason: 'Manager offsite travel' });
+
+    await expect(applyPage.success).toHaveText('Leave request L051 approved automatically.');
+    await expect(applyPage.request('L051')).toContainText('Approved');
+    expect((await api.employee('E1001')).balance.annual).toBe(18 - 2);
+    await expect(shell.approvalsBadge).toHaveText(badge);   // not added to anyone's approvals
+  });
+});
