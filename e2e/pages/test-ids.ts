@@ -19,8 +19,11 @@ export async function idsAfterPrefix(page: Page, prefix: string, tagName = ''): 
   const elements = elementsWithTestIdStartingWith(page, prefix, tagName);
   const ids: string[] = [];
   for (const element of await elements.all()) {
-    const fullTestId = (await element.getAttribute('data-testid')) ?? '';   // e.g. "approval-row-L048"
-    ids.push(fullTestId.substring(prefix.length));                        // e.g. "L048"
+    const fullTestId = await element.getAttribute('data-testid');   // e.g. "approval-row-L048"
+    if (fullTestId === null) {
+      continue;   // cannot happen (we searched by this attribute), but TypeScript needs the check
+    }
+    ids.push(fullTestId.substring(prefix.length));                  // e.g. "L048"
   }
   return ids;
 }

@@ -70,11 +70,15 @@ test.describe('Pagination', { tag: '@shell' }, () => {
 
   test('PG5 the API is asked for the right page', async ({ approvalsPage, page }) => {
     await approvalsPage.open();
-    const request = page.waitForRequest((r) => r.url().includes('/api/leaves') && r.url().includes('_page=2'));
+    // Start listening BEFORE clicking, so the request cannot be missed; then click.
+    const pageTwoRequestArrives = page.waitForRequest(
+      (request) => request.url().includes('/api/leaves') && request.url().includes('_page=2'));
     await approvalsPage.pager.next.click();
+    const pageTwoRequest = await pageTwoRequestArrives;
 
-    const url = new URL((await request).url());
-    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+    const requestUrl = new URL(pageTwoRequest.url());
+    const parameters = Object.fromEntries(requestUrl.searchParams);   // e.g. { _page: '2', _limit: '5', ... }
+    expect(parameters, "the API is asked for page 2 of Anita's pending requests, newest first").toMatchObject({
       supervisorId: 'E1001', status: 'Pending', _page: '2', _limit: '5', _sort: 'createdAt,id', _order: 'desc,desc',
     });
   });

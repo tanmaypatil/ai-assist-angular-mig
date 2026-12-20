@@ -1,15 +1,23 @@
-import { test as base, expect, type Browser, type Page, type Request } from '@playwright/test';
+/*
+ * PARITY TESTS: the same steps on two apps, compared side by side.
+ *
+ * The functional tests (e2e/specs) check that ONE app behaves correctly. These check that TWO
+ * apps behave the SAME, in two ways:
+ *   1. The part of the screen that matters has the same structure (headings, tables, buttons,
+ *      text), using Playwright's ARIA snapshot: a text outline of the page, as a screen reader sees it.
+ *   2. The two apps send the same requests to their APIs: same URLs, same parameters, same data.
+ *
+ * Until Phase 4 both apps are the legacy app (on :8080 and :8081, each with its own API).
+ * They must pass that way first, or the migration would chase differences that are not real.
+ * In Phase 4 the second app becomes the Angular 22 app (set PARITY_OTHER_URL and PARITY_OTHER_API_URL).
+ */
+import { test as base, expect, type APIRequestContext, type Browser, type Locator, type Page, type Request } from '@playwright/test';
 import { TODAY, type AppOptions } from '../support/fixtures';
 
-// Parity: the same steps on two apps, compared side by side. The functional specs check what
-// one app does; these check that both apps do the SAME thing, including the exact API requests.
-//
-// Until Phase 4 both sides are the legacy app (on :8080 and :8081, each with its own API):
-// these tests must pass that way first, or they would send the migration chasing false
-// differences. In Phase 4 the second side becomes the Angular 22 app (PARITY_OTHER_URL).
-
 const NOW = new Date(`${TODAY}T09:00:00+05:30`);
-type Side = { name: string; page: Page; requests: string[] };
+
+/** One of the two apps being compared: its browser page and every API request it has sent. */
+type App = { name: string; page: Page; requestsSent: string[] };
 
 const test = base.extend<AppOptions>({
   apiURL: ['http://localhost:3001', { option: true }],
@@ -17,68 +25,133 @@ const test = base.extend<AppOptions>({
   otherApiURL: ['http://localhost:3002', { option: true }],
 });
 
-/** Records every API request as "METHOD /path?sorted-params body", so two apps can be compared. */
-function record(req: Request, into: string[]) {
-  const url = new URL(req.url());
-  if (!url.pathname.startsWith('/api/')) { return; }
-  const params = [...url.searchParams.entries()].sort(([a, va], [b, vb]) => (a + va).localeCompare(b + vb))
-    .map(([k, v]) => `${k}=${v}`).join('&');
-  let body = req.postData() || '';
-  if (body) {
-    const parsed = JSON.parse(body);
-    delete parsed.createdAt; delete parsed.at;   // timestamps differ by milliseconds
-    body = ' ' + JSON.stringify(parsed, Object.keys(parsed).sort());
+// ---------------------------------------------------------------------------------------------
+// Turning an API request into one comparable line of text
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Describes an API request as one line, so two apps' requests can be compared as text.
+ * Example: "PATCH /api/leaves/L048 {"status":"Approved"}"
+ *          "GET /api/leaves?_limit=5&_page=2&status=Pending&supervisorId=E1001"
+ * Returns null for requests that are not API calls (pages, scripts, styles).
+ */
+function describeRequest(request: Request): string | null {
+  const url = new URL(request.url());
+  if (!url.pathname.startsWith('/api/')) {
+    return null;
   }
-  into.push(`${req.method()} ${url.pathname}${params ? '?' + params : ''}${body}`);
+
+  // Query parameters in alphabetical order: the order an app happens to write them in does not matter.
+  const parameterTexts: string[] = [];
+  for (const [name, value] of url.searchParams.entries()) {
+    parameterTexts.push(`${name}=${value}`);
+  }
+  parameterTexts.sort();
+  const query = parameterTexts.length > 0 ? '?' + parameterTexts.join('&') : '';
+
+  // The data sent (for POST, PATCH), with its fields in alphabetical order. Timestamps are left
+  // out: two apps never create something at exactly the same millisecond.
+  let body = '';
+  const sentText = request.postData();
+  if (sentText) {
+    const sentData = JSON.parse(sentText);
+    delete sentData.createdAt;
+    delete sentData.at;
+    const fieldNamesInOrder = Object.keys(sentData).sort();
+    body = ' ' + JSON.stringify(sentData, fieldNamesInOrder);
+  }
+
+  return `${request.method()} ${url.pathname}${query}${body}`;
 }
 
-async function openSide(browser: Browser, name: string, baseURL: string, apiURL: string, request: any): Promise<Side> {
-  const meta = await (await request.get(`${apiURL}/meta`)).json();
-  expect(meta.today, `${name} API must hold the test data`).toBe(TODAY);
-  await request.post(`${apiURL}/reset`);
-  const context = await browser.newContext({ baseURL, timezoneId: 'Asia/Kolkata', locale: 'en-GB', viewport: { width: 1360, height: 900 } });
-  const page = await context.newPage();
+// ---------------------------------------------------------------------------------------------
+// Opening one app with the test data and a fixed "today"
+// ---------------------------------------------------------------------------------------------
+
+async function openApp(
+  name: string, browser: Browser, api: APIRequestContext, appURL: string, apiURL: string,
+): Promise<App> {
+  // 1. Make sure this app's API holds the test data, then put the original data back.
+  const metaResponse = await api.get(`${apiURL}/meta`);
+  const meta = await metaResponse.json();
+  expect(meta.today, `the ${name} app's API must hold the test data, built around ${TODAY}`).toBe(TODAY);
+  await api.post(`${apiURL}/reset`);
+
+  // 2. A fresh browser window for this app, with the same time zone, language, size and "today".
+  const browserWindow = await browser.newContext({
+    baseURL: appURL, timezoneId: 'Asia/Kolkata', locale: 'en-GB', viewport: { width: 1360, height: 900 },
+  });
+  const page = await browserWindow.newPage();
   await page.clock.setFixedTime(NOW);
-  const requests: string[] = [];
-  page.on('request', (r) => record(r, requests));
-  return { name, page, requests };
+
+  // 3. Write down every API request this app sends from now on.
+  const app: App = { name, page, requestsSent: [] };
+  page.on('request', (request) => {
+    const description = describeRequest(request);
+    if (description !== null) {
+      app.requestsSent.push(description);
+    }
+  });
+  return app;
 }
 
-/** Runs the same steps on both apps, then compares the screen structure and the API requests. */
-async function compare(
-  sides: Side[],
+// ---------------------------------------------------------------------------------------------
+// Running the same steps on both apps and comparing
+// ---------------------------------------------------------------------------------------------
+
+async function runOnBothAppsAndCompare(
+  apps: App[],
   steps: (page: Page) => Promise<void>,
-  screen: (page: Page) => ReturnType<Page['locator']>,
+  partOfScreenToCompare: (page: Page) => Locator,
 ) {
-  const snapshots: string[] = [];
-  for (const side of sides) {
-    await steps(side.page);
-    await side.page.waitForLoadState('networkidle');
-    snapshots.push(await screen(side.page).ariaSnapshot());
+  // 1. Run the steps on each app in turn, then take an outline of the screen.
+  const screenOutlines: string[] = [];
+  for (const app of apps) {
+    await steps(app.page);
+    await app.page.waitForLoadState('networkidle');   // wait until the app has stopped sending requests
+    const outline = await partOfScreenToCompare(app.page).ariaSnapshot();
+    screenOutlines.push(outline);
   }
-  expect(snapshots[1], 'screen structure differs between the two apps').toBe(snapshots[0]);
+  const [reference, candidate] = apps;
+  const [referenceOutline, candidateOutline] = screenOutlines;
 
-  // Same requests, the same number of times. The ORDER is not compared: after an action the app
-  // sends several requests at once (badge, recent actions, list), and which leaves first varies.
-  const referenceRequests = [...sides[0].requests].sort();
-  const candidateRequests = [...sides[1].requests].sort();
-  expect(candidateRequests, 'API requests differ between the two apps').toEqual(referenceRequests);
+  // 2. The screens must have the same structure and text.
+  expect(candidateOutline, `the ${candidate.name} app's screen differs from the ${reference.name} app's`)
+    .toBe(referenceOutline);
+
+  // 3. The apps must send the same requests, the same number of times. The ORDER is not compared:
+  //    after an action the app sends several requests at once (badge, recent actions, list),
+  //    and which leaves first varies from run to run.
+  const referenceRequests = [...reference.requestsSent].sort();
+  const candidateRequests = [...candidate.requestsSent].sort();
+  expect(candidateRequests, `the ${candidate.name} app sends different API requests from the ${reference.name} app`)
+    .toEqual(referenceRequests);
 }
+
+// ---------------------------------------------------------------------------------------------
+// The tests
+// ---------------------------------------------------------------------------------------------
 
 test.describe('Parity', () => {
-  let sides: Side[];
+  let apps: App[];
 
   test.beforeEach(async ({ browser, request, baseURL, apiURL, otherURL, otherApiURL }) => {
-    sides = [
-      await openSide(browser, 'reference', baseURL!, apiURL, request),
-      await openSide(browser, 'candidate', otherURL, otherApiURL, request),
-    ];
+    if (!baseURL) {
+      throw new Error('playwright.config.ts must set baseURL for the parity project');
+    }
+    const referenceApp = await openApp('reference', browser, request, baseURL, apiURL);
+    const candidateApp = await openApp('candidate', browser, request, otherURL, otherApiURL);
+    apps = [referenceApp, candidateApp];
   });
 
-  test.afterEach(async () => { for (const s of sides) { await s.page.context().close(); } });
+  test.afterEach(async () => {
+    for (const app of apps) {
+      await app.page.context().close();   // close that app's browser window
+    }
+  });
 
   test('apply for leave: form, rules and the saved request', { tag: '@apply' }, async () => {
-    await compare(sides, async (page) => {
+    await runOnBothAppsAndCompare(apps, async (page) => {
       await page.goto('/apply');
       await page.getByTestId('apply-type').selectOption('Casual');
       await page.getByTestId('apply-from').fill('2026-05-08');
@@ -90,7 +163,7 @@ test.describe('Parity', () => {
   });
 
   test('approvals: list, approve, page 2', { tag: '@approvals' }, async () => {
-    await compare(sides, async (page) => {
+    await runOnBothAppsAndCompare(apps, async (page) => {
       await page.goto('/apply');
       await page.getByTestId('user-switcher').selectOption('E1001');
       await page.goto('/approvals');
@@ -102,7 +175,7 @@ test.describe('Parity', () => {
   });
 
   test('employees: list, filter, profile', { tag: '@search' }, async () => {
-    await compare(sides, async (page) => {
+    await runOnBothAppsAndCompare(apps, async (page) => {
       await page.goto('/employees');
       await page.getByTestId('employee-team-filter').selectOption('Payments');
       await expect(page.getByTestId('employees-pager-summary')).toHaveText('Showing 1–5 of 8');
@@ -112,7 +185,7 @@ test.describe('Parity', () => {
   });
 
   test('calendar: month grid, filter, details', { tag: '@calendar' }, async () => {
-    await compare(sides, async (page) => {
+    await runOnBothAppsAndCompare(apps, async (page) => {
       await page.goto('/calendar?month=2026-03');
       await page.getByTestId('calendar-team-filter').selectOption('Platform');
       await page.getByTestId('leave-chip-L045').first().click();
