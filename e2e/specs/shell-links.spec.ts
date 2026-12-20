@@ -1,9 +1,17 @@
 import { test, expect } from '../support/fixtures';
 
+// Three kinds of check are used in these tests:
+//   await expect(<something on screen>).toHaveText(...)   WAITS: re-checks until true (up to 5 seconds),
+//                                                         because the page updates in the background.
+//   await expect.poll(() => <function>).toEqual(...)      WAITS: re-runs the function until its result matches.
+//   expect(<value already fetched>, '<message>').toBe(...) checks ONCE. Used only for data fetched from the
+//                                                         API, and only AFTER a screen check that waited,
+//                                                         so the server has already saved the change.
+
 // Links between pages: real <a href> links (so open-in-new-tab and copy-link work) that carry context.
 
 test.describe('Links between pages', { tag: '@shell' }, () => {
-  test('L1 an employee name in Approvals opens that employee\'s profile', async ({ applyPage, approvalsPage, shell, page }) => {
+  test("L1 an employee name in Approvals opens that employee's profile", async ({ applyPage, approvalsPage, shell, page }) => {
     await applyPage.open();
     await shell.signInAs('E1001');
     await approvalsPage.open();

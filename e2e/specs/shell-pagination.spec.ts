@@ -1,7 +1,12 @@
 import { test, expect } from '../support/fixtures';
 
-// expect.poll(() => ...) keeps re-checking until the value matches (or 5 seconds pass), because
-// the page loads its data in the background. A plain expect(await ...) would check only once.
+// Three kinds of check are used in these tests:
+//   await expect(<something on screen>).toHaveText(...)   WAITS: re-checks until true (up to 5 seconds),
+//                                                         because the page updates in the background.
+//   await expect.poll(() => <function>).toEqual(...)      WAITS: re-runs the function until its result matches.
+//   expect(<value already fetched>, '<message>').toBe(...) checks ONCE. Used only for data fetched from the
+//                                                         API, and only AFTER a screen check that waited,
+//                                                         so the server has already saved the change.
 
 // Pagination: 5 rows per page, page number in the URL (?page=2), page 1 has no page parameter.
 

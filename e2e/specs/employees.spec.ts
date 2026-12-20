@@ -1,5 +1,13 @@
 import { test, expect } from '../support/fixtures';
 
+// Three kinds of check are used in these tests:
+//   await expect(<something on screen>).toHaveText(...)   WAITS: re-checks until true (up to 5 seconds),
+//                                                         because the page updates in the background.
+//   await expect.poll(() => <function>).toEqual(...)      WAITS: re-runs the function until its result matches.
+//   expect(<value already fetched>, '<message>').toBe(...) checks ONCE. Used only for data fetched from the
+//                                                         API, and only AFTER a screen check that waited,
+//                                                         so the server has already saved the change.
+
 // Employee search and profiles. 16 employees: E1001 to E1016, two teams of 8.
 
 test.describe('Employee search', { tag: '@search' }, () => {

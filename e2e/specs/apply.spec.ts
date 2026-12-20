@@ -1,7 +1,12 @@
 import { test, expect } from '../support/fixtures';
 
-// expect.poll(() => ...) keeps re-checking until the value matches (or 5 seconds pass), because
-// the page loads its data in the background. A plain expect(await ...) would check only once.
+// Three kinds of check are used in these tests:
+//   await expect(<something on screen>).toHaveText(...)   WAITS: re-checks until true (up to 5 seconds),
+//                                                         because the page updates in the background.
+//   await expect.poll(() => <function>).toEqual(...)      WAITS: re-runs the function until its result matches.
+//   expect(<value already fetched>, '<message>').toBe(...) checks ONCE. Used only for data fetched from the
+//                                                         API, and only AFTER a screen check that waited,
+//                                                         so the server has already saved the change.
 
 // Apply for leave. Signed in as Priya Sharma (E1003, the default user), "today" = 2 March 2026.
 // Her balances: Annual 16, Sick 6, Casual 6. Pending Casual days: 5 (L020: 2, L025: 3).
@@ -20,8 +25,8 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
     await expect(applyPage.request('L051')).toContainText('08 May 2026 – 11 May 2026');
     await expect(applyPage.request('L051')).toContainText('Pending');
 
-    const saved = await api.leave('L051');
-    expect(saved).toMatchObject({ empId: 'E1003', supervisorId: 'E1001', type: 'Annual',
+    const savedLeave = await api.leave('L051');
+    expect(savedLeave, 'L051 is saved on the server with the details entered').toMatchObject({ empId: 'E1003', supervisorId: 'E1001', type: 'Annual',
       from: '2026-05-08', to: '2026-05-11', days: 2, status: 'Pending' });
   });
 
@@ -78,10 +83,11 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
 
     await expect(applyPage.request('L039')).toContainText('Cancelled');
     await expect(applyPage.cancelButton('L039')).toHaveCount(0);
-    expect((await api.leave('L039')).status).toBe('Cancelled');
+    const cancelledLeave = await api.leave('L039');
+    expect(cancelledLeave.status, 'L039 is saved as Cancelled on the server').toBe('Cancelled');
   });
 
-  test('A8 a manager\'s own request is approved automatically and deducted at once', async ({ applyPage, shell, api }) => {
+  test("A8 a manager's own request is approved automatically and deducted at once", async ({ applyPage, shell, api }) => {
     await shell.signInAs('E1001');   // Anita Rao: no supervisor above her
     await expect(applyPage.managerNote).toHaveText('As a manager, your requests are approved automatically.');
     await expect(shell.approvalsBadge).toHaveText('14');   // Anita's pending approvals before applying
@@ -90,7 +96,8 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
 
     await expect(applyPage.success).toHaveText('Leave request L051 approved automatically.');
     await expect(applyPage.request('L051')).toContainText('Approved');
-    expect((await api.employee('E1001')).balance.annual).toBe(18 - 2);
+    const anita = await api.employee('E1001');
+    expect(anita.balance.annual, "Anita's Annual balance: 18 minus the 2 days taken").toBe(18 - 2);
     await expect(shell.approvalsBadge).toHaveText('14');   // unchanged: not added to anyone's approvals
   });
 });

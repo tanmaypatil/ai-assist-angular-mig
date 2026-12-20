@@ -1,5 +1,13 @@
 import { test, expect } from '../support/fixtures';
 
+// Three kinds of check are used in these tests:
+//   await expect(<something on screen>).toHaveText(...)   WAITS: re-checks until true (up to 5 seconds),
+//                                                         because the page updates in the background.
+//   await expect.poll(() => <function>).toEqual(...)      WAITS: re-runs the function until its result matches.
+//   expect(<value already fetched>, '<message>').toBe(...) checks ONCE. Used only for data fetched from the
+//                                                         API, and only AFTER a screen check that waited,
+//                                                         so the server has already saved the change.
+
 test.describe('Left menu', { tag: '@shell' }, () => {
   test('N1 menu items depend on the role', async ({ applyPage, shell }) => {
     await applyPage.open();
@@ -61,7 +69,7 @@ test.describe('Breadcrumbs', { tag: '@shell' }, () => {
     }
   });
 
-  test('B2 a profile\'s trail shows the employee\'s name, not just the ID', async ({ profilePage, shell }) => {
+  test("B2 a profile's trail shows the employee's name, not just the ID", async ({ profilePage, shell }) => {
     await profilePage.open('E1004');
 
     await expect(shell.breadcrumbs.getByRole('listitem')).toHaveText(['Home', 'Employees', 'Rahul Verma (E1004)']);
