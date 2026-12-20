@@ -18,6 +18,12 @@ angular.module('leaveApp').factory('LeaveRules', [function () {
     return count;
   }
 
+  // Saturday or Sunday? (getUTCDay: 0 = Sunday, 6 = Saturday)
+  function isWeekend(isoDate) {
+    var day = new Date(toTime(isoDate)).getUTCDay();
+    return day === 0 || day === 6;
+  }
+
   // Local calendar date of a Date object, as 'YYYY-MM-DD'.
   function toIso(date) {
     if (!date) { return null; }
@@ -30,5 +36,5 @@ angular.module('leaveApp').factory('LeaveRules', [function () {
   // Two date ranges overlap when neither ends before the other starts.
   function overlaps(aFrom, aTo, bFrom, bTo) { return aFrom <= bTo && bFrom <= aTo; }
 
-  return { workingDays: workingDays, toIso: toIso, todayIso: todayIso, overlaps: overlaps };
+  return { workingDays: workingDays, isWeekend: isWeekend, toIso: toIso, todayIso: todayIso, overlaps: overlaps };
 }]);

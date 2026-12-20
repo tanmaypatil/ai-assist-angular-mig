@@ -100,4 +100,19 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
     expect(anita.balance.annual, "Anita's Annual balance: 18 minus the 2 days taken").toBe(18 - 2);
     await expect(shell.approvalsBadge).toHaveText('14');   // unchanged: not added to anyone's approvals
   });
+
+  test('A9 a from date or to date can not be a weekend', async ({ applyPage }) => {
+    await applyPage.fill({ from: '2027-01-16', to: '2027-01-17', reason: 'Weekend trip to Lonavala' });
+     //  Saturday 16 to January 2027: from date and  to date is a are weekend
+    await expect(applyPage.error('weekend')).toHaveText('From date and to date must be weekdays.');
+    await expect(applyPage.submit).toBeDisabled();
+  });
+
+  test('A9b a weekday from date with a weekend to date is also blocked', async ({ applyPage }) => {
+    // Friday 15 to Saturday 16 January 2027: the to date is a Saturday
+    await applyPage.fill({ from: '2027-01-15', to: '2027-01-16', reason: 'Long weekend at home' });
+
+    await expect(applyPage.error('weekend')).toHaveText('From date and to date must be weekdays.');
+    await expect(applyPage.submit).toBeDisabled();
+  });
 });

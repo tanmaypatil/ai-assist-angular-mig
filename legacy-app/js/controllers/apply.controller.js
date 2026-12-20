@@ -40,6 +40,10 @@ angular.module('leaveApp').controller('ApplyController', [
       var e = {};
       if (from && from < LeaveRules.todayIso()) { e.past = 'From date cannot be in the past.'; }
       if (from && to && to < from) { e.range = 'To date must be on or after the from date.'; }
+      // From and To must be weekdays: a request cannot start or end on a Saturday or Sunday.
+      if ((from && LeaveRules.isWeekend(from)) || (to && LeaveRules.isWeekend(to))) {
+        e.weekend = 'From date and to date must be weekdays.';
+      }
       if ($scope.form.reason && $scope.form.reason.trim().length < 10) {
         e.reason = 'Reason must be at least 10 characters.';
       }

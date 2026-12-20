@@ -36,7 +36,7 @@ export class ApplyPage {
   async open(query = '') { await this.page.goto('/apply' + query); }
 
   /** past | range | reason | balance | overlap */
-  error(kind: 'past' | 'range' | 'reason' | 'balance' | 'overlap') { return this.page.getByTestId(`apply-error-${kind}`); }
+  error(kind: 'past' | 'range' | 'reason' | 'balance' | 'overlap' | 'weekend') { return this.page.getByTestId(`apply-error-${kind}`); }
 
   /** Fills the form; dates as YYYY-MM-DD. */
   async fill(form: LeaveForm) {
