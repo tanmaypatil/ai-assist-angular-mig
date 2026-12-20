@@ -57,7 +57,12 @@ async function compare(
     snapshots.push(await screen(side.page).ariaSnapshot());
   }
   expect(snapshots[1], 'screen structure differs between the two apps').toBe(snapshots[0]);
-  expect(sides[1].requests, 'API requests differ between the two apps').toEqual(sides[0].requests);
+
+  // Same requests, the same number of times. The ORDER is not compared: after an action the app
+  // sends several requests at once (badge, recent actions, list), and which leaves first varies.
+  const referenceRequests = [...sides[0].requests].sort();
+  const candidateRequests = [...sides[1].requests].sort();
+  expect(candidateRequests, 'API requests differ between the two apps').toEqual(referenceRequests);
 }
 
 test.describe('Parity', () => {
