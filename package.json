@@ -15,7 +15,10 @@
     "test:legacy": "playwright test --project=legacy",
     "test:legacy:3x": "playwright test --project=legacy --repeat-each=3",
     "test:parity": "playwright test --project=parity",
-    "test:report": "playwright show-report"
+    "test:report": "playwright show-report",
+    "api:holiday": "node api/server.js --port 3010 --db api/data/holiday.json --seed holiday-app/api/seed.json",
+    "holiday": "npm --prefix holiday-app start",
+    "start:holiday": "concurrently -k -n api,web \"npm run api:holiday\" \"npm run holiday\""
   },
   "license": "MIT",
   "dependencies": {

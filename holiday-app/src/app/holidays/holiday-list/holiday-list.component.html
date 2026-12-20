@@ -1,0 +1,40 @@
+<div class="title-row">
+  <h1 data-testid="page-title">Holidays {{ year }}</h1>
+  @if (isHrAdmin$ | async) {
+    <a routerLink="/holidays/new" class="btn btn-primary" data-testid="add-holiday">Add holiday</a>
+  }
+</div>
+
+<app-holiday-filter
+  [years]="years" [offices]="offices" [year]="year" [office]="office"
+  (filterChange)="onFilterChange($event)">
+</app-holiday-filter>
+
+@if (loading) {
+  <p class="text-muted">Loading&hellip;</p>
+} @else {
+  <table class="table" data-testid="holiday-list">
+    <thead>
+      <tr><th scope="col">Date</th><th scope="col">Day</th><th scope="col">Holiday</th>
+          <th scope="col">Office</th><th scope="col">Type</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      @for (h of holidays; track h.id) {
+        <tr [attr.data-testid]="'holiday-row-' + h.id">
+          <td>{{ h.date | date: 'dd MMM yyyy' }}</td>
+          <td>{{ h.date | date: 'EEEE' }}</td>
+          <td>{{ h.name }}</td>
+          <td>{{ h.office === 'All' ? 'All offices' : h.office }}</td>
+          <td><app-holiday-type-badge [type]="h.type"></app-holiday-type-badge></td>
+          <td>
+            @if (isHrAdmin$ | async) {
+              <a [routerLink]="['/holidays', h.id, 'edit']" [attr.data-testid]="'edit-' + h.id">Edit</a>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="text-muted" data-testid="no-holidays">No holidays for this selection.</td></tr>
+      }
+    </tbody>
+  </table>
+}

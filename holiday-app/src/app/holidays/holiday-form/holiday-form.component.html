@@ -1,0 +1,43 @@
+<h1 data-testid="page-title">{{ editingId ? 'Edit holiday' : 'Add holiday' }}</h1>
+
+@if (notFound) {
+  <div class="alert alert-warning" role="alert" data-testid="holiday-not-found">This holiday does not exist.</div>
+  <a routerLink="/holidays">Back to holidays</a>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate class="panel panel-default" data-testid="holiday-form">
+    <div class="panel-body">
+      <div class="form-group">
+        <label for="name">Name</label>
+        <input id="name" class="form-control" formControlName="name" data-testid="holiday-name">
+        @if (hasError('name', 'required')) {
+          <div class="text-danger" role="alert">Name is required.</div>
+        }
+        @if (hasError('name', 'minlength')) {
+          <div class="text-danger" role="alert">Name must be at least 3 characters.</div>
+        }
+      </div>
+      <div class="form-group">
+        <label for="date">Date</label>
+        <input id="date" type="date" class="form-control" formControlName="date" data-testid="holiday-date">
+        @if (hasError('date', 'required')) {
+          <div class="text-danger" role="alert">Date is required.</div>
+        }
+      </div>
+      <div class="form-group">
+        <label for="office">Office</label>
+        <select id="office" class="form-control" formControlName="office" data-testid="holiday-office">
+          @for (o of offices; track o) {
+            <option [value]="o">{{ o === 'All' ? 'All offices' : o }}</option>
+          }
+        </select>
+      </div>
+      <fieldset class="form-group">
+        <legend>Type</legend>
+        <label class="radio-inline"><input type="radio" formControlName="type" value="Public"> Public</label>
+        <label class="radio-inline"><input type="radio" formControlName="type" value="Optional"> Optional</label>
+      </fieldset>
+      <button type="submit" class="btn btn-primary" data-testid="holiday-save" [disabled]="saving">Save</button>
+      <a routerLink="/holidays" class="btn btn-link">Cancel</a>
+    </div>
+  </form>
+}

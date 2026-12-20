@@ -1,0 +1,7 @@
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px; padding: 0 20px; background: #2d4a3e; color: #fff;
+}
+.brand { color: #fff; font-size: 18px; font-weight: 600; text-decoration: none; }
+.role-toggle { margin: 0; font-weight: normal; }
+.content { padding: 16px 24px 40px; max-width: 980px; }

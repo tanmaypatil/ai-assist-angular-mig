@@ -1,0 +1,19 @@
+<header class="app-header">
+  <a routerLink="/holidays" class="brand">Holiday Calendar</a>
+  <label class="role-toggle">
+    <input type="checkbox" data-testid="hr-admin-toggle"
+           [checked]="isHrAdmin$ | async"
+           (change)="toggleHrAdmin($any($event.target).checked)">
+    HR admin
+  </label>
+</header>
+
+<main class="content">
+  @if (error$ | async; as message) {
+    <div class="alert alert-danger" role="alert" data-testid="error-banner">
+      <button type="button" class="close" aria-label="Close" (click)="dismissError()">&times;</button>
+      {{ message }}
+    </div>
+  }
+  <router-outlet></router-outlet>
+</main>

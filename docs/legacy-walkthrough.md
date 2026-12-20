@@ -88,7 +88,7 @@ Components talk through three `$rootScope` events:
 | `leaves:changed` | `LeaveService.create` and `setStatus` | Side nav badge |
 | `actions:changed` | `RecentActionsService.add` | Recent actions panel |
 
-**Why plain fields "just work" here.** Every `$http` response and every `ng-click` runs inside AngularJS's digest cycle, which re-checks every binding on the page. That is why controllers can set `$scope.items = ...` inside a promise callback and the screen updates. The Angular 22 equivalent of this behaviour is zone.js plus Default change detection, which is what the pattern baseline chooses. Under OnPush, the same code would leave stale screens.
+**Why plain fields "just work" here.** Every `$http` response and every `ng-click` runs inside AngularJS's digest cycle, which re-checks every binding on the page. That is why controllers can set `$scope.items = ...` inside a promise callback and the screen updates. The Angular 22 equivalent of this behaviour is zone.js plus Eager change detection (the strategy Angular called Default before v22), which is what the pattern baseline chooses. Under OnPush, the same code would leave stale screens.
 
 ## 6. Example flow: a supervisor approves a request
 

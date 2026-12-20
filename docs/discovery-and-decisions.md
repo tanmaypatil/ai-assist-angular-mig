@@ -92,7 +92,7 @@ The values below assume a simple app upgraded from Angular 15 to 22; the discove
 | --- | --- | --- | --- | --- | --- |
 | D1 | Component style | Standalone; NgModule | Probably mixed | Standalone: what the v22 CLI generates, less boilerplate, not a v22-only feature |  |
 | D2 | Template syntax | `@if` / `@for`; `*ngIf` / `*ngFor` | Probably `*ngIf` | `@if` / `@for`: the old directives are deprecated |  |
-| D3 | Change detection | Default, set explicitly; OnPush | Probably Default | Default: matches Holiday; plain fields always refresh |  |
+| D3 | Change detection | Eager (formerly Default), set explicitly; OnPush | Probably Default | Eager: matches Holiday; plain fields always refresh |  |
 | D4 | Zone | zone.js; zoneless | Probably zone.js | zone.js: matches Holiday; zoneless would also force D3 and D5 changes |  |
 | D5 | Component state | Plain fields; BehaviorSubject services; signals | Probably plain fields and BehaviorSubject | Same as Holiday: familiar and safe with D3 and D4 |  |
 | D6 | Forms | Reactive; template-driven; Signal Forms | Probably reactive | Reactive: matches Holiday; Signal Forms only stable since v22 |  |

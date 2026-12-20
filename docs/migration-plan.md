@@ -1,6 +1,6 @@
 # AngularJS to Angular 22 migration plan
 
-> Exported from the working copy in Claude Docs on 19 Dec 2026. Companion files: [discovery-and-decisions.md](discovery-and-decisions.md), [flyio-deployment-and-demo.md](flyio-deployment-and-demo.md).
+> Exported from the working copy in Claude Docs. Companion files: [discovery-and-decisions.md](discovery-and-decisions.md), [flyio-deployment-and-demo.md](flyio-deployment-and-demo.md). Session-by-session record: [progress-log.md](progress-log.md).
 
 Dec 19, 2026 · @tanmay patil
 
@@ -19,7 +19,7 @@ Why Angular 22: it is the current major. Angular moved to one major release a ye
 | Forms | Reactive forms (`FormGroup`, `Validators`) | Signal Forms | Matches Holiday; Signal Forms only became stable in v22 |
 | Data loading | Services using `HttpClient` that return Observables | `httpResource`, `resource` | Matches Holiday; resources only became stable in v22 |
 | Component state | Plain class fields, as in Holiday | Signal-based stores, `effect()` chains | Simplest option; works because of the two rows below |
-| Change detection | Default (check everything) strategy, set explicitly on every component | OnPush | v22 makes OnPush the default for components without a setting; explicit Default keeps plain fields safe (see Readability) |
+| Change detection | Eager (the strategy formerly called Default), set explicitly on every component | OnPush | v22 makes OnPush the default for components without a setting; explicit Eager keeps plain fields safe (see Readability) |
 | Zone | zone.js, as in Holiday | Zoneless | New v22 projects are zoneless by default; add zone.js back with `provideZoneChangeDetection()` |
 | HTTP backend | Fetch, the v22 default | Nothing to change | No code impact for this app |
 
@@ -302,7 +302,7 @@ One guide keeps every rule in one place for both the agent and reviewers. Aim fo
 
 ### Conventions from the Holiday app
 
-The existing Angular 22 Holiday application is the model for what good looks like. Its lead developer writes its patterns into the guide’s Conventions section, and its tooling configs are copied as they are. Assume it is a simple app upgraded release by release from Angular 15 to 22: possibly some NgModules, reactive forms, Observables, zone.js and default change detection. Copy its style, except for APIs Angular has deprecated.
+The existing Angular 22 Holiday application is the model for what good looks like. Its lead developer writes its patterns into the guide’s Conventions section, and its tooling configs are copied as they are. It lives in holiday-app/ in the repository: a simple app upgraded release by release from Angular 15 to 22, with NgModules, reactive forms, Observables, zone.js and Eager change detection. Copy its style, except for APIs Angular has deprecated.
 
 | Area | Capture from the Holiday app |
 | --- | --- |
@@ -327,7 +327,7 @@ The people who support this in production did not write it, so the guide’s Rea
 - Explicit types on public members; no `any`.
 - Lint enforces it: cyclomatic complexity of 10 or less, maximum function length, no `any`.
 
-**One trap to know: OnPush.** Every component sets `changeDetection: ChangeDetectionStrategy.Default` explicitly, because Angular 22 otherwise applies OnPush. Under OnPush, setting a plain field inside an HTTP callback does not refresh the screen, and the bug only shows at runtime. A lint rule or a review checklist item should flag any component without an explicit setting.
+**One trap to know: OnPush.** Every component sets `changeDetection: ChangeDetectionStrategy.Eager` explicitly, because Angular 22 otherwise applies OnPush. Under OnPush, setting a plain field inside an HTTP callback does not refresh the screen, and the bug only shows at runtime. A lint rule or a review checklist item should flag any component without an explicit setting.
 
 ### Screen plan
 

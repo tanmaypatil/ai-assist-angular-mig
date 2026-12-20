@@ -64,8 +64,10 @@ The API reports which date its data was built for at `http://localhost:8080/api/
 ```
 api/            Mock REST API (json-server): seed.json (test data), server.js with POST /reset and GET /meta
 legacy-app/     The AngularJS 1.8 app: plain script tags, no build step
+holiday-app/    Reference Angular 22 app (upgraded-from-15 style) that sets the target style
 tools/          make-seed.js (generates sample data around any date), static-server.js (serves an app and
-                forwards /api to its own API), smoke-check.js (Phase 1 click-through check)
+                forwards /api to its own API), smoke-check.js (Phase 1 click-through check),
+                discover-angular.sh (reports an app's Angular choices)
 docs/           migration-plan.md, discovery-and-decisions.md, flyio-deployment-and-demo.md,
                 legacy-walkthrough.md (technical walkthrough of the legacy app),
                 progress-log.md (what was done and decided, session by session)
@@ -81,6 +83,21 @@ Each app gets its own API instance from the same seed, so tests on one app can n
 | Modern (Phase 4) | http://localhost:4200 | http://localhost:3002 (`npm run api:modern`) |
 
 Both apps call a relative `/api` path; the server in front of each app forwards it to that app's API (`tools/static-server.js` locally, nginx on Fly.io).
+
+## Holiday app (the reference app)
+
+`holiday-app/` is a small, real Angular 22 app written the way a simple app looks after being upgraded release by release from Angular 15: NgModules with `bootstrapModule`, one newer standalone component, `ChangeDetectionStrategy.Eager` on older components, zone.js, constructor injection, a class-based guard and interceptor, reactive forms, and `takeUntil(destroy$)` cleanup. It plays the role of an existing app in your organisation: the migration copies its style.
+
+```bash
+cd holiday-app && npm install && cd ..
+npm run start:holiday               # its API on :3010 and the app on http://localhost:4210
+```
+
+Tick "HR admin" in the header to add or edit holidays. To see which Angular choices an app has made:
+
+```bash
+./tools/discover-angular.sh holiday-app
+```
 
 ## Tests (Phase 2)
 

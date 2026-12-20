@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "today": null,
+    "note": "Holiday app sample data (reference app for the migration)"
+  },
+  "holidays": [
+    {
+      "id": 1,
+      "name": "Republic Day",
+      "date": "2026-01-26",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 2,
+      "name": "Holi",
+      "date": "2026-03-04",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 3,
+      "name": "Good Friday",
+      "date": "2026-04-03",
+      "office": "All",
+      "type": "Optional"
+    },
+    {
+      "id": 4,
+      "name": "Maharashtra Day",
+      "date": "2026-05-01",
+      "office": "Pune",
+      "type": "Public"
+    },
+    {
+      "id": 5,
+      "name": "Telangana Formation Day",
+      "date": "2026-06-02",
+      "office": "Hyderabad",
+      "type": "Public"
+    },
+    {
+      "id": 6,
+      "name": "Independence Day",
+      "date": "2026-08-15",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 7,
+      "name": "Ganesh Chaturthi",
+      "date": "2026-09-14",
+      "office": "Pune",
+      "type": "Public"
+    },
+    {
+      "id": 8,
+      "name": "Gandhi Jayanti",
+      "date": "2026-10-02",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 9,
+      "name": "Dussehra",
+      "date": "2026-10-20",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 10,
+      "name": "Karnataka Rajyotsava",
+      "date": "2026-11-01",
+      "office": "Bengaluru",
+      "type": "Public"
+    },
+    {
+      "id": 11,
+      "name": "Diwali",
+      "date": "2026-11-08",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 12,
+      "name": "Christmas",
+      "date": "2026-12-25",
+      "office": "All",
+      "type": "Optional"
+    },
+    {
+      "id": 13,
+      "name": "Republic Day",
+      "date": "2027-01-26",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 14,
+      "name": "Holi",
+      "date": "2027-03-22",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 15,
+      "name": "Maharashtra Day",
+      "date": "2027-05-01",
+      "office": "Pune",
+      "type": "Public"
+    },
+    {
+      "id": 16,
+      "name": "Independence Day",
+      "date": "2027-08-15",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 17,
+      "name": "Gandhi Jayanti",
+      "date": "2027-10-02",
+      "office": "All",
+      "type": "Public"
+    },
+    {
+      "id": 18,
+      "name": "Christmas",
+      "date": "2027-12-25",
+      "office": "All",
+      "type": "Optional"
+    }
+  ]
+}
