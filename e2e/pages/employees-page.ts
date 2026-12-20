@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { Pager } from './pager';
+import { elementsWithTestIdStartingWith } from './test-ids';
 
 export class EmployeesPage {
   readonly searchInput: Locator;
@@ -16,7 +17,7 @@ export class EmployeesPage {
     this.formatError = page.getByTestId('employee-search-format-error');
     this.teamFilter = page.getByTestId('employee-team-filter');
     this.list = page.getByTestId('employee-list');
-    this.rows = page.locator('[data-testid^="employee-row-"]');
+    this.rows = elementsWithTestIdStartingWith(page, 'employee-row-');
     this.pager = new Pager(page, 'employees-pager');
   }
 

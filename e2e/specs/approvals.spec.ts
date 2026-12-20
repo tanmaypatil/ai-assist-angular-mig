@@ -1,5 +1,8 @@
 import { test, expect } from '../support/fixtures';
 
+// expect.poll(() => ...) keeps re-checking until the value matches (or 5 seconds pass), because
+// the page loads its data in the background. A plain expect(await ...) would check only once.
+
 // Approvals. Anita Rao (E1001) supervises the Platform team: 14 pending requests,
 // newest submitted first: L048, L045, L044, L041, L039 | L035, L029, L028, L025, L024 | L021, L020, L018, L017.
 // Rahul Verma (E1004): Annual 15, Sick 8, Casual 5; L044 is his pending Casual request for 3 days.
@@ -14,7 +17,7 @@ test.describe('Approvals', { tag: '@approvals' }, () => {
     await approvalsPage.open();
 
     await expect(approvalsPage.count).toHaveText('14 pending requests');
-    expect(await approvalsPage.rowIds()).toEqual(['L048', 'L045', 'L044', 'L041', 'L039']);
+    await expect.poll(() => approvalsPage.rowIds()).toEqual(['L048', 'L045', 'L044', 'L041', 'L039']);
     // Vikram's team (Payments) never appears here
     await expect(approvalsPage.row('L050')).toHaveCount(0);
   });
@@ -80,7 +83,7 @@ test.describe('Approvals', { tag: '@approvals' }, () => {
     await shell.signInAs('E1001');
     await approvalsPage.open();
 
-    expect((await approvalsPage.rowIds())[0]).toBe('L051');
+    await expect.poll(() => approvalsPage.firstRowId()).toBe('L051');
     await expect(approvalsPage.count).toHaveText('15 pending requests');
   });
 });

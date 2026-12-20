@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { elementsWithTestIdStartingWith, idsAfterPrefix } from './test-ids';
 
 export class CalendarPage {
   readonly grid: Locator;
@@ -16,7 +17,7 @@ export class CalendarPage {
     this.previous = page.getByTestId('calendar-prev');
     this.next = page.getByTestId('calendar-next');
     this.teamFilter = page.getByTestId('calendar-team-filter');
-    this.chips = page.locator('[data-testid^="leave-chip-"]');
+    this.chips = elementsWithTestIdStartingWith(page, 'leave-chip-');
     this.details = page.getByTestId('leave-details');
     this.closeDetails = page.getByTestId('details-close');
   }
@@ -28,9 +29,13 @@ export class CalendarPage {
   chip(leaveId: string) { return this.page.getByTestId(`leave-chip-${leaveId}`); }
   detail(field: 'employee' | 'type' | 'dates' | 'days' | 'reason') { return this.page.getByTestId(`details-${field}`); }
 
-  /** Distinct leave IDs shown on the calendar. */
+  /**
+   * The leave requests shown on the calendar, each ID once, sorted: e.g. ['L017', 'L018', ...].
+   * A request spanning 3 days has 3 chips, so duplicates are removed.
+   */
   async leaveIds() {
-    const ids = await this.chips.evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')!.replace('leave-chip-', '')));
-    return [...new Set(ids)].sort();
+    const idOfEveryChip = await idsAfterPrefix(this.page, 'leave-chip-');
+    const eachIdOnce = Array.from(new Set(idOfEveryChip));
+    return eachIdOnce.sort();
   }
 }

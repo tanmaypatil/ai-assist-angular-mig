@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { Pager } from './pager';
+import { elementsWithTestIdStartingWith, idsAfterPrefix } from './test-ids';
 
 export class ApprovalsPage {
   readonly count: Locator;
@@ -15,7 +16,7 @@ export class ApprovalsPage {
     this.count = page.getByTestId('approvals-count');
     this.table = page.getByTestId('approvals-table');
     this.empty = page.getByTestId('approvals-empty');
-    this.rows = page.locator('[data-testid^="approval-row-"]');
+    this.rows = elementsWithTestIdStartingWith(page, 'approval-row-');
     this.rejectComment = page.getByTestId('reject-comment');
     this.rejectConfirm = page.getByTestId('reject-confirm');
     this.rejectError = page.getByTestId('reject-error');
@@ -30,10 +31,15 @@ export class ApprovalsPage {
   rejectButton(id: string) { return this.page.getByTestId(`reject-${id}`); }
   approveError(id: string) { return this.page.getByTestId(`approve-error-${id}`); }
 
-  /** Leave IDs on the current page, top to bottom. */
-  async rowIds() {
-    const ids = await this.rows.evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')!.replace('approval-row-', '')));
-    return ids;
+  /** Leave IDs on the current page, top to bottom, e.g. ['L048', 'L045', ...]. */
+  rowIds() {
+    return idsAfterPrefix(this.page, 'approval-row-');
+  }
+
+  /** The leave ID in the top row, e.g. 'L051'. */
+  async firstRowId() {
+    const ids = await this.rowIds();
+    return ids[0];
   }
 
   async reject(id: string, comment: string) {

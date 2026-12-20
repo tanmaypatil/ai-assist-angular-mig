@@ -1,5 +1,8 @@
 import { test, expect } from '../support/fixtures';
 
+// expect.poll(() => ...) keeps re-checking until the value matches (or 5 seconds pass), because
+// the page loads its data in the background. A plain expect(await ...) would check only once.
+
 // Apply for leave. Signed in as Priya Sharma (E1003, the default user), "today" = 2 March 2026.
 // Her balances: Annual 16, Sick 6, Casual 6. Pending Casual days: 5 (L020: 2, L025: 3).
 
@@ -13,7 +16,7 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
     await applyPage.applyFor({ type: 'Annual', from: '2026-05-08', to: '2026-05-11', reason: 'Cousin wedding in Pune' });
 
     await expect(applyPage.success).toHaveText('Leave request L051 submitted.');
-    expect((await applyPage.rowIds())[0]).toBe('L051');
+    await expect.poll(() => applyPage.firstRowId()).toBe('L051');
     await expect(applyPage.request('L051')).toContainText('08 May 2026 – 11 May 2026');
     await expect(applyPage.request('L051')).toContainText('Pending');
 
@@ -81,13 +84,13 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
   test('A8 a manager\'s own request is approved automatically and deducted at once', async ({ applyPage, shell, api }) => {
     await shell.signInAs('E1001');   // Anita Rao: no supervisor above her
     await expect(applyPage.managerNote).toHaveText('As a manager, your requests are approved automatically.');
-    const badge = await shell.approvalsBadge.innerText();
+    await expect(shell.approvalsBadge).toHaveText('14');   // Anita's pending approvals before applying
 
     await applyPage.applyFor({ type: 'Annual', from: '2026-05-18', to: '2026-05-19', reason: 'Manager offsite travel' });
 
     await expect(applyPage.success).toHaveText('Leave request L051 approved automatically.');
     await expect(applyPage.request('L051')).toContainText('Approved');
     expect((await api.employee('E1001')).balance.annual).toBe(18 - 2);
-    await expect(shell.approvalsBadge).toHaveText(badge);   // not added to anyone's approvals
+    await expect(shell.approvalsBadge).toHaveText('14');   // unchanged: not added to anyone's approvals
   });
 });

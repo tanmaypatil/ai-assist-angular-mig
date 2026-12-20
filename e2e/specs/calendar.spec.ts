@@ -1,5 +1,8 @@
 import { test, expect } from '../support/fixtures';
 
+// expect.poll(() => ...) keeps re-checking until the value matches (or 5 seconds pass), because
+// the page loads its data in the background. A plain expect(await ...) would check only once.
+
 // Leave calendar. March 2026 shows 15 Pending or Approved requests from both teams.
 
 const MARCH_ALL = ['L017', 'L018', 'L019', 'L029', 'L030', 'L032', 'L035', 'L037', 'L041', 'L042', 'L043', 'L045', 'L046', 'L047', 'L049'];

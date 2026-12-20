@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { Pager } from './pager';
+import { idsAfterPrefix } from './test-ids';
 
 export type LeaveForm = { type?: 'Annual' | 'Sick' | 'Casual'; from: string; to: string; reason: string };
 
@@ -53,9 +54,15 @@ export class ApplyPage {
   request(id: string) { return this.page.getByTestId(`my-request-${id}`); }
   requestLink(id: string) { return this.page.getByTestId(`my-request-link-${id}`); }
   cancelButton(id: string) { return this.page.getByTestId(`cancel-${id}`); }
-  /** IDs of the rows on the current page of My requests, top to bottom. */
+  /** Leave IDs in My requests on the current page, top to bottom, e.g. ['L047', 'L046', ...]. */
   rowIds() {
-    return this.page.locator('tr[data-testid^="my-request-"]')
-      .evaluateAll((rows) => rows.map((r) => r.getAttribute('data-testid')!.replace('my-request-', '')));
+    // Only table rows ('tr'): the date links inside them have test IDs starting with "my-request-" too.
+    return idsAfterPrefix(this.page, 'my-request-', 'tr');
+  }
+
+  /** The leave ID in the top row, e.g. 'L051'. */
+  async firstRowId() {
+    const ids = await this.rowIds();
+    return ids[0];
   }
 }

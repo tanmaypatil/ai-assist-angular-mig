@@ -1,5 +1,8 @@
 import { test, expect } from '../support/fixtures';
 
+// expect.poll(() => ...) keeps re-checking until the value matches (or 5 seconds pass), because
+// the page loads its data in the background. A plain expect(await ...) would check only once.
+
 // Pagination: 5 rows per page, page number in the URL (?page=2), page 1 has no page parameter.
 
 test.describe('Pagination', { tag: '@shell' }, () => {
@@ -25,7 +28,7 @@ test.describe('Pagination', { tag: '@shell' }, () => {
     await approvalsPage.open();
     await approvalsPage.pager.next.click();
     await expect(page).toHaveURL(/\/approvals\?page=2$/);
-    expect(await approvalsPage.rowIds()).toEqual(['L035', 'L029', 'L028', 'L025', 'L024']);
+    await expect.poll(() => approvalsPage.rowIds()).toEqual(['L035', 'L029', 'L028', 'L025', 'L024']);
 
     await page.goBack();
     await expect(page).toHaveURL(/\/approvals$/);
@@ -37,7 +40,7 @@ test.describe('Pagination', { tag: '@shell' }, () => {
 
   test('PG3 approving the only rows on the last page moves to the previous page', async ({ approvalsPage, page }) => {
     await approvalsPage.open('?page=3');
-    expect(await approvalsPage.rowIds()).toEqual(['L021', 'L020', 'L018', 'L017']);
+    await expect.poll(() => approvalsPage.rowIds()).toEqual(['L021', 'L020', 'L018', 'L017']);
 
     // Leave one row on page 3 (11 left), then approve it: page 3 no longer exists
     for (const id of ['L021', 'L020', 'L018']) {
@@ -74,6 +77,6 @@ test.describe('Pagination', { tag: '@shell' }, () => {
   test('PG6 My requests pages too (Priya has 12 requests)', async ({ applyPage, shell }) => {
     await shell.signInAs('E1003');
     await expect(applyPage.pager.summary).toHaveText('Showing 1–5 of 12');
-    expect(await applyPage.rowIds()).toEqual(['L047', 'L046', 'L039', 'L035', 'L025']);
+    await expect.poll(() => applyPage.rowIds()).toEqual(['L047', 'L046', 'L039', 'L035', 'L025']);
   });
 });
