@@ -17,6 +17,7 @@ export type AppOptions = {
 };
 
 type Fixtures = {
+  startEveryTestTheSameWay: void;
   api: Api;
   shell: AppShell;
   applyPage: ApplyPage;
@@ -60,16 +61,17 @@ export const test = base.extend<Fixtures & AppOptions>({
   otherURL: ['http://localhost:8081', { option: true }],
   otherApiURL: ['http://localhost:3002', { option: true }],
 
-  // Every test starts from the same data and the same "today".
+  // Runs before EVERY test, without a test having to ask for it ("auto").
+  // Every test starts with the same data and the same "today", whatever ran before it.
+  startEveryTestTheSameWay: [async ({ api, page }, use) => {
+    await api.reset();                    // 1. put back the original test data
+    await page.clock.setFixedTime(NOW);   // 2. "today" is Monday 2 March 2026, 9 am
+    await use();                          // 3. now run the test (each test gets a fresh browser anyway)
+  }, { auto: true }],
+
+  // A helper that talks to this app's own API: tests use it to set things up and to check what was saved.
   api: async ({ request, apiURL }, use) => {
-    const api = new Api(request, apiURL);
-    await api.reset();
-    await use(api);
-  },
-  page: async ({ page, api }, use) => {
-    void api;                              // make sure the reset happened first
-    await page.clock.setFixedTime(NOW);
-    await use(page);
+    await use(new Api(request, apiURL));
   },
 
   shell: async ({ page }, use) => { await use(new AppShell(page)); },
