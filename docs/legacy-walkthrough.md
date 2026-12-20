@@ -127,6 +127,7 @@ Totals for every paged list come from the `X-Total-Count` response header, not t
 - **Working days:** Monday to Friday between from and to, both included. No public holidays.
 - **No past dates:** from must be today or later (today = the browser's local date).
 - **Range:** to must be on or after from.
+- **Weekdays only:** from and to must both be Monday to Friday (`LeaveRules.isWeekend`). Message: "From date and to date must be weekdays." Added 20 Dec 2026, because a weekend-only request showed 0 working days and a disabled Submit with no explanation.
 - **Reason:** at least 10 characters after trimming.
 - **Balance:** working days requested must not exceed the balance of that leave type minus the days already asked for in the user's *pending* requests of that type. (Approved requests are already deducted from the balance.) The form shows "Balance: 6 days, 5 already pending".
 - **Overlap:** no overlap with the user's own Pending or Approved requests.
@@ -137,7 +138,7 @@ All dates travel as `YYYY-MM-DD` strings. They are displayed with AngularJS's `d
 
 ## 9. Testability hooks
 
-- Every element a test touches has a `data-testid`. Patterns: `page-title`; `apply-*` for the form; `apply-error-past|range|reason|balance|overlap`; `my-request-L051`; `approval-row-L022`; `approve-L022`; `reject-L022`; `<pager>-prev|next|page-N|summary`; `nav-apply|employees|calendar|approvals`; `nav-approvals-badge`; `crumb-current`; `recent-action`; `calendar-day-2026-03-12`; `leave-chip-L007`.
+- Every element a test touches has a `data-testid`. Patterns: `page-title`; `apply-*` for the form; `apply-error-past|range|weekend|reason|balance|overlap`; `my-request-L051`; `approval-row-L022`; `approve-L022`; `reject-L022`; `<pager>-prev|next|page-N|summary`; `nav-apply|employees|calendar|approvals`; `nav-approvals-badge`; `crumb-current`; `recent-action`; `calendar-day-2026-03-12`; `leave-chip-L007`.
 - Every input has a real `<label>`. Errors use `role="alert"`; the success message uses `role="status"`.
 - The active menu item and the last breadcrumb carry `aria-current="page"`. Calendar day cells carry `data-weekend`, and chips carry `data-status` and `data-highlighted`.
 - Dropdowns use plain `<option value="E1001">` values (see 10.1).

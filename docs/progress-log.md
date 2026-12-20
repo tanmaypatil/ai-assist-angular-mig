@@ -4,6 +4,36 @@ One entry per working session, newest first. Each entry records what was done, w
 
 ---
 
+## Session 2: Sunday 20 December 2026
+
+**Outcome:** reviews finished, a real Holiday app to copy style from, tests rewritten for readability, and the first bug fixed the test-first way, by Tanmay himself.
+
+### Done
+
+- **Code review stops 6 and 7** (filters and events; the digest cycle). Hard-rule ideas for the guide: route `data.title`; rules only in `leave.rules.ts`; every `subscribe()` with `takeUntilDestroyed()` or `async`; template expressions never change data; remove `$apply`/`$timeout`.
+- **Holiday app built** (`holiday-app/`, Angular 22.3): NgModules, zone.js, Eager change detection, class interceptor and guard, constructor injection, `@if`/`@for`. This is the style reference for the migration. `tools/discover-angular.sh` reports its choices.
+- **Interactive review of the Playwright tests**, then a readability rewrite: named fixtures (no `void api;`), `runTheTest` instead of `use`, Java-style explanation at the top of `fixtures.ts`, `expect.poll` instead of one-shot reads, server checks with messages, readable parity file. The rewrite exposed real races (P6, PG3), now fixed.
+- **Readability rule added to the plan:** "No tricks": readable over clever, because production debugging matters more.
+
+### Bug fixed: weekend dates gave no explanation
+
+- **Symptom:** From Sat 16 Jan 2027 to Sun 17 Jan 2027 showed "Working days: 0" and a disabled Submit, but no message.
+- **Decision (Tanmay):** from and to must both be weekdays. Message: "From date and to date must be weekdays."
+- **How:** failing tests first (A9, A9b, both failed as expected), then the fix: `LeaveRules.isWeekend`, a rule in `ApplyController.validate()`, and `apply-error-weekend` in `apply.html`. All 56 tests pass. Commit `c559655`.
+- **For the migration:** this rule must move to `leave.rules.ts` with the others; A9 and A9b will check it on the Angular app.
+
+### Small tidy-ups left over (follow-up commit)
+
+- A9 name "can not" → "cannot", plus a one-line comment on its dates; A8 missing `;`; indentation of A9/A9b; a missing space in `leave-rules.service.js`.
+
+### Next session
+
+1. Tidy-up commit (above).
+2. Tanmay answers the team questionnaire (Discovery and decisions, Part 1).
+3. Phase 3: fill the decision register, write `MIGRATION_GUIDE.md` and the migration prompt.
+
+---
+
 ## Session 1: Saturday 19 December 2026
 
 **Outcome:** from idea to a tested legacy app in one day. Plan written, Phase 1 and Phase 2 done, code review stops 1 to 5 covered.
