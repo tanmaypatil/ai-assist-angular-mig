@@ -62,10 +62,12 @@ Use this on every pull request of the migrated Angular 22 app. Each item is a ye
 
 These rows are *Proposed*. The plan and the Holiday app disagree, so the decision register settles them before the guide is written.
 
-| Decision | Holiday app today | Plan proposes |
-| --- | --- | --- |
-| Components | NgModules, `bootstrapModule` | Standalone, `bootstrapApplication` |
-| Dependency injection | Constructor injection | `inject()` in the concept map |
-| Guards and interceptors | Class-based | Functional guard in the concept map |
-| Route loading | Eager | `loadComponent` in the concept map; eager in D11 |
-| Inputs and outputs | `@Input` / `@Output` | Same as Holiday |
+| Decision | Holiday app today | Plan proposes | Automated migration to move later |
+| --- | --- | --- | --- |
+| Components | NgModules, `bootstrapModule` | Standalone, `bootstrapApplication` | Yes: Standalone, then CommonModule to standalone imports |
+| Dependency injection | Constructor injection | `inject()` in the concept map | Yes: inject() function |
+| Guards and interceptors | Class-based | Functional guard in the concept map | No: changed by hand |
+| Route loading | Eager | `loadComponent` in the concept map; eager in D11 | Yes: Lazy-loaded routes |
+| Inputs and outputs | `@Input` / `@Output` | Same as Holiday | Yes: input() and output(), if signals are adopted later |
+
+Angular provides official automated migrations for four of these five rows ([angular.dev migrations](https://angular.dev/reference/migrations)). Keeping the Holiday app's style now is therefore low risk: moving later is a schematic run, not a hand rewrite.
