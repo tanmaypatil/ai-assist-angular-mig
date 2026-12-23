@@ -21,8 +21,10 @@ Use this on every pull request of the migrated Angular 22 app. Each item is a ye
 - [ ] Every component sets `changeDetection: ChangeDetectionStrategy.Eager` explicitly. Without it, Angular 22 applies OnPush and plain fields stop refreshing the screen.
 - [ ] zone.js stays, as in the Holiday app.
 - [ ] Templates use `@if`, `@for` (with `track`) and `@switch`; no `*ngIf` or `*ngFor`.
+- [ ] Classes and styles use `[class.x]` and `[style.x]` bindings; no `ngClass` or `ngStyle`, as Angular's style guide recommends.
 - [ ] Forms are reactive forms (`FormGroup`, `Validators`); no Signal Forms.
 - [ ] Data comes from services using `HttpClient` that return Observables; no `httpResource` or `resource`.
+- [ ] Services use `@Injectable({ providedIn: 'root' })`, as in the Holiday app. Since Angular 22.1, `ng generate service` writes `@Service()` instead: change it back.
 - [ ] Component state is plain class fields; no signal stores or `effect()` chains.
 - [ ] Nothing Angular has deprecated. When unsure, the older, more widely known option.
 
@@ -52,7 +54,7 @@ Use this on every pull request of the migrated Angular 22 app. Each item is a ye
 ## 7. Done means
 
 - [ ] `ng build` is clean.
-- [ ] Lint is clean with the Holiday app's lint config: complexity 10 or less, no `any`.
+- [ ] Lint is clean with the Holiday app's lint config: complexity 10 or less, no unused imports, no `any`.
 - [ ] Every functional test for the screen passes on both apps, with no test edits.
 - [ ] Parity tests pass (`npm run test:parity`).
 
