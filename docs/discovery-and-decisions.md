@@ -104,6 +104,7 @@ The values below assume a simple app upgraded from Angular 15 to 22; the discove
 | D12 | HTTP backend | Fetch (v22 default); XHR | XHR before the v22 upgrade | Keep the v22 default: no code impact for this app |  |
 | D13 | Unit test runner | Same as Holiday | To detect | Same as Holiday; Playwright is the migration gate |  |
 | D14 | Styling | Bootstrap 3 CSS as is; upgrade | Not applicable | Keep as is; a styling upgrade is a separate change |  |
+| D15 | Subscription cleanup | `takeUntil(destroy$)` with `ngOnDestroy`; `takeUntilDestroyed()`; `async` pipe | `takeUntil(destroy$)` in 3 components | `takeUntilDestroyed()` or the `async` pipe: stable, nothing to forget | Change from Holiday: `takeUntilDestroyed()` or `async` pipe (Tanmay, 23 Dec 2026) |
 
 ## Part 4: Prompt for the discovery step
 
