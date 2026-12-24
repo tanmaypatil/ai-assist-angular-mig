@@ -1,6 +1,6 @@
 # ai-assist-angular-mig
 
-AI-assisted migration of an AngularJS 1.8 app to Angular 22.
+AI-assisted migration of an AngularJS 1.4 app (ui-router 0.2, ui-bootstrap, ui-grid, jQuery) to Angular 22.
 
 The exercise: build a small, deliberately classic AngularJS leave-management app, freeze its behaviour with Playwright tests, then migrate it to Angular 22 with one prompt and a written migration guide, testing both apps side by side throughout.
 
@@ -63,7 +63,7 @@ The API reports which date its data was built for at `http://localhost:8080/api/
 
 ```
 api/            Mock REST API (json-server): seed.json (test data), server.js with POST /reset and GET /meta
-legacy-app/     The AngularJS 1.8 app: plain script tags, no build step
+legacy-app/     The AngularJS 1.4.9 app on our real stack: plain script tags, no build step
 holiday-app/    Reference Angular 22 app (upgraded-from-15 style) that sets the target style
 tools/          make-seed.js (generates sample data around any date), static-server.js (serves an app and
                 forwards /api to its own API), smoke-check.js (Phase 1 click-through check),

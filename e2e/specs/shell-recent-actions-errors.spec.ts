@@ -1,4 +1,5 @@
 import { test, expect } from '../support/fixtures';
+import { appUrl } from '../support/urls';
 
 // Three kinds of check are used in these tests:
 //   await expect(<something on screen>).toHaveText(...)   WAITS: re-checks until true (up to 5 seconds),
@@ -57,6 +58,10 @@ test.describe('Recent actions', { tag: '@shell' }, () => {
 
   test('R5 the panel and the signed-in user survive a reload', async ({ profilePage, shell, page }) => {
     await profilePage.open('E1001');
+    // Wait until the first visit is recorded before switching user. With hash URLs, opening
+    // the next screen does not reload the page, so a request still in flight would finish
+    // after the switch and be recorded for the wrong user.
+    await expect(shell.recentActionItems).toHaveText(['Viewed Anita Rao (E1001)']);
     await shell.signInAs('E1005');
     await profilePage.open('E1004');
     await expect(shell.recentActionItems).toHaveText(['Viewed Rahul Verma (E1004)']);
@@ -71,6 +76,7 @@ test.describe('Recent actions', { tag: '@shell' }, () => {
 test.describe('Error banner', { tag: '@shell' }, () => {
   test('E1 a server error shows the banner; closing it hides it', async ({ applyPage, shell, page }) => {
     await applyPage.open();
+    await expect(applyPage.pager.next).toBeVisible();   // My requests has loaded before the server "fails"
     await page.route('**/api/leaves**', (route) => route.fulfill({ status: 500, body: 'boom' }));
 
     await applyPage.pager.next.click();
@@ -97,7 +103,7 @@ test.describe('Whole app', { tag: '@shell' }, () => {
   test('X1 / and unknown addresses go to Apply for leave', async ({ page, shell }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/apply$/);
-    await page.goto('/no-such-page');
+    await page.goto(appUrl('/no-such-page'));
     await expect(page).toHaveURL(/\/apply$/);
     await expect(shell.pageTitle).toHaveText('Apply for leave');
   });

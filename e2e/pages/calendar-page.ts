@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { elementsWithTestIdStartingWith, idsAfterPrefix } from './test-ids';
+import { appUrl } from '../support/urls';
 
 export class CalendarPage {
   readonly grid: Locator;
@@ -22,7 +23,7 @@ export class CalendarPage {
     this.closeDetails = page.getByTestId('details-close');
   }
 
-  async open(query = '') { await this.page.goto('/calendar' + query); }
+  async open(query = '') { await this.page.goto(appUrl('/calendar' + query)); }
 
   day(isoDate: string) { return this.page.getByTestId(`calendar-day-${isoDate}`); }
   /** All chips of one request (a request spanning 3 days has 3 chips). */

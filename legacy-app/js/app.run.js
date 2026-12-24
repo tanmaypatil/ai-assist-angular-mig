@@ -1,25 +1,29 @@
-angular.module('leaveApp').run(['$rootScope', '$location', 'UserService', 'BreadcrumbService',
-  function ($rootScope, $location, UserService, BreadcrumbService) {
-    // Role check: employees who open /approvals go to /apply instead.
-    $rootScope.$on('$routeChangeStart', function (event, next) {
-      if (next && next.$$route && next.$$route.supervisorOnly) {
+angular.module('leaveApp').run(['$rootScope', '$state', 'UserService', 'BreadcrumbService',
+  function ($rootScope, $state, UserService, BreadcrumbService) {
+    // ui-router 0.2 makes $state available in templates only if we put it on $rootScope.
+    $rootScope.$state = $state;
+
+    // Role check: employees who open Approvals go to Apply for leave instead.
+    // (ui-router 0.2 announces every navigation with a $stateChangeStart event.)
+    $rootScope.$on('$stateChangeStart', function (event, toState) {
+      if (toState.data && toState.data.supervisorOnly) {
         UserService.ready().then(function () {
           if (!UserService.isSupervisor()) {
-            $location.path('/apply').search({}).replace();
+            $state.go('app.apply', { page: null }, { location: 'replace' });
           }
         });
       }
     });
 
-    // Breadcrumbs are rebuilt from the route on every navigation.
-    $rootScope.$on('$routeChangeSuccess', function (event, current) {
-      BreadcrumbService.fromRoute(current && current.$$route);
+    // Breadcrumbs are rebuilt from the state on every navigation.
+    $rootScope.$on('$stateChangeSuccess', function (event, toState) {
+      BreadcrumbService.fromState(toState);
     });
 
     // If the user switches to an employee while on a supervisor-only page, leave it.
     $rootScope.$on('user:changed', function () {
-      if ($location.path() === '/approvals' && !UserService.isSupervisor()) {
-        $location.path('/apply').search({});
+      if ($state.current.data && $state.current.data.supervisorOnly && !UserService.isSupervisor()) {
+        $state.go('app.apply', { page: null });
       }
     });
   }]);

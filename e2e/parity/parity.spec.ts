@@ -13,6 +13,7 @@
  */
 import { test as base, expect, type APIRequestContext, type Browser, type Locator, type Page, type Request } from '@playwright/test';
 import { TODAY, type AppOptions } from '../support/fixtures';
+import { appUrl } from '../support/urls';
 
 const NOW = new Date(`${TODAY}T09:00:00+05:30`);
 
@@ -152,7 +153,7 @@ test.describe('Parity', () => {
 
   test('apply for leave: form, rules and the saved request', { tag: '@apply' }, async () => {
     await runOnBothAppsAndCompare(apps, async (page) => {
-      await page.goto('/apply');
+      await page.goto(appUrl('/apply'));
       await page.getByTestId('apply-type').selectOption('Casual');
       await page.getByTestId('apply-from').fill('2026-05-08');
       await page.getByTestId('apply-to').fill('2026-05-08');
@@ -164,9 +165,13 @@ test.describe('Parity', () => {
 
   test('approvals: list, approve, page 2', { tag: '@approvals' }, async () => {
     await runOnBothAppsAndCompare(apps, async (page) => {
-      await page.goto('/apply');
+      // Wait for the first screen to finish loading before switching user, so both apps send
+      // the same requests. (With hash URLs, the next goto does not reload the page.)
+      const recentActionsLoaded = page.waitForResponse((response) => response.url().includes('/api/actions'));
+      await page.goto(appUrl('/apply'));
+      await recentActionsLoaded;
       await page.getByTestId('user-switcher').selectOption('E1001');
-      await page.goto('/approvals');
+      await page.goto(appUrl('/approvals'));
       await page.getByTestId('approve-L048').click();
       await expect(page.getByTestId('approval-row-L048')).toHaveCount(0);
       await page.getByTestId('approvals-pager-next').click();
@@ -176,7 +181,7 @@ test.describe('Parity', () => {
 
   test('employees: list, filter, profile', { tag: '@search' }, async () => {
     await runOnBothAppsAndCompare(apps, async (page) => {
-      await page.goto('/employees');
+      await page.goto(appUrl('/employees'));
       await page.getByTestId('employee-team-filter').selectOption('Payments');
       await expect(page.getByTestId('employees-pager-summary')).toHaveText('Showing 1–5 of 8');
       await page.getByTestId('employee-link-E1011').click();
@@ -186,7 +191,7 @@ test.describe('Parity', () => {
 
   test('calendar: month grid, filter, details', { tag: '@calendar' }, async () => {
     await runOnBothAppsAndCompare(apps, async (page) => {
-      await page.goto('/calendar?month=2026-03');
+      await page.goto(appUrl('/calendar?month=2026-03'));
       await page.getByTestId('calendar-team-filter').selectOption('Platform');
       await page.getByTestId('leave-chip-L045').first().click();
       await expect(page.getByTestId('leave-details')).toBeVisible();

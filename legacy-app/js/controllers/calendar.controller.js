@@ -81,6 +81,11 @@ angular.module('leaveApp').controller('CalendarController', [
     $scope.select = function (leave) { $scope.selected = leave; };
     $scope.closeDetails = function () { $scope.selected = null; };
 
-    $scope.$on('$routeUpdate', build);
+    // ui-router keeps this screen when only the query changes (reloadOnSearch: false) and sends
+    // no event for it, so watch the URL ourselves. Changes that lead to another screen are ignored.
+    var screenPath = $location.path();
+    $scope.$on('$locationChangeSuccess', function () {
+      if ($location.path() === screenPath) { build(); }
+    });
     build();
   }]);

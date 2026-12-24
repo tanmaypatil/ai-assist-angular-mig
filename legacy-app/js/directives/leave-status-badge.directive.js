@@ -1,23 +1,23 @@
 // <leave-status-badge status="leave.status"></leave-status-badge>
 //
-// Written in the newer AngularJS 1.5+ style, .component() with lifecycle hooks, on purpose:
-// real legacy apps mix this style with the older .directive() style (see pager, side-nav),
-// and the migration has to handle both.
-angular.module('leaveApp').component('leaveStatusBadge', {
-  bindings: { status: '<' },                       // one-way input, like @Input() in Angular
-  template: '<span class="label status-badge" data-testid="status-badge" ' +
-    'ng-class="$ctrl.cssClass">{{ $ctrl.status }}</span>',
-  controller: [function () {
-    var ctrl = this;
+// AngularJS 1.4 style: a directive with an isolate scope and a controller (.component(),
+// $onInit and $onChanges only arrived in 1.5). bindToController puts "status" on the
+// controller, so the template reads it as badge.status.
+angular.module('leaveApp').directive('leaveStatusBadge', [function () {
+  return {
+    restrict: 'E',
+    scope: {},
+    bindToController: { status: '=' },          // two-way: 1.4 has no one-way '<' binding
+    controllerAs: 'badge',
+    template: '<span class="label status-badge" data-testid="status-badge" ' +
+      'ng-class="badge.cssClass">{{ badge.status }}</span>',
+    controller: ['$scope', function ($scope) {
+      var badge = this;
 
-    function update() { ctrl.cssClass = 'status-' + (ctrl.status || '').toLowerCase(); }
-
-    // Runs once, after the bindings are set (Angular: ngOnInit).
-    ctrl.$onInit = function () { update(); };
-
-    // Runs whenever an input changes, e.g. Pending becomes Cancelled (Angular: ngOnChanges).
-    ctrl.$onChanges = function (changes) {
-      if (changes.status) { update(); }
-    };
-  }]
-});
+      // Recompute the colour whenever the status changes, e.g. Pending becomes Cancelled.
+      $scope.$watch(function () { return badge.status; }, function (status) {
+        badge.cssClass = 'status-' + (status || '').toLowerCase();
+      });
+    }]
+  };
+}]);

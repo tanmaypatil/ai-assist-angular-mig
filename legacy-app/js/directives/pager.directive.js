@@ -3,7 +3,8 @@
 angular.module('leaveApp').directive('pager', [function () {
   return {
     restrict: 'E',
-    scope: { page: '<', total: '<', pageSize: '<', testId: '@', onChange: '&' },
+    // '=' bindings: AngularJS 1.4 has no one-way '<' binding.
+    scope: { page: '=', total: '=', pageSize: '=', testId: '@', onChange: '&' },
     templateUrl: 'views/partials/pager.html',
     link: function (scope) {
       function rebuild() {

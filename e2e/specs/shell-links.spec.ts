@@ -1,4 +1,5 @@
 import { test, expect } from '../support/fixtures';
+import { linkHref } from '../support/urls';
 
 // Three kinds of check are used in these tests:
 //   await expect(<something on screen>).toHaveText(...)   WAITS: re-checks until true (up to 5 seconds),
@@ -45,15 +46,15 @@ test.describe('Links between pages', { tag: '@shell' }, () => {
 
   test('L3 every cross-page link is a real link with the expected address', async ({ applyPage, approvalsPage, profilePage, shell }) => {
     await applyPage.open();
-    await expect(applyPage.requestLink('L047')).toHaveAttribute('href', '/calendar?month=2026-03&highlight=L047');
+    await expect(applyPage.requestLink('L047')).toHaveAttribute('href', linkHref('/calendar?month=2026-03&highlight=L047'));
 
     await shell.signInAs('E1001');
     await approvalsPage.open();
-    await expect(approvalsPage.employeeLink('L044')).toHaveAttribute('href', '/employees/E1004');
+    await expect(approvalsPage.employeeLink('L044')).toHaveAttribute('href', linkHref('/employees/E1004'));
 
     await profilePage.open('E1003');
-    await expect(profilePage.supervisor.getByRole('link')).toHaveAttribute('href', '/employees/E1001');
-    await expect(profilePage.leaveLink('L039')).toHaveAttribute('href', '/calendar?month=2026-04&highlight=L039');
+    await expect(profilePage.supervisor.getByRole('link')).toHaveAttribute('href', linkHref('/employees/E1001'));
+    await expect(profilePage.leaveLink('L039')).toHaveAttribute('href', linkHref('/calendar?month=2026-04&highlight=L039'));
   });
 
   test('L4 Back from a profile returns to the same Approvals page', async ({ applyPage, approvalsPage, shell, page }) => {

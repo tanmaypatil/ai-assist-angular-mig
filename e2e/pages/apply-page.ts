@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { Pager } from './pager';
 import { idsAfterPrefix } from './test-ids';
+import { appUrl } from '../support/urls';
 
 export type LeaveForm = { type?: 'Annual' | 'Sick' | 'Casual'; from: string; to: string; reason: string };
 
@@ -33,7 +34,7 @@ export class ApplyPage {
     this.pager = new Pager(page, 'my-requests-pager');
   }
 
-  async open(query = '') { await this.page.goto('/apply' + query); }
+  async open(query = '') { await this.page.goto(appUrl('/apply' + query)); }
 
   /** past | range | reason | balance | overlap */
   error(kind: 'past' | 'range' | 'reason' | 'balance' | 'overlap' | 'weekend') { return this.page.getByTestId(`apply-error-${kind}`); }

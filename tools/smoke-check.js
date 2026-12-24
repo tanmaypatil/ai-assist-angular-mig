@@ -83,7 +83,7 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
 
   // Employee role cannot open approvals; no Approvals in nav
   ok('Employee has no Approvals link', (await t('nav-approvals').count()) === 0);
-  await page.goto(BASE + '/approvals');
+  await page.goto(BASE + '/#/approvals');
   await page.waitForURL(/\/apply/);
   ok('Employee redirected from /approvals', page.url().endsWith('/apply'));
 
@@ -120,7 +120,7 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   await until(() => document.querySelector('[data-testid="nav-approvals-badge"]').innerText.trim() === '12');
   ok('Badge now 12', (await t('nav-approvals-badge').innerText()).trim() === '12');
   // emptied last page: 12 pending, go to page 3 (2 rows), approve both
-  await page.goto(BASE + '/approvals?page=3');
+  await page.goto(BASE + '/#/approvals?page=3');
   await t('approvals-table').waitFor();
   for (let i = 0; i < 2; i++) {
     const r = (await page.locator('[data-testid^="approval-row-"]').first().getAttribute('data-testid')).replace('approval-row-', '');
@@ -131,7 +131,7 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   // employee link
   const empLink = page.locator('[data-testid^="approval-employee-"]').first();
   const href = await empLink.getAttribute('href');
-  ok('Employee link is real href', /^\/employees\/E\d{4}$/.test(href), href);
+  ok('Employee link is real href', /^#\/employees\/E\d{4}$/.test(href), href);
   await empLink.click();
   await t('employee-profile').waitFor();
   ok('Profile breadcrumb has name', /Employees.*\(E\d{4}\)/s.test(await t('breadcrumbs').innerText()), (await t('breadcrumbs').innerText()).replace(/\s+/g, ' '));
@@ -160,7 +160,7 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   await t('employee-search-submit').click();
   await t('employee-not-found').waitFor();
   ok('Not found', (await t('not-found-id').innerText()) === 'E9999');
-  await page.goto(BASE + '/employees/E1003');
+  await page.goto(BASE + '/#/employees/E1003');
   await t('employee-profile').waitFor();
   ok('Deep link profile', (await t('page-title').innerText()).includes('Priya Sharma'));
   await shot('03-profile');
@@ -173,7 +173,7 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   ok('Details shown for highlight', await t('leave-details').isVisible());
 
   // Calendar
-  await page.goto(BASE + '/calendar');
+  await page.goto(BASE + '/#/calendar');
   await t('calendar-grid').waitFor();
   ok('Default month March 2026', (await t('calendar-month-label').innerText()) === 'March 2026');
   ok('Weekend shaded', (await t('calendar-day-2026-03-07').getAttribute('data-weekend')) === 'true');
@@ -212,7 +212,7 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   const pendingCasual = all.filter((l) => l.type === 'Casual').reduce((n, l) => n + l.days, 0);
   const priya = await (await fetch(API + '/employees/E1003')).json();
   await t('user-switcher').selectOption('E1003');
-  await page.goto(BASE + '/apply');
+  await page.goto(BASE + '/#/apply');
   await t('apply-form').waitFor();
   await t('apply-type').selectOption('Casual');
   ok('Balance hint shows pending days', (await t('apply-balance').innerText()).includes(`${pendingCasual} already pending`), await t('apply-balance').innerText());
@@ -227,7 +227,7 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
 
   // approval blocked when balance is short
   await t('user-switcher').selectOption('E1001');
-  await page.goto(BASE + '/approvals');
+  await page.goto(BASE + '/#/approvals');
   await t('approvals-table').waitFor();
   const shortId = (await page.locator('[data-testid^="approval-row-"]').first().getAttribute('data-testid')).replace('approval-row-', '');
   const shortLeave = await (await fetch(API + '/leaves/' + shortId)).json();
@@ -243,7 +243,7 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   // managers' own requests are approved automatically
   const anitaBefore = await (await fetch(API + '/employees/E1001')).json();
   const badgeBefore = (await t('nav-approvals-badge').innerText()).trim();
-  await page.goto(BASE + '/apply');
+  await page.goto(BASE + '/#/apply');
   await t('apply-form').waitFor();
   ok('Manager note shown', await t('apply-manager-note').isVisible());
   await t('apply-from').fill('2026-05-18');
@@ -258,14 +258,14 @@ const ok = (name, cond, extra = '') => results.push(`${cond ? 'PASS' : 'FAIL'}  
   ok('Not added to anyone\'s approvals', (await t('nav-approvals-badge').innerText()).trim() === badgeBefore);
 
   // ---- App-wide error banner ----
-  await page.goto(BASE + '/employees/E9999');
+  await page.goto(BASE + '/#/employees/E9999');
   await t('employee-not-found').waitFor();
   ok('Expected 404 shows no banner', (await t('error-banner').count()) === 0);
-  await page.goto(BASE + '/apply');
+  await page.goto(BASE + '/#/apply');
   await t('apply-form').waitFor();
   await page.route('**/api/leaves**', (r) => r.fulfill({ status: 500, body: 'boom' }));
   await t('my-requests-pager-next').click().catch(() => {});
-  await page.goto(BASE + '/approvals?page=1').catch(() => {});
+  await page.goto(BASE + '/#/approvals?page=1').catch(() => {});
   await t('error-banner').waitFor({ timeout: 3000 }).catch(() => {});
   ok('Server error shows banner', ((await t('error-banner').innerText().catch(() => '')) || '').includes('error 500'), await t('error-banner').innerText().catch(() => 'no banner'));
   await page.unroute('**/api/leaves**');

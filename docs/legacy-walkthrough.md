@@ -1,6 +1,6 @@
 # Legacy app: technical walkthrough
 
-The legacy Leave Manager is an AngularJS 1.8.3 single-page app of about 1,200 lines including HTML and CSS (vendor files excluded), served as plain script tags with no build step. It talks to its own mock REST API through a relative `/api` path. This document explains how it is put together, so that whoever writes the migration guide, and whoever reviews the agent's output, knows exactly what has to survive the move to Angular 22.
+The legacy Leave Manager is an AngularJS 1.4.9 single-page app, built on the same stack as our real legacy apps (ui-router 0.2.18, jQuery 3.5.1, Bootstrap 3.3.7, with angular-ui-bootstrap 2.5, angular-messages and ui-grid 3.1.1 arriving in stages 2 and 3). It is of about 1,200 lines including HTML and CSS (vendor files excluded), served as plain script tags with no build step. It talks to its own mock REST API through a relative `/api` path. This document explains how it is put together, so that whoever writes the migration guide, and whoever reviews the agent's output, knows exactly what has to survive the move to Angular 22.
 
 ## 1. Runtime architecture
 
@@ -19,19 +19,19 @@ flowchart LR
 
 ## 2. Boot sequence
 
-1. `index.html` sets `<base href="/">`, loads Angular, ngRoute, then every app file in dependency order, and declares `ng-app="leaveApp" ng-strict-di`. Strict DI forces the array annotation style (`['$http', function ($http) {...}]`) used throughout.
+1. `index.html` loads jQuery and Bootstrap's own JavaScript first (so `angular.element` is jQuery and `$('#id').modal()` works), then AngularJS, ui-router, then every app file in dependency order, and declares `ng-app="leaveApp" ng-strict-di`. Strict DI forces the array annotation style (`['$http', function ($http) {...}]`) used throughout.
 2. `app.module.js` creates the `leaveApp` module and two constants: `API_BASE = '/api'` and `PAGE_SIZE = 5`.
-3. `app.config.js` turns on HTML5 mode (clean URLs) and defines the routes. Every route has a `resolve` that waits for `UserService.ready()`, so no controller runs before the current user is known.
+3. `app.config.js` defines the ui-router states. URLs are hash URLs (`#/apply`). An abstract parent state `app` draws the page frame (`views/layout.html`) and has a `resolve` that waits for `UserService.ready()`, so no screen's controller runs before the current user is known. Each screen is a child state (`app.apply`, `app.approvals`, `app.employees`, `app.employee`, `app.calendar`).
 4. `app.run.js` registers three global listeners: the supervisor-only route check, breadcrumb rebuilding, and leaving `/approvals` when the user switches to an employee.
-5. `ShellController` (on `<body>`) fills the "Signed in as" switcher. `<side-nav>` and `<breadcrumbs>` render around `ng-view`.
+5. `ShellController` (on `<body>`) fills the "Signed in as" switcher. The `app` state's layout puts `<side-nav>` and `<breadcrumbs>` around its own `<div ui-view>`, where the screens appear.
 
 ## 3. File map
 
 | File | AngularJS construct | What it does | Angular 22 target (pattern baseline) |
 | --- | --- | --- | --- |
 | `js/app.module.js` | `angular.module`, `.constant` | Module, API base path, page size | `app.config.ts` providers; constants or injection tokens |
-| `js/app.config.js` | `$routeProvider`, `$locationProvider` | Routes, HTML5 mode, route `resolve`, custom route data (`title`, `crumbs`, `supervisorOnly`) | `provideRouter(routes)` with route `data`; resolver or load in component |
-| `js/app.run.js` | `.run`, `$routeChangeStart`, `$routeChangeSuccess` | Role check, breadcrumbs, redirect on user switch | Functional `CanActivateFn` guard; router events in a breadcrumb service |
+| `js/app.config.js` | `$stateProvider`, `$urlRouterProvider` (ui-router 0.2) | Abstract layout state with `resolve`, child states, hash URLs, query params declared in the state URL, state `data` (`title`, `crumbs`, `supervisorOnly`) | `provideRouter(routes, withHashLocation())`: layout route with `children`, route `data` |
+| `js/app.run.js` | `.run`, `$stateChangeStart`, `$stateChangeSuccess`, `$state.go` | Role check, breadcrumbs, redirect on user switch | `CanActivate` guard; router events in a breadcrumb service |
 | `js/services/leave-rules.service.js` | Factory | Working days, overlap, ISO date helpers | Plain functions in `leave.rules.ts` |
 | `js/services/user.service.js` | Factory, `$rootScope`, `$broadcast`, `localStorage` | Current user (no real login), employee cache | `CurrentUserService` with a BehaviorSubject |
 | `js/services/employee.service.js` | Factory, `$http` | Employee list (paged), get one, update balance | `@Injectable` service with `HttpClient` returning Observables |
@@ -40,7 +40,7 @@ flowchart LR
 | `js/services/http-error.interceptor.js` | `$http` interceptor (`responseError`), `$httpProvider`, `$qProvider` | App-wide error banner for any failed request; `expectedErrors` config lets a request opt out (404 for an unknown employee) | `HttpInterceptorFn` registered with `provideHttpClient(withInterceptors([...]))`; banner in a small service |
 | `js/services/breadcrumb.service.js` | Factory, `$rootScope` | Build trail from route, override last label | Service fed by router events and route `data` |
 | `js/filters/working-days.filter.js` | Filter | `{{ from \| workingDays:to }}` | Pure pipe calling `leave.rules.ts` |
-| `js/directives/leave-status-badge.directive.js` | `.component()` (AngularJS 1.5+ style) with `bindings`, `$onInit`, `$onChanges` | Coloured status label | Standalone component, `@Input`, `ngOnInit`, `ngOnChanges` |
+| `js/directives/leave-status-badge.directive.js` | `.directive()` with `bindToController`, `controllerAs`, `$scope.$watch` (1.4 has no `.component()`) | Coloured status label | Component with `@Input`; the watch becomes `ngOnChanges` or a getter |
 | `js/directives/pager.directive.js` | Element directive, `templateUrl`, `&` callback | Reusable pagination | Standalone component, `@Input` and `@Output` |
 | `js/directives/side-nav.directive.js` | Directive with its own controller (`controllerAs: 'nav'`) | Left menu, active item, badge, collapse | Standalone component, `routerLink`, `routerLinkActive` |
 | `js/directives/breadcrumbs.directive.js` | Directive, inline template | Breadcrumb trail | Standalone component |
@@ -52,7 +52,7 @@ flowchart LR
 | `js/controllers/employee-profile.controller.js` | Controller, `$routeParams` | Profile, balances, latest requests | Component reading `ActivatedRoute` |
 | `js/controllers/calendar.controller.js` | Controller with `$scope` | Hand-built month grid | Component |
 
-Two directive styles are mixed on purpose too: the status badge uses `.component()` with lifecycle hooks, while the pager, menu, breadcrumbs and recent actions use the older `.directive()` with `link` and watchers. Real legacy apps usually contain both.
+Directives come in the two styles AngularJS 1.4 offers: `controller` plus `controllerAs` with `bindToController` (status badge, menu, recent actions) and `link` functions with watchers (pager). Bindings are two-way `=` because one-way `<` only arrived in 1.5.
 
 Two controller styles are mixed on purpose (`$scope` in Apply, Employees and Calendar; `controllerAs` in Approvals), because real legacy code mixes them and the migration should handle both.
 
@@ -68,7 +68,7 @@ Two controller styles are mixed on purpose (`$scope` in Apply, Employees and Cal
 | `/calendar` | `CalendarController` | `month` (`2026-03`), `team`, `highlight` (`L007`) | Defaults to the current month |
 | anything else | none | none | Redirects to `/apply` |
 
-**How URL state works.** Pages with lists set `reloadOnSearch: false`, so changing `?page=` does not recreate the controller. Instead they listen for `$routeUpdate` and reload their data. Every page or filter change is a new history entry, which is why Back returns to the previous page of a list. Page 1 is written as "no `page` parameter", never `?page=1`.
+**How URL state works.** List states declare their query parameters in the state URL (`/approvals?page`) and set `reloadOnSearch: false`, so changing `?page=` does not recreate the controller. ui-router 0.2 sends no event for a query-only change, so each list controller listens for `$locationChangeSuccess`, checks that the path is still its own, and reloads its data. Every page or filter change is a new history entry, which is why Back returns to the previous page of a list. Page 1 is written as "no `page` parameter", never `?page=1`.
 
 ## 5. State and events
 
@@ -179,3 +179,12 @@ The migration must reproduce these exactly, not fix them. They belong in the gui
 | Team list typed in two controllers | Kept as a legacy quirk |
 | Failed requests were silent, and some looked like empty lists | Added: app-wide error banner through an `$http` interceptor. "Could not reach the server..." for network failures, "The server had a problem (error 500)..." for server errors. It clears on close or on the next page. Screens still show what they had; the banner explains. |
 | `$q` injected but unused in two services; `X-Total-Count` parsing copied twice | Kept as a legacy quirk (housekeeping) |
+
+## 12. Rebuilt on the real stack (24 Dec 2026)
+
+The app was first built on AngularJS 1.8 with ngRoute (git tag `legacy-angularjs-1.8`). It was rebuilt on the stack our real legacy apps use, so the migration rehearses what the teams will face. Stage 1 swapped the framework and router; stages 2 and 3 add angular-ui-bootstrap, angular-messages, jQuery modals and ui-grid.
+
+What Stage 1 changed in the tests: only how screens are opened (`appUrl()` in `e2e/support/urls.ts`) and the exact `href` values in L3 (`linkHref()`). URL checks such as `toHaveURL(/\/employees\/E1004$/)` work with both URL styles.
+
+**Lesson: hash URLs change what `page.goto()` does.** Going from `/#/apply` to `/#/approvals` is an in-page navigation, not a page load: the app keeps running and requests from the previous screen can still be in flight. Three tests (E1, R5 and the approvals parity test) had silently relied on a fresh page load. They now wait for the previous screen's data before acting, as a user would. The Angular app must keep hash URLs (`withHashLocation()`), or these URLs and bookmarks change for users.
+

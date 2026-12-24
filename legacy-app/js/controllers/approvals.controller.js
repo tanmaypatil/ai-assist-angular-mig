@@ -80,7 +80,12 @@ angular.module('leaveApp').controller('ApprovalsController', [
       }).finally(function () { vm.busy = false; });
     };
 
-    $scope.$on('$routeUpdate', load);
+    // ui-router keeps this screen when only the query changes (reloadOnSearch: false) and sends
+    // no event for it, so watch the URL ourselves. Changes that lead to another screen are ignored.
+    var screenPath = $location.path();
+    $scope.$on('$locationChangeSuccess', function () {
+      if ($location.path() === screenPath) { load(); }
+    });
     $scope.$on('user:changed', load);
     load();
   }]);

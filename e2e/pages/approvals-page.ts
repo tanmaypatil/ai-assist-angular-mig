@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { Pager } from './pager';
 import { elementsWithTestIdStartingWith, idsAfterPrefix } from './test-ids';
+import { appUrl } from '../support/urls';
 
 export class ApprovalsPage {
   readonly count: Locator;
@@ -23,7 +24,7 @@ export class ApprovalsPage {
     this.pager = new Pager(page, 'approvals-pager');
   }
 
-  async open(query = '') { await this.page.goto('/approvals' + query); }
+  async open(query = '') { await this.page.goto(appUrl('/approvals' + query)); }
 
   row(id: string) { return this.page.getByTestId(`approval-row-${id}`); }
   employeeLink(id: string) { return this.page.getByTestId(`approval-employee-${id}`); }

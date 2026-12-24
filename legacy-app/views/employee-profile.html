@@ -3,7 +3,7 @@
 <div ng-if="notFound" data-testid="employee-not-found">
   <h1 data-testid="page-title">No employee found</h1>
   <div class="alert alert-warning" role="alert">No employee found with ID <strong data-testid="not-found-id">{{ notFoundId }}</strong>.</div>
-  <a href="/employees" data-testid="back-to-employees">Back to employees</a>
+  <a ui-sref="app.employees" data-testid="back-to-employees">Back to employees</a>
 </div>
 
 <div ng-if="employee" data-testid="employee-profile">
@@ -14,7 +14,7 @@
     <dt>Role</dt><dd data-testid="profile-role">{{ employee.role === 'supervisor' ? 'Supervisor' : 'Employee' }}</dd>
     <dt>Supervisor</dt>
     <dd data-testid="profile-supervisor">
-      <a ng-if="supervisorName()" ng-href="/employees/{{ employee.supervisorId }}">{{ supervisorName() }}</a>
+      <a ng-if="supervisorName()" ng-href="#/employees/{{ employee.supervisorId }}">{{ supervisorName() }}</a>
       <span ng-if="!supervisorName()">None</span>
     </dd>
   </dl>

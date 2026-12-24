@@ -1,8 +1,8 @@
 // One employee's profile: details, balances and their latest leave requests.
 angular.module('leaveApp').controller('EmployeeProfileController', [
-  '$scope', '$routeParams', 'EmployeeService', 'LeaveService', 'UserService', 'BreadcrumbService', 'RecentActionsService',
-  function ($scope, $routeParams, EmployeeService, LeaveService, UserService, BreadcrumbService, RecentActionsService) {
-    var id = $routeParams.id;
+  '$scope', '$stateParams', 'EmployeeService', 'LeaveService', 'UserService', 'BreadcrumbService', 'RecentActionsService',
+  function ($scope, $stateParams, EmployeeService, LeaveService, UserService, BreadcrumbService, RecentActionsService) {
+    var id = $stateParams.id;
     $scope.loading = true;
     $scope.notFound = false;
     $scope.employee = null;
@@ -14,7 +14,7 @@ angular.module('leaveApp').controller('EmployeeProfileController', [
     };
 
     $scope.calendarLink = function (leave) {
-      return '/calendar?month=' + leave.from.slice(0, 7) + '&highlight=' + leave.id;
+      return '#/calendar?month=' + leave.from.slice(0, 7) + '&highlight=' + leave.id;
     };
 
     EmployeeService.get(id).then(function (employee) {

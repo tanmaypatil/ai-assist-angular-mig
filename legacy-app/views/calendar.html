@@ -46,7 +46,7 @@
   </div>
   <div class="panel-body">
     <dl class="dl-horizontal">
-      <dt>Employee</dt><dd><a ng-href="/employees/{{ selected.empId }}" data-testid="details-employee">{{ employeeName(selected.empId) }}</a></dd>
+      <dt>Employee</dt><dd><a ng-href="#/employees/{{ selected.empId }}" data-testid="details-employee">{{ employeeName(selected.empId) }}</a></dd>
       <dt>Type</dt><dd data-testid="details-type">{{ selected.type }}</dd>
       <dt>Dates</dt><dd data-testid="details-dates">{{ selected.from | date:'dd MMM yyyy' }} &ndash; {{ selected.to | date:'dd MMM yyyy' }}</dd>
       <dt>Working days</dt><dd data-testid="details-days">{{ selected.days }}</dd>

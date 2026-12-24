@@ -2,10 +2,9 @@
 <html lang="en" ng-app="leaveApp" ng-strict-di>
 <head>
   <meta charset="utf-8">
-  <base href="/">
-  <title>Leave Manager</title>
+    <title>Leave Manager</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body ng-controller="ShellController as shell" ng-cloak>
@@ -21,20 +20,15 @@
     </div>
   </header>
 
-  <div class="layout" ng-class="{'nav-collapsed': shell.navCollapsed()}">
-    <side-nav></side-nav>
-    <main class="content" id="main">
-      <div class="alert alert-danger error-banner" role="alert" data-testid="error-banner" ng-if="httpError">
-        <button type="button" class="close" data-testid="error-banner-close" aria-label="Close" ng-click="dismissHttpError()">&times;</button>
-        {{ httpError }}
-      </div>
-      <breadcrumbs></breadcrumbs>
-      <div ng-view></div>
-    </main>
-  </div>
+  <!-- ui-router draws the "app" layout state here (views/layout.html) -->
+  <div ui-view></div>
 
+  <!-- jQuery first: AngularJS then uses it as angular.element, and Bootstrap's own plugins
+       ($('#id').modal(), data-toggle="collapse") need it. -->
+  <script src="vendor/jquery.min.js"></script>
+  <script src="vendor/bootstrap/js/bootstrap.min.js"></script>
   <script src="vendor/angular.min.js"></script>
-  <script src="vendor/angular-route.min.js"></script>
+  <script src="vendor/angular-ui-router.min.js"></script>
   <script src="js/app.module.js"></script>
   <script src="js/app.config.js"></script>
   <script src="js/app.run.js"></script>

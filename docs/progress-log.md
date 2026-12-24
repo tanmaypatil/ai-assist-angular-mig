@@ -4,6 +4,30 @@ One entry per working session, newest first. Each entry records what was done, w
 
 ---
 
+## Session 3: 23 and 24 December 2026
+
+**Outcome:** team checklist written; the legacy app now runs on the real stack (Stage 1 of 3), all tests green.
+
+### Decisions
+
+- **D15 subscription cleanup: Change** to `takeUntilDestroyed()` or the `async` pipe (Tanmay, 23 Dec).
+- **Team checklist** written (Team checklist tab, `docs/team-checklist.md`) and checked against angular.dev's migrations page: added class bindings, `@Injectable` over the new `@Service`, no unused imports, and which open decisions have an official automated migration.
+- **Rebuild the legacy app on the real stack** (24 Dec): AngularJS 1.4.9, ui-router 0.2.18 with hash URLs, Bootstrap 3.3.7 with its jQuery plugins, jQuery 3.5.1, angular-ui-bootstrap 2.5.0, angular-messages, ui-grid 3.1.1. Replace the old app (tag `legacy-angularjs-1.8`), use the proposed screen map, build in three stages with check-ins.
+
+### Stage 1 done
+
+- Framework and router swapped: abstract `app` layout state plus child states, `$stateChangeStart` role check, `.component()` rewritten as a 1.4 directive, `'<'` bindings as `'='`, `$qProvider` setting removed (not in 1.4).
+- Tests: screens opened through `appUrl()`; L3 hrefs through `linkHref()`. 300 of 300 passed (56 functional and 4 parity tests, 5 runs each).
+- **Lesson:** with hash URLs, `page.goto()` between screens is an in-page navigation, not a reload. Three tests relied on a fresh load and now wait for the previous screen's data.
+
+### Next
+
+1. Stage 2: approvals worklist and employee search in ui-grid, jQuery reject modal with angular-messages, `data-toggle` collapse, `uib-datepicker-popup`, `uib-accordion`.
+2. Stage 3: admin leave types (row edit), organisation tree, employee picker modal grid.
+3. Then update the migration plan for the new stack (router, Bootstrap and grid decisions) before Phase 3.
+
+---
+
 ## Session 2: Sunday 20 December 2026
 
 **Outcome:** reviews finished, a real Holiday app to copy style from, tests rewritten for readability, and the first bug fixed the test-first way, by Tanmay himself.

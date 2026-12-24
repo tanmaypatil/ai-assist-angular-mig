@@ -25,7 +25,7 @@
   <tbody>
     <tr ng-repeat="e in items" data-testid="employee-row-{{ e.id }}">
       <td>{{ e.id }}</td>
-      <td><a ng-href="/employees/{{ e.id }}" data-testid="employee-link-{{ e.id }}">{{ e.name }}</a></td>
+      <td><a ng-href="#/employees/{{ e.id }}" data-testid="employee-link-{{ e.id }}">{{ e.name }}</a></td>
       <td>{{ e.team }}</td>
       <td>{{ e.role === 'supervisor' ? 'Supervisor' : 'Employee' }}</td>
     </tr>

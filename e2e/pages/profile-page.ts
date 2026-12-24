@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { appUrl } from '../support/urls';
 
 export class ProfilePage {
   readonly profile: Locator;
@@ -19,7 +20,7 @@ export class ProfilePage {
     this.leaves = page.getByTestId('profile-leaves');
   }
 
-  async open(id: string) { await this.page.goto(`/employees/${id}`); }
+  async open(id: string) { await this.page.goto(appUrl(`/employees/${id}`)); }
 
   balance(type: 'annual' | 'sick' | 'casual') { return this.page.getByTestId(`balance-${type}`); }
   leaveLink(id: string) { return this.page.getByTestId(`profile-leave-link-${id}`); }

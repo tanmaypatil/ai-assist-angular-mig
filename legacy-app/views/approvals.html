@@ -11,7 +11,7 @@
   <tbody ng-repeat="l in vm.items">
     <tr data-testid="approval-row-{{ l.id }}">
       <td>{{ l.id }}</td>
-      <td><a ng-href="/employees/{{ l.empId }}" data-testid="approval-employee-{{ l.id }}">{{ vm.employeeName(l.empId) }}</a></td>
+      <td><a ng-href="#/employees/{{ l.empId }}" data-testid="approval-employee-{{ l.id }}">{{ vm.employeeName(l.empId) }}</a></td>
       <td>{{ l.type }}</td>
       <td>{{ l.from | date:'dd MMM yyyy' }} &ndash; {{ l.to | date:'dd MMM yyyy' }}</td>
       <td>{{ l.days }}</td>

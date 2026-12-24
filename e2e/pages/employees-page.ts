@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { Pager } from './pager';
 import { elementsWithTestIdStartingWith } from './test-ids';
+import { appUrl } from '../support/urls';
 
 export class EmployeesPage {
   readonly searchInput: Locator;
@@ -21,7 +22,7 @@ export class EmployeesPage {
     this.pager = new Pager(page, 'employees-pager');
   }
 
-  async open(query = '') { await this.page.goto('/employees' + query); }
+  async open(query = '') { await this.page.goto(appUrl('/employees' + query)); }
 
   async search(id: string) {
     await this.searchInput.fill(id);

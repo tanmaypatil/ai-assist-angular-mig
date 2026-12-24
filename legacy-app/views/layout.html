@@ -1,0 +1,12 @@
+<!-- The page frame for every screen: left menu, error banner, breadcrumbs, then the screen itself. -->
+<div class="layout" ng-class="{'nav-collapsed': shell.navCollapsed()}">
+  <side-nav></side-nav>
+  <main class="content" id="main">
+    <div class="alert alert-danger error-banner" role="alert" data-testid="error-banner" ng-if="httpError">
+      <button type="button" class="close" data-testid="error-banner-close" aria-label="Close" ng-click="dismissHttpError()">&times;</button>
+      {{ httpError }}
+    </div>
+    <breadcrumbs></breadcrumbs>
+    <div ui-view></div>
+  </main>
+</div>

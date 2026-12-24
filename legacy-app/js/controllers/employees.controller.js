@@ -36,6 +36,11 @@ angular.module('leaveApp').controller('EmployeesController', ['$scope', '$locati
       $location.search({ team: $scope.team || null, page: null });
     };
 
-    $scope.$on('$routeUpdate', load);
+    // ui-router keeps this screen when only the query changes (reloadOnSearch: false) and sends
+    // no event for it, so watch the URL ourselves. Changes that lead to another screen are ignored.
+    var screenPath = $location.path();
+    $scope.$on('$locationChangeSuccess', function () {
+      if ($location.path() === screenPath) { load(); }
+    });
     load();
   }]);

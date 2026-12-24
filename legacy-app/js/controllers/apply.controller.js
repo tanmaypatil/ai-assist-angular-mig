@@ -140,10 +140,15 @@ angular.module('leaveApp').controller('ApplyController', [
     };
 
     $scope.calendarLink = function (leave) {
-      return '/calendar?month=' + leave.from.slice(0, 7) + '&highlight=' + leave.id;
+      return '#/calendar?month=' + leave.from.slice(0, 7) + '&highlight=' + leave.id;
     };
 
-    $scope.$on('$routeUpdate', loadMine);       // page changed in the URL (pager, Back button)
+    // ui-router keeps this screen when only the query changes (reloadOnSearch: false) and sends
+    // no event for it, so watch the URL ourselves. Changes that lead to another screen are ignored.
+    var screenPath = $location.path();
+    $scope.$on('$locationChangeSuccess', function () {
+      if ($location.path() === screenPath) { loadMine(); }
+    });
     $scope.$on('user:changed', function () {    // switched user: start from their first page
       $scope.form = { type: 'Annual', from: null, to: null, reason: '' };
       $scope.message = null;

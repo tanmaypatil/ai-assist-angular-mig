@@ -3,7 +3,7 @@
   <p class="text-muted small" ng-if="!recent.items.length" data-testid="recent-actions-empty">No recent actions yet.</p>
   <ol ng-if="recent.items.length">
     <li ng-repeat="a in recent.items" data-testid="recent-action">
-      <a ng-href="{{ a.url }}" data-testid="recent-action-link" data-action-type="{{ a.type }}">{{ a.label }}</a>
+      <a ng-href="#{{ a.url }}" data-testid="recent-action-link" data-action-type="{{ a.type }}">{{ a.label }}</a>
     </li>
   </ol>
 </section>

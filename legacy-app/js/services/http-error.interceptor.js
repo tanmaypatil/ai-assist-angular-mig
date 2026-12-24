@@ -23,13 +23,10 @@ angular.module('leaveApp').factory('httpErrorInterceptor', ['$q', '$rootScope', 
 }]);
 
 angular.module('leaveApp')
-  .config(['$httpProvider', '$qProvider', function ($httpProvider, $qProvider) {
+  .config(['$httpProvider', function ($httpProvider) {
     $httpProvider.interceptors.push('httpErrorInterceptor');
-    // Failed requests are reported by the banner above, so screens do not catch them one by one.
-    // Without this, AngularJS logs "Possibly unhandled rejection" for each of them.
-    $qProvider.errorOnUnhandledRejections(false);
   }])
   .run(['$rootScope', function ($rootScope) {
     $rootScope.dismissHttpError = function () { $rootScope.httpError = null; };
-    $rootScope.$on('$routeChangeSuccess', function () { $rootScope.httpError = null; });
+    $rootScope.$on('$stateChangeSuccess', function () { $rootScope.httpError = null; });
   }]);
