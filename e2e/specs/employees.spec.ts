@@ -8,7 +8,8 @@ import { test, expect } from '../support/fixtures';
 //                                                         API, and only AFTER a screen check that waited,
 //                                                         so the server has already saved the change.
 
-// Employee search and profiles. 16 employees: E1001 to E1016, two teams of 8.
+// Employee search and profiles. 48 employees: E1001 to E1048, six teams of 8.
+// The list is a grid that loads 20 rows at a time as you scroll.
 
 test.describe('Employee search', { tag: '@search' }, () => {
   test('S1 a valid ID opens the profile with team, supervisor and balances', async ({ employeesPage, profilePage, page }) => {
@@ -56,13 +57,53 @@ test.describe('Employee search', { tag: '@search' }, () => {
     await expect(profilePage.leaves.locator('li')).toHaveCount(5);
   });
 
-  test('S5 the employee list shows everyone, 5 per page, filterable by team', async ({ employeesPage }) => {
+  test('S5 the employee list shows the first 20 of everyone, filterable by team', async ({ employeesPage, page }) => {
     await employeesPage.open();
-    await expect(employeesPage.pager.summary).toHaveText('Showing 1–5 of 16');
+    await expect(employeesPage.summary).toHaveText('Showing 20 of 48');
 
     await employeesPage.teamFilter.selectOption('Payments');
 
-    await expect(employeesPage.pager.summary).toHaveText('Showing 1–5 of 8');
+    await expect(page).toHaveURL(/\/employees\?team=Payments$/);
+    await expect(employeesPage.summary).toHaveText('Showing 8 of 8');
     await expect(employeesPage.rows.first()).toContainText('Vikram Mehta');   // the team includes its supervisor, E1002
+  });
+
+  test('S6 scrolling down loads the next rows until everyone is loaded', async ({ employeesPage }) => {
+    await employeesPage.open();
+    await expect(employeesPage.summary).toHaveText('Showing 20 of 48');
+    await expect(employeesPage.link('E1048')).toHaveCount(0);
+
+    await employeesPage.scrollDown();
+    await expect(employeesPage.summary).toHaveText('Showing 40 of 48');
+    await employeesPage.scrollDown();
+    await expect(employeesPage.summary).toHaveText('Showing 48 of 48');
+    await employeesPage.scrollDown();
+
+    await expect(employeesPage.link('E1048')).toBeVisible();   // Vivek Anand, the last one
+  });
+
+  test('S7 the name filter is sent to the server and finds people not loaded yet', async ({ employeesPage, page }) => {
+    await employeesPage.open();
+    await expect(employeesPage.summary).toHaveText('Showing 20 of 48');
+
+    const filteredRequestArrives = page.waitForRequest((request) => request.url().includes('name_like=kulkarni'));
+    await employeesPage.nameFilter.fill('kulkarni');
+    await filteredRequestArrives;
+
+    await expect(employeesPage.summary).toHaveText('Showing 2 of 2');
+    await expect(employeesPage.link('E1015')).toHaveText('Ananya Kulkarni');
+    await expect(employeesPage.link('E1046')).toHaveText('Sameer Kulkarni');   // row 46: was not loaded
+  });
+
+  test('S8 the Filters button hides and shows the filter panel', async ({ employeesPage }) => {
+    await employeesPage.open();
+    await expect(employeesPage.teamFilter).toBeVisible();
+
+    await employeesPage.filtersButton.click();
+    await expect(employeesPage.teamFilter).toBeHidden();
+    await expect(employeesPage.filtersButton).toHaveAttribute('aria-expanded', 'false');
+
+    await employeesPage.filtersButton.click();
+    await expect(employeesPage.teamFilter).toBeVisible();
   });
 });

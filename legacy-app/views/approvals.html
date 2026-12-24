@@ -1,42 +1,51 @@
 <h1 data-testid="page-title">Approvals</h1>
 <p data-testid="approvals-count">{{ vm.total }} pending {{ vm.total === 1 ? 'request' : 'requests' }}</p>
 
-<p class="text-muted" ng-if="!vm.total" data-testid="approvals-empty">Nothing waiting for your approval.</p>
+<p class="text-muted" ng-if="!vm.total && !vm.hasFilters()" data-testid="approvals-empty">Nothing waiting for your approval.</p>
+<p class="text-muted" ng-if="!vm.total && vm.hasFilters()" data-testid="approvals-no-match">No pending requests match the filters.</p>
 
-<table class="table" ng-if="vm.total" data-testid="approvals-table">
-  <thead>
-    <tr><th scope="col">ID</th><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Dates</th>
-        <th scope="col">Days</th><th scope="col">Reason</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
-  </thead>
-  <tbody ng-repeat="l in vm.items">
-    <tr data-testid="approval-row-{{ l.id }}">
-      <td>{{ l.id }}</td>
-      <td><a ng-href="#/employees/{{ l.empId }}" data-testid="approval-employee-{{ l.id }}">{{ vm.employeeName(l.empId) }}</a></td>
-      <td>{{ l.type }}</td>
-      <td>{{ l.from | date:'dd MMM yyyy' }} &ndash; {{ l.to | date:'dd MMM yyyy' }}</td>
-      <td>{{ l.days }}</td>
-      <td>{{ l.reason }}</td>
-      <td class="text-nowrap">
-        <button type="button" class="btn btn-success btn-xs" data-testid="approve-{{ l.id }}"
-                ng-disabled="vm.busy" ng-click="vm.approve(l)">Approve</button>
-        <button type="button" class="btn btn-danger btn-xs" data-testid="reject-{{ l.id }}"
-                ng-disabled="vm.busy" ng-click="vm.startReject(l)">Reject</button>
-      </td>
-    </tr>
-    <tr ng-if="vm.approveErrors[l.id]">
-      <td colspan="7"><div class="alert alert-danger" role="alert" data-testid="approve-error-{{ l.id }}">{{ vm.approveErrors[l.id] }}</div></td>
-    </tr>
-    <tr ng-if="vm.rejecting === l.id" data-testid="reject-box-{{ l.id }}">
-      <td colspan="7">
-        <label for="reject-comment-{{ l.id }}">Reason for rejecting {{ l.id }}</label>
-        <textarea id="reject-comment-{{ l.id }}" class="form-control" rows="2" data-testid="reject-comment"
-                  ng-model="vm.comment"></textarea>
-        <div class="alert alert-danger" role="alert" ng-if="vm.commentError" data-testid="reject-error">{{ vm.commentError }}</div>
-        <button type="button" class="btn btn-danger btn-sm" data-testid="reject-confirm"
-                ng-disabled="vm.busy" ng-click="vm.confirmReject(l)">Confirm rejection</button>
-        <button type="button" class="btn btn-link btn-sm" data-testid="reject-cancel" ng-click="vm.cancelReject()">Cancel</button>
-      </td>
-    </tr>
-  </tbody>
-</table>
+<div class="alert alert-success" role="status" ng-if="vm.message" data-testid="approvals-message">{{ vm.message }}</div>
+<div class="alert alert-danger" role="alert" ng-repeat="(leaveId, error) in vm.approveErrors">
+  <strong>{{ leaveId }}</strong> <span data-testid="approve-error-{{ leaveId }}">{{ error }}</span>
+</div>
+
+<div class="grid-toolbar">
+  <button type="button" class="btn btn-success btn-sm" data-testid="approve-selected"
+          ng-disabled="vm.busy || !vm.selectedCount" ng-click="vm.approveSelected()">Approve selected ({{ vm.selectedCount }})</button>
+  <button type="button" class="btn btn-default btn-sm" data-testid="export-csv"
+          ng-disabled="!vm.total" ng-click="vm.exportCsv()">Export CSV</button>
+  <button type="button" class="btn btn-default btn-sm" data-testid="reset-columns" ng-click="vm.resetColumns()">Reset columns</button>
+  <span class="grid-legend small text-muted">
+    <span class="swatch row-overdue"></span> waiting more than 5 days
+    <span class="swatch long-leave"></span> 3 days or longer
+  </span>
+</div>
+
+<div class="approvals-grid" data-testid="approvals-table" ui-grid="vm.grid" ui-grid-selection ui-grid-exporter
+     ui-grid-resize-columns ui-grid-move-columns ui-grid-save-state ui-grid-auto-resize></div>
 <pager page="vm.page" total="vm.total" page-size="vm.pageSize" test-id="approvals-pager" on-change="vm.goToPage(page)"></pager>
+
+<!-- Opened by the controller with $('#rejectModal').modal('show') -->
+<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog" aria-labelledby="reject-title" data-testid="reject-modal">
+  <div class="modal-dialog" role="document">
+    <form class="modal-content" name="vm.rejectForm" novalidate ng-submit="vm.confirmReject()">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+        <h4 class="modal-title" id="reject-title">Reject {{ vm.rejecting.id }}, {{ vm.rejecting.empName }}</h4>
+      </div>
+      <div class="modal-body">
+        <label for="reject-comment">Reason for rejecting</label>
+        <textarea id="reject-comment" name="comment" class="form-control" rows="3" data-testid="reject-comment"
+                  ng-model="vm.comment" required ng-maxlength="200"></textarea>
+        <div ng-messages="vm.rejectForm.comment.$error" ng-if="vm.rejectForm.$submitted" role="alert" class="text-danger" data-testid="reject-error">
+          <div ng-message="required">A comment is required to reject a request.</div>
+          <div ng-message="maxlength">Keep the comment to 200 characters or fewer.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link" data-dismiss="modal" data-testid="reject-cancel">Cancel</button>
+        <button type="submit" class="btn btn-danger" data-testid="reject-confirm" ng-disabled="vm.busy">Confirm rejection</button>
+      </div>
+    </form>
+  </div>
+</div>

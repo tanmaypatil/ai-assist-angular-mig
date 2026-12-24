@@ -1,14 +1,15 @@
-// Employees: search by ID (opens the profile) and a paged list of everyone, filterable by team.
-angular.module('leaveApp').controller('EmployeesController', ['$scope', '$location', 'EmployeeService', 'PAGE_SIZE',
-  function ($scope, $location, EmployeeService, PAGE_SIZE) {
+// Employees: search by ID (opens the profile) and a grid of everyone, loaded as you scroll.
+// The team filter is in the URL (?team=Payments); the column filters are not.
+angular.module('leaveApp').controller('EmployeesController', [
+  '$scope', '$location', 'EmployeeService', 'externalFilterService', 'infiniteScrollService', 'TEAMS',
+  function ($scope, $location, EmployeeService, externalFilterService, infiniteScrollService, TEAMS) {
     var ID_FORMAT = /^E\d{4}$/;
-    $scope.pageSize = PAGE_SIZE;
-    $scope.teams = ['Platform', 'Payments'];
+    $scope.teams = TEAMS;
     $scope.search = { id: '' };
     $scope.formatError = null;
-    $scope.items = [];
     $scope.total = 0;
 
+    // ---- Search by ID ----
     $scope.submitSearch = function () {
       var id = ($scope.search.id || '').trim().toUpperCase();
       if (!ID_FORMAT.test(id)) {
@@ -19,22 +20,51 @@ angular.module('leaveApp').controller('EmployeesController', ['$scope', '$locati
       $location.search({}).path('/employees/' + id);
     };
 
+    // ---- The grid: the server sorts and filters, rows arrive as the user scrolls ----
+    var serverQuery = externalFilterService.create({ defaultSort: [{ field: 'id', direction: 'asc' }] });
+
+    var scroller = infiniteScrollService.create({
+      fetchPage: function (page) { return EmployeeService.list(page, $scope.team, serverQuery.params()); },
+      onRows: function (rows, total) {
+        $scope.grid.data = rows;
+        $scope.total = total;
+      }
+    });
+
+    $scope.roleText = function (employee) { return employee.role === 'supervisor' ? 'Supervisor' : 'Employee'; };
+
+    $scope.grid = {
+      data: [],
+      appScopeProvider: $scope,
+      rowTemplate: 'views/grid/employee-row.html',
+      rowHeight: 34,
+      enableColumnMenus: false,
+      enableHorizontalScrollbar: 0,
+      enableFiltering: true,
+      useExternalFiltering: true,
+      useExternalSorting: true,
+      infiniteScrollRowsFromEnd: 5,      // ask for more when 5 rows are left below
+      columnDefs: [
+        { name: 'id', displayName: 'ID', serverField: 'id', width: 110, filter: { ariaLabel: 'Filter by ID' } },
+        { name: 'name', displayName: 'Name', serverField: 'name', filter: { ariaLabel: 'Filter by name' },
+          cellTemplate: 'views/grid/employee-name-cell.html' },
+        { name: 'team', displayName: 'Team', serverField: 'team', width: 160, enableFiltering: false },
+        { name: 'role', displayName: 'Role', serverField: 'role', width: 160, enableFiltering: false,
+          cellTemplate: 'views/grid/employee-role-cell.html' }
+      ],
+      onRegisterApi: function (api) {
+        serverQuery.connect($scope, api, scroller.restart, scroller.restart);
+        scroller.connect($scope, api);
+        load();
+      }
+    };
+
     function load() {
-      var params = $location.search();
-      $scope.page = parseInt(params.page, 10) || 1;
-      $scope.team = params.team || '';
-      EmployeeService.list($scope.page, $scope.team).then(function (r) {
-        $scope.items = r.items;
-        $scope.total = r.total;
-      });
+      $scope.team = $location.search().team || '';
+      scroller.restart();
     }
 
-    $scope.goToPage = function (p) { $location.search('page', p > 1 ? p : null); };
-
-    // A new filter always starts again from page 1.
-    $scope.changeTeam = function () {
-      $location.search({ team: $scope.team || null, page: null });
-    };
+    $scope.changeTeam = function () { $location.search({ team: $scope.team || null }); };
 
     // ui-router keeps this screen when only the query changes (reloadOnSearch: false) and sends
     // no event for it, so watch the URL ourselves. Changes that lead to another screen are ignored.
@@ -42,5 +72,4 @@ angular.module('leaveApp').controller('EmployeesController', ['$scope', '$locati
     $scope.$on('$locationChangeSuccess', function () {
       if ($location.path() === screenPath) { load(); }
     });
-    load();
   }]);

@@ -5,11 +5,29 @@ angular.module('leaveApp').controller('ApplyController', [
   function ($scope, $location, UserService, LeaveService, EmployeeService, LeaveRules, RecentActionsService, PAGE_SIZE) {
     $scope.types = ['Annual', 'Sick', 'Casual'];
     $scope.pageSize = PAGE_SIZE;
-    $scope.form = { type: 'Annual', from: null, to: null, reason: '' };
+    function emptyForm() { return { type: 'Annual', from: null, to: null, reason: '', handOverTo: null }; }
+    $scope.form = emptyForm();
     $scope.errors = {};
     $scope.workingDays = 0;
     $scope.submitting = false;
     $scope.message = null;
+
+    // ---- Date pickers (uib-datepicker-popup) ----
+    // The boxes show 08 May 2026; typing 2026-05-08 works too.
+    $scope.dateFormat = 'dd MMM yyyy';
+    $scope.otherDateFormats = ['yyyy-MM-dd'];
+    $scope.calendarOpen = { from: false, to: false };
+    $scope.openCalendar = function (field) { $scope.calendarOpen[field] = true; };
+    // Past days and weekends cannot be clicked in the calendar. They can still be typed;
+    // validate() below reports those.
+    $scope.dateOptions = {
+      startingDay: 1,          // Monday
+      showWeeks: false,
+      minDate: new Date(),
+      dateDisabled: function (day) {
+        return day.mode === 'day' && LeaveRules.isWeekend(LeaveRules.toIso(day.date));
+      }
+    };
 
     var activeLeaves = [];   // pending and approved requests, for the overlap rule
 
@@ -36,6 +54,8 @@ angular.module('leaveApp').controller('ApplyController', [
       validate(from, to);
     }, true);
 
+    // Rules that compare fields or need server data. Checks on a single field (required, reason too
+    // short, not a date) are in the form itself and shown with ng-messages: see views/apply.html.
     function validate(from, to) {
       var e = {};
       if (from && from < LeaveRules.todayIso()) { e.past = 'From date cannot be in the past.'; }
@@ -43,9 +63,6 @@ angular.module('leaveApp').controller('ApplyController', [
       // From and To must be weekdays: a request cannot start or end on a Saturday or Sunday.
       if ((from && LeaveRules.isWeekend(from)) || (to && LeaveRules.isWeekend(to))) {
         e.weekend = 'From date and to date must be weekdays.';
-      }
-      if ($scope.form.reason && $scope.form.reason.trim().length < 10) {
-        e.reason = 'Reason must be at least 10 characters.';
       }
       if (from && to && !e.range) {
         var pending = $scope.pendingDays($scope.form.type);
@@ -67,7 +84,7 @@ angular.module('leaveApp').controller('ApplyController', [
 
     $scope.canSubmit = function () {
       var f = $scope.form;
-      return !$scope.submitting && f.type && f.from && f.to && f.reason && f.reason.trim().length >= 10 &&
+      return !$scope.submitting && $scope.applyForm.$valid && f.from && f.to &&
         $scope.workingDays > 0 && Object.keys($scope.errors).length === 0;
     };
 
@@ -77,9 +94,10 @@ angular.module('leaveApp').controller('ApplyController', [
       var from = LeaveRules.toIso($scope.form.from);
       var manager = $scope.isManager();
       var request = {
-        empId: user().id, supervisorId: user().supervisorId, type: $scope.form.type,
+        empId: user().id, empName: user().name, supervisorId: user().supervisorId, type: $scope.form.type,
         from: from, to: LeaveRules.toIso($scope.form.to), days: $scope.workingDays,
-        reason: $scope.form.reason.trim(),
+        reason: $scope.form.reason,
+        handOverTo: $scope.form.handOverTo ? $scope.form.handOverTo.id : null,
         status: manager ? 'Approved' : 'Pending',
         comment: manager ? 'Approved automatically (manager)' : '',
         createdAt: new Date().toISOString()
@@ -97,7 +115,7 @@ angular.module('leaveApp').controller('ApplyController', [
         RecentActionsService.add('applied', 'Applied for ' + saved.type + ' leave (' + saved.id + ')' +
           (manager ? ', approved automatically' : ''),
           '/calendar?month=' + saved.from.slice(0, 7) + '&highlight=' + saved.id);
-        $scope.form = { type: 'Annual', from: null, to: null, reason: '' };
+        $scope.form = emptyForm();
         $scope.applyForm.$setPristine();
         $scope.applyForm.$setUntouched();
         loadActive();
@@ -150,7 +168,7 @@ angular.module('leaveApp').controller('ApplyController', [
       if ($location.path() === screenPath) { loadMine(); }
     });
     $scope.$on('user:changed', function () {    // switched user: start from their first page
-      $scope.form = { type: 'Annual', from: null, to: null, reason: '' };
+      $scope.form = emptyForm();
       $scope.message = null;
       loadActive();
       if (readPage() !== 1) { goToPage(1); } else { loadMine(); }

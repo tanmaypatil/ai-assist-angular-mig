@@ -1,7 +1,7 @@
 // Mock REST API for the leave app. One process per app, each with its own data file.
 //   node api/server.js --port 3001 --db api/data/legacy.json [--seed api/seed.demo.json] [--fresh]
 // Data in the --db file is kept between restarts; --fresh or POST /reset puts the seed back.
-// Routes (json-server): /employees, /leaves, /actions, with _page/_limit/_sort/_order and filters.
+// Routes (json-server): /employees, /leaves, /leaveTypes, /actions, with _page/_limit/_sort/_order and filters.
 // Extra: POST /reset copies the seed over this instance's data file. GET /meta tells which "today" the data is built around.
 const fs = require('fs');
 const path = require('path');
@@ -20,8 +20,16 @@ const seed = () => JSON.parse(fs.readFileSync(seedFile, 'utf8'));
 // Keep the data from the last run, so a restart does not lose requests made in the app.
 // Start from the seed only when there is no data file yet, or when --fresh is given.
 // Tests do not depend on this: they call POST /reset before every test.
-const readable = (file) => { try { JSON.parse(fs.readFileSync(file, 'utf8')); return true; } catch (e) { return false; } };
-const fresh = process.argv.includes('--fresh') || !readable(dbFile);
+// Data kept from an older version of the app (meta.version) is replaced too: it lacks fields the app needs.
+function dataVersionIn(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8')).meta.version;
+  } catch (e) {
+    return null;   // no file yet, or not readable
+  }
+}
+const keptDataIsUsable = dataVersionIn(dbFile) !== null && dataVersionIn(dbFile) === dataVersionIn(seedFile);
+const fresh = process.argv.includes('--fresh') || !keptDataIsUsable;
 fs.mkdirSync(path.dirname(dbFile), { recursive: true });
 if (fresh) { fs.writeFileSync(dbFile, JSON.stringify(seed(), null, 2)); }
 

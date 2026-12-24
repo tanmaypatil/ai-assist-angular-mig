@@ -28,8 +28,8 @@ export class AppShell {
     this.pageTitle = page.getByTestId('page-title');
   }
 
-  /** Menu link by name: 'apply' | 'employees' | 'calendar' | 'approvals'. */
-  navLink(name: 'apply' | 'employees' | 'calendar' | 'approvals') { return this.page.getByTestId(`nav-${name}`); }
+  /** Menu link by name. The last three are shown to supervisors only. */
+  navLink(name: 'apply' | 'employees' | 'calendar' | 'approvals' | 'leave-types' | 'organisation') { return this.page.getByTestId(`nav-${name}`); }
 
   crumb(index: number) { return this.page.getByTestId(`crumb-${index}`); }
 

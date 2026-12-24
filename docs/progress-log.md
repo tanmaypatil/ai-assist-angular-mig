@@ -6,7 +6,7 @@ One entry per working session, newest first. Each entry records what was done, w
 
 ## Session 3: 23 and 24 December 2026
 
-**Outcome:** team checklist written; the legacy app now runs on the real stack (Stage 1 of 3), all tests green.
+**Outcome:** team checklist written; the legacy app now runs on the real stack with ui-grid, ui-bootstrap and jQuery; all tests green.
 
 ### Decisions
 
@@ -20,11 +20,18 @@ One entry per working session, newest first. Each entry records what was done, w
 - Tests: screens opened through `appUrl()`; L3 hrefs through `linkHref()`. 300 of 300 passed (56 functional and 4 parity tests, 5 runs each).
 - **Lesson:** with hash URLs, `page.goto()` between screens is an in-page navigation, not a reload. Three tests relied on a fresh load and now wait for the previous screen's data.
 
+### Stages 2 and 3 done
+
+- **ui-grid:** Approvals worklist (server-side paging, sorting, filters, bulk approval, colours, tooltips, CSV, saved columns), Employees (infinite scroll), Leave types (edit, save per row), Organisation (tree), employee picker (grid in a modal in a directive).
+- **Widgets:** jQuery reject modal, `data-toggle` collapse, `uib-datepicker-popup`, `uib-accordion`, `uib-tooltip`, angular-messages.
+- **Data:** 48 employees in 6 teams, 3 leave types; data files from older versions are replaced automatically.
+- **Tests:** 84 functional and 5 parity, all passed twice in a row. S5 and PG4 changed because the employee list now scrolls instead of paging. The Phase 1 smoke check was removed: the suite covers it.
+- Eight traps worth telling the teams: walkthrough, section 13.
+
 ### Next
 
-1. Stage 2: approvals worklist and employee search in ui-grid, jQuery reject modal with angular-messages, `data-toggle` collapse, `uib-datepicker-popup`, `uib-accordion`.
-2. Stage 3: admin leave types (row edit), organisation tree, employee picker modal grid.
-3. Then update the migration plan for the new stack (router, Bootstrap and grid decisions) before Phase 3.
+1. Tanmay decides D16 (router), D17 (grid), D18 (Bootstrap widgets) and D19 (jQuery), and answers the questionnaire.
+2. Phase 3: write `MIGRATION_GUIDE.md` and the prompt for this stack.
 
 ---
 

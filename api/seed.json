@@ -1,12 +1,14 @@
 {
   "meta": {
-    "today": "2026-03-02"
+    "today": "2026-03-02",
+    "version": 2
   },
   "employees": [
     {
       "id": "E1001",
       "name": "Anita Rao",
       "team": "Platform",
+      "department": "Technology",
       "supervisorId": null,
       "role": "supervisor",
       "balance": {
@@ -19,6 +21,7 @@
       "id": "E1002",
       "name": "Vikram Mehta",
       "team": "Payments",
+      "department": "Banking",
       "supervisorId": null,
       "role": "supervisor",
       "balance": {
@@ -31,6 +34,7 @@
       "id": "E1003",
       "name": "Priya Sharma",
       "team": "Platform",
+      "department": "Technology",
       "supervisorId": "E1001",
       "role": "employee",
       "balance": {
@@ -43,6 +47,7 @@
       "id": "E1004",
       "name": "Rahul Verma",
       "team": "Platform",
+      "department": "Technology",
       "supervisorId": "E1001",
       "role": "employee",
       "balance": {
@@ -55,6 +60,7 @@
       "id": "E1005",
       "name": "Sneha Iyer",
       "team": "Platform",
+      "department": "Technology",
       "supervisorId": "E1001",
       "role": "employee",
       "balance": {
@@ -67,6 +73,7 @@
       "id": "E1006",
       "name": "Arjun Nair",
       "team": "Platform",
+      "department": "Technology",
       "supervisorId": "E1001",
       "role": "employee",
       "balance": {
@@ -79,6 +86,7 @@
       "id": "E1007",
       "name": "Kavya Reddy",
       "team": "Platform",
+      "department": "Technology",
       "supervisorId": "E1001",
       "role": "employee",
       "balance": {
@@ -91,6 +99,7 @@
       "id": "E1008",
       "name": "Rohan Gupta",
       "team": "Platform",
+      "department": "Technology",
       "supervisorId": "E1001",
       "role": "employee",
       "balance": {
@@ -103,6 +112,7 @@
       "id": "E1009",
       "name": "Meera Pillai",
       "team": "Platform",
+      "department": "Technology",
       "supervisorId": "E1001",
       "role": "employee",
       "balance": {
@@ -115,6 +125,7 @@
       "id": "E1010",
       "name": "Aditya Joshi",
       "team": "Payments",
+      "department": "Banking",
       "supervisorId": "E1002",
       "role": "employee",
       "balance": {
@@ -127,6 +138,7 @@
       "id": "E1011",
       "name": "Divya Menon",
       "team": "Payments",
+      "department": "Banking",
       "supervisorId": "E1002",
       "role": "employee",
       "balance": {
@@ -139,6 +151,7 @@
       "id": "E1012",
       "name": "Karan Malhotra",
       "team": "Payments",
+      "department": "Banking",
       "supervisorId": "E1002",
       "role": "employee",
       "balance": {
@@ -151,6 +164,7 @@
       "id": "E1013",
       "name": "Pooja Desai",
       "team": "Payments",
+      "department": "Banking",
       "supervisorId": "E1002",
       "role": "employee",
       "balance": {
@@ -163,6 +177,7 @@
       "id": "E1014",
       "name": "Nikhil Bose",
       "team": "Payments",
+      "department": "Banking",
       "supervisorId": "E1002",
       "role": "employee",
       "balance": {
@@ -175,6 +190,7 @@
       "id": "E1015",
       "name": "Ananya Kulkarni",
       "team": "Payments",
+      "department": "Banking",
       "supervisorId": "E1002",
       "role": "employee",
       "balance": {
@@ -187,11 +203,428 @@
       "id": "E1016",
       "name": "Siddharth Rao",
       "team": "Payments",
+      "department": "Banking",
       "supervisorId": "E1002",
       "role": "employee",
       "balance": {
         "annual": 15,
         "sick": 8,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1017",
+      "name": "Lakshmi Menon",
+      "team": "Cards",
+      "department": "Banking",
+      "supervisorId": null,
+      "role": "supervisor",
+      "balance": {
+        "annual": 18,
+        "sick": 7,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1018",
+      "name": "Farhan Shaikh",
+      "team": "Cards",
+      "department": "Banking",
+      "supervisorId": "E1017",
+      "role": "employee",
+      "balance": {
+        "annual": 17,
+        "sick": 6,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1019",
+      "name": "Ishita Ghosh",
+      "team": "Cards",
+      "department": "Banking",
+      "supervisorId": "E1017",
+      "role": "employee",
+      "balance": {
+        "annual": 16,
+        "sick": 8,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1020",
+      "name": "Manoj Patil",
+      "team": "Cards",
+      "department": "Banking",
+      "supervisorId": "E1017",
+      "role": "employee",
+      "balance": {
+        "annual": 15,
+        "sick": 7,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1021",
+      "name": "Neha Saxena",
+      "team": "Cards",
+      "department": "Banking",
+      "supervisorId": "E1017",
+      "role": "employee",
+      "balance": {
+        "annual": 18,
+        "sick": 6,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1022",
+      "name": "Omkar Jadhav",
+      "team": "Cards",
+      "department": "Banking",
+      "supervisorId": "E1017",
+      "role": "employee",
+      "balance": {
+        "annual": 17,
+        "sick": 8,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1023",
+      "name": "Parul Bhatia",
+      "team": "Cards",
+      "department": "Banking",
+      "supervisorId": "E1017",
+      "role": "employee",
+      "balance": {
+        "annual": 16,
+        "sick": 7,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1024",
+      "name": "Ravi Shankar",
+      "team": "Cards",
+      "department": "Banking",
+      "supervisorId": "E1017",
+      "role": "employee",
+      "balance": {
+        "annual": 15,
+        "sick": 6,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1025",
+      "name": "Suresh Pillai",
+      "team": "Lending",
+      "department": "Banking",
+      "supervisorId": null,
+      "role": "supervisor",
+      "balance": {
+        "annual": 18,
+        "sick": 8,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1026",
+      "name": "Tanvi Shah",
+      "team": "Lending",
+      "department": "Banking",
+      "supervisorId": "E1025",
+      "role": "employee",
+      "balance": {
+        "annual": 17,
+        "sick": 7,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1027",
+      "name": "Uday Kiran",
+      "team": "Lending",
+      "department": "Banking",
+      "supervisorId": "E1025",
+      "role": "employee",
+      "balance": {
+        "annual": 16,
+        "sick": 6,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1028",
+      "name": "Varsha Naik",
+      "team": "Lending",
+      "department": "Banking",
+      "supervisorId": "E1025",
+      "role": "employee",
+      "balance": {
+        "annual": 15,
+        "sick": 8,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1029",
+      "name": "Yash Thakur",
+      "team": "Lending",
+      "department": "Banking",
+      "supervisorId": "E1025",
+      "role": "employee",
+      "balance": {
+        "annual": 18,
+        "sick": 7,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1030",
+      "name": "Zoya Khan",
+      "team": "Lending",
+      "department": "Banking",
+      "supervisorId": "E1025",
+      "role": "employee",
+      "balance": {
+        "annual": 17,
+        "sick": 6,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1031",
+      "name": "Amit Chavan",
+      "team": "Lending",
+      "department": "Banking",
+      "supervisorId": "E1025",
+      "role": "employee",
+      "balance": {
+        "annual": 16,
+        "sick": 8,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1032",
+      "name": "Bhavna Kapoor",
+      "team": "Lending",
+      "department": "Banking",
+      "supervisorId": "E1025",
+      "role": "employee",
+      "balance": {
+        "annual": 15,
+        "sick": 7,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1033",
+      "name": "Chitra Raman",
+      "team": "Risk",
+      "department": "Control",
+      "supervisorId": null,
+      "role": "supervisor",
+      "balance": {
+        "annual": 18,
+        "sick": 6,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1034",
+      "name": "Deepak Sinha",
+      "team": "Risk",
+      "department": "Control",
+      "supervisorId": "E1033",
+      "role": "employee",
+      "balance": {
+        "annual": 17,
+        "sick": 8,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1035",
+      "name": "Esha Agarwal",
+      "team": "Risk",
+      "department": "Control",
+      "supervisorId": "E1033",
+      "role": "employee",
+      "balance": {
+        "annual": 16,
+        "sick": 7,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1036",
+      "name": "Gaurav Mishra",
+      "team": "Risk",
+      "department": "Control",
+      "supervisorId": "E1033",
+      "role": "employee",
+      "balance": {
+        "annual": 15,
+        "sick": 6,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1037",
+      "name": "Harini Suresh",
+      "team": "Risk",
+      "department": "Control",
+      "supervisorId": "E1033",
+      "role": "employee",
+      "balance": {
+        "annual": 18,
+        "sick": 8,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1038",
+      "name": "Imran Qureshi",
+      "team": "Risk",
+      "department": "Control",
+      "supervisorId": "E1033",
+      "role": "employee",
+      "balance": {
+        "annual": 17,
+        "sick": 7,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1039",
+      "name": "Jaya Prakash",
+      "team": "Risk",
+      "department": "Control",
+      "supervisorId": "E1033",
+      "role": "employee",
+      "balance": {
+        "annual": 16,
+        "sick": 6,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1040",
+      "name": "Kunal Mathur",
+      "team": "Risk",
+      "department": "Control",
+      "supervisorId": "E1033",
+      "role": "employee",
+      "balance": {
+        "annual": 15,
+        "sick": 8,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1041",
+      "name": "Leela Krishnan",
+      "team": "Data",
+      "department": "Technology",
+      "supervisorId": null,
+      "role": "supervisor",
+      "balance": {
+        "annual": 18,
+        "sick": 7,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1042",
+      "name": "Mohit Arora",
+      "team": "Data",
+      "department": "Technology",
+      "supervisorId": "E1041",
+      "role": "employee",
+      "balance": {
+        "annual": 17,
+        "sick": 6,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1043",
+      "name": "Nandini Das",
+      "team": "Data",
+      "department": "Technology",
+      "supervisorId": "E1041",
+      "role": "employee",
+      "balance": {
+        "annual": 16,
+        "sick": 8,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1044",
+      "name": "Pranav Hegde",
+      "team": "Data",
+      "department": "Technology",
+      "supervisorId": "E1041",
+      "role": "employee",
+      "balance": {
+        "annual": 15,
+        "sick": 7,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1045",
+      "name": "Ritu Chawla",
+      "team": "Data",
+      "department": "Technology",
+      "supervisorId": "E1041",
+      "role": "employee",
+      "balance": {
+        "annual": 18,
+        "sick": 6,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1046",
+      "name": "Sameer Kulkarni",
+      "team": "Data",
+      "department": "Technology",
+      "supervisorId": "E1041",
+      "role": "employee",
+      "balance": {
+        "annual": 17,
+        "sick": 8,
+        "casual": 5
+      }
+    },
+    {
+      "id": "E1047",
+      "name": "Trisha Dutta",
+      "team": "Data",
+      "department": "Technology",
+      "supervisorId": "E1041",
+      "role": "employee",
+      "balance": {
+        "annual": 16,
+        "sick": 7,
+        "casual": 6
+      }
+    },
+    {
+      "id": "E1048",
+      "name": "Vivek Anand",
+      "team": "Data",
+      "department": "Technology",
+      "supervisorId": "E1041",
+      "role": "employee",
+      "balance": {
+        "annual": 15,
+        "sick": 6,
         "casual": 5
       }
     }
@@ -200,6 +633,7 @@
     {
       "id": "L001",
       "empId": "E1004",
+      "empName": "Rahul Verma",
       "supervisorId": "E1001",
       "type": "Sick",
       "from": "2026-02-04",
@@ -213,6 +647,7 @@
     {
       "id": "L002",
       "empId": "E1008",
+      "empName": "Rohan Gupta",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-02-02",
@@ -226,6 +661,7 @@
     {
       "id": "L003",
       "empId": "E1011",
+      "empName": "Divya Menon",
       "supervisorId": "E1002",
       "type": "Annual",
       "from": "2026-02-02",
@@ -239,6 +675,7 @@
     {
       "id": "L004",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-02-09",
@@ -252,6 +689,7 @@
     {
       "id": "L005",
       "empId": "E1016",
+      "empName": "Siddharth Rao",
       "supervisorId": "E1002",
       "type": "Annual",
       "from": "2026-02-04",
@@ -265,6 +703,7 @@
     {
       "id": "L006",
       "empId": "E1013",
+      "empName": "Pooja Desai",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-02-03",
@@ -278,6 +717,7 @@
     {
       "id": "L007",
       "empId": "E1015",
+      "empName": "Ananya Kulkarni",
       "supervisorId": "E1002",
       "type": "Casual",
       "from": "2026-02-04",
@@ -291,6 +731,7 @@
     {
       "id": "L008",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Sick",
       "from": "2026-02-04",
@@ -304,6 +745,7 @@
     {
       "id": "L009",
       "empId": "E1013",
+      "empName": "Pooja Desai",
       "supervisorId": "E1002",
       "type": "Casual",
       "from": "2026-02-09",
@@ -317,6 +759,7 @@
     {
       "id": "L010",
       "empId": "E1008",
+      "empName": "Rohan Gupta",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-02-09",
@@ -330,6 +773,7 @@
     {
       "id": "L011",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-02-16",
@@ -343,6 +787,7 @@
     {
       "id": "L012",
       "empId": "E1011",
+      "empName": "Divya Menon",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-02-10",
@@ -356,6 +801,7 @@
     {
       "id": "L013",
       "empId": "E1012",
+      "empName": "Karan Malhotra",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-02-18",
@@ -369,6 +815,7 @@
     {
       "id": "L014",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-02-23",
@@ -382,6 +829,7 @@
     {
       "id": "L015",
       "empId": "E1007",
+      "empName": "Kavya Reddy",
       "supervisorId": "E1001",
       "type": "Sick",
       "from": "2026-02-25",
@@ -395,6 +843,7 @@
     {
       "id": "L016",
       "empId": "E1012",
+      "empName": "Karan Malhotra",
       "supervisorId": "E1002",
       "type": "Casual",
       "from": "2026-02-24",
@@ -408,6 +857,7 @@
     {
       "id": "L017",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-03-03",
@@ -421,6 +871,7 @@
     {
       "id": "L018",
       "empId": "E1005",
+      "empName": "Sneha Iyer",
       "supervisorId": "E1001",
       "type": "Sick",
       "from": "2026-03-18",
@@ -434,6 +885,7 @@
     {
       "id": "L019",
       "empId": "E1015",
+      "empName": "Ananya Kulkarni",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-03-23",
@@ -447,6 +899,7 @@
     {
       "id": "L020",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-04-14",
@@ -460,6 +913,7 @@
     {
       "id": "L021",
       "empId": "E1007",
+      "empName": "Kavya Reddy",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-04-27",
@@ -473,6 +927,7 @@
     {
       "id": "L022",
       "empId": "E1010",
+      "empName": "Aditya Joshi",
       "supervisorId": "E1002",
       "type": "Casual",
       "from": "2026-04-21",
@@ -486,6 +941,7 @@
     {
       "id": "L023",
       "empId": "E1013",
+      "empName": "Pooja Desai",
       "supervisorId": "E1002",
       "type": "Annual",
       "from": "2026-04-29",
@@ -499,6 +955,7 @@
     {
       "id": "L024",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Sick",
       "from": "2026-04-28",
@@ -512,6 +969,7 @@
     {
       "id": "L025",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-04-21",
@@ -525,6 +983,7 @@
     {
       "id": "L026",
       "empId": "E1010",
+      "empName": "Aditya Joshi",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-04-15",
@@ -538,6 +997,7 @@
     {
       "id": "L027",
       "empId": "E1010",
+      "empName": "Aditya Joshi",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-02-23",
@@ -551,6 +1011,7 @@
     {
       "id": "L028",
       "empId": "E1004",
+      "empName": "Rahul Verma",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-04-06",
@@ -564,6 +1025,7 @@
     {
       "id": "L029",
       "empId": "E1005",
+      "empName": "Sneha Iyer",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-03-31",
@@ -577,6 +1039,7 @@
     {
       "id": "L030",
       "empId": "E1011",
+      "empName": "Divya Menon",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-03-11",
@@ -590,6 +1053,7 @@
     {
       "id": "L031",
       "empId": "E1012",
+      "empName": "Karan Malhotra",
       "supervisorId": "E1002",
       "type": "Casual",
       "from": "2026-04-29",
@@ -603,6 +1067,7 @@
     {
       "id": "L032",
       "empId": "E1014",
+      "empName": "Nikhil Bose",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-03-24",
@@ -616,6 +1081,7 @@
     {
       "id": "L033",
       "empId": "E1014",
+      "empName": "Nikhil Bose",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-04-22",
@@ -629,6 +1095,7 @@
     {
       "id": "L034",
       "empId": "E1016",
+      "empName": "Siddharth Rao",
       "supervisorId": "E1002",
       "type": "Casual",
       "from": "2026-02-25",
@@ -642,6 +1109,7 @@
     {
       "id": "L035",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Sick",
       "from": "2026-03-16",
@@ -655,6 +1123,7 @@
     {
       "id": "L036",
       "empId": "E1011",
+      "empName": "Divya Menon",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-04-01",
@@ -668,6 +1137,7 @@
     {
       "id": "L037",
       "empId": "E1014",
+      "empName": "Nikhil Bose",
       "supervisorId": "E1002",
       "type": "Annual",
       "from": "2026-03-30",
@@ -681,6 +1151,7 @@
     {
       "id": "L038",
       "empId": "E1015",
+      "empName": "Ananya Kulkarni",
       "supervisorId": "E1002",
       "type": "Annual",
       "from": "2026-04-22",
@@ -694,6 +1165,7 @@
     {
       "id": "L039",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-04-07",
@@ -707,6 +1179,7 @@
     {
       "id": "L040",
       "empId": "E1005",
+      "empName": "Sneha Iyer",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-04-22",
@@ -720,6 +1193,7 @@
     {
       "id": "L041",
       "empId": "E1006",
+      "empName": "Arjun Nair",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-03-24",
@@ -733,6 +1207,7 @@
     {
       "id": "L042",
       "empId": "E1009",
+      "empName": "Meera Pillai",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-03-30",
@@ -746,6 +1221,7 @@
     {
       "id": "L043",
       "empId": "E1016",
+      "empName": "Siddharth Rao",
       "supervisorId": "E1002",
       "type": "Sick",
       "from": "2026-03-30",
@@ -759,6 +1235,7 @@
     {
       "id": "L044",
       "empId": "E1004",
+      "empName": "Rahul Verma",
       "supervisorId": "E1001",
       "type": "Casual",
       "from": "2026-04-20",
@@ -772,6 +1249,7 @@
     {
       "id": "L045",
       "empId": "E1009",
+      "empName": "Meera Pillai",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-03-16",
@@ -785,6 +1263,7 @@
     {
       "id": "L046",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-03-30",
@@ -798,6 +1277,7 @@
     {
       "id": "L047",
       "empId": "E1003",
+      "empName": "Priya Sharma",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-03-11",
@@ -811,6 +1291,7 @@
     {
       "id": "L048",
       "empId": "E1006",
+      "empName": "Arjun Nair",
       "supervisorId": "E1001",
       "type": "Annual",
       "from": "2026-04-15",
@@ -824,6 +1305,7 @@
     {
       "id": "L049",
       "empId": "E1010",
+      "empName": "Aditya Joshi",
       "supervisorId": "E1002",
       "type": "Casual",
       "from": "2026-03-16",
@@ -837,6 +1319,7 @@
     {
       "id": "L050",
       "empId": "E1012",
+      "empName": "Karan Malhotra",
       "supervisorId": "E1002",
       "type": "Annual",
       "from": "2026-04-15",
@@ -846,6 +1329,32 @@
       "status": "Pending",
       "comment": "",
       "createdAt": "2026-02-27T09:00:00Z"
+    }
+  ],
+  "leaveTypes": [
+    {
+      "id": "annual",
+      "name": "Annual",
+      "daysPerYear": 18,
+      "carryForward": 5,
+      "noticeDays": 7,
+      "description": "Planned holidays"
+    },
+    {
+      "id": "sick",
+      "name": "Sick",
+      "daysPerYear": 8,
+      "carryForward": 0,
+      "noticeDays": 0,
+      "description": "Illness or medical appointments"
+    },
+    {
+      "id": "casual",
+      "name": "Casual",
+      "daysPerYear": 6,
+      "carryForward": 0,
+      "noticeDays": 1,
+      "description": "Short personal needs"
     }
   ],
   "actions": []

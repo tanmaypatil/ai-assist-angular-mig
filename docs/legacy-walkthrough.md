@@ -1,6 +1,6 @@
 # Legacy app: technical walkthrough
 
-The legacy Leave Manager is an AngularJS 1.4.9 single-page app, built on the same stack as our real legacy apps (ui-router 0.2.18, jQuery 3.5.1, Bootstrap 3.3.7, with angular-ui-bootstrap 2.5, angular-messages and ui-grid 3.1.1 arriving in stages 2 and 3). It is of about 1,200 lines including HTML and CSS (vendor files excluded), served as plain script tags with no build step. It talks to its own mock REST API through a relative `/api` path. This document explains how it is put together, so that whoever writes the migration guide, and whoever reviews the agent's output, knows exactly what has to survive the move to Angular 22.
+The legacy Leave Manager is an AngularJS 1.4.9 single-page app, built on the same stack as our real legacy apps: ui-router 0.2.18, jQuery 3.5.1, Bootstrap 3.3.7, angular-ui-bootstrap 2.5.0, angular-messages and ui-grid 3.1.1. Section 13 shows where each library is used. It is of about 1,200 lines including HTML and CSS (vendor files excluded), served as plain script tags with no build step. It talks to its own mock REST API through a relative `/api` path. This document explains how it is put together, so that whoever writes the migration guide, and whoever reviews the agent's output, knows exactly what has to survive the move to Angular 22.
 
 ## 1. Runtime architecture
 
@@ -47,9 +47,17 @@ flowchart LR
 | `js/directives/recent-actions.directive.js` | Directive with controller | Recent actions panel | Standalone component |
 | `js/controllers/shell.controller.js` | Controller, `controllerAs: 'shell'` | User switcher, collapsed state | App root component |
 | `js/controllers/apply.controller.js` | Controller with `$scope`, deep `$scope.$watch` | Apply form, rules, My requests, cancel | Component with a reactive form; `valueChanges` replaces the watch |
-| `js/controllers/approvals.controller.js` | Controller with `controllerAs: 'vm'` | Pending list, approve, reject with comment | Component |
-| `js/controllers/employees.controller.js` | Controller with `$scope` | Search by ID, paged list, team filter | Component |
-| `js/controllers/employee-profile.controller.js` | Controller, `$routeParams` | Profile, balances, latest requests | Component reading `ActivatedRoute` |
+| `js/controllers/approvals.controller.js` | Controller with `controllerAs: 'vm'`, ui-grid, jQuery modal | Worklist: server-side paging, sorting and filters, bulk approval, CSV, reject dialog | Component; the grid library is decision D17 |
+| `js/services/external-filter.service.js` | Factory around the ui-grid API | Turns grid sorting and column filters into query parameters | Typed service; `debounceTime` and `switchMap` replace the timer and the request counter |
+| `js/services/infinite-scroll.service.js` | Factory around the ui-grid API | Loads rows page by page while scrolling | Depends on D17 |
+| `js/services/grid-state.service.js` | Factory, `localStorage` | Remembers column widths, order and sorting | Depends on D17 |
+| `js/services/leave-type.service.js` | Factory, `$http` | Read and save leave types | Service with `HttpClient` |
+| `js/grid-templates.run.js` | `.run`, `$templateCache` | Adds roles and labels to ui-grid's select boxes and tree buttons, and to the tooltip | Not needed if the new widgets are accessible |
+| `js/directives/employee-picker.directive.js` | Directive, `$uibModal`, ui-grid | Choose a colleague in a dialog | Component plus dialog |
+| `js/controllers/leave-types.controller.js` | Controller, ui-grid edit and row-edit | Admin: edit leave types in the grid | Component |
+| `js/controllers/organisation.controller.js` | Controller, ui-grid tree view | Admin: departments, teams, people | Component; tree is part of D17 |
+| `js/controllers/employees.controller.js` | Controller with `$scope`, ui-grid | Search by ID, grid that loads while scrolling, team filter | Component |
+| `js/controllers/employee-profile.controller.js` | Controller, `$stateParams` | Profile, balances, latest requests | Component reading `ActivatedRoute` |
 | `js/controllers/calendar.controller.js` | Controller with `$scope` | Hand-built month grid | Component |
 
 Directives come in the two styles AngularJS 1.4 offers: `controller` plus `controllerAs` with `bindToController` (status badge, menu, recent actions) and `link` functions with watchers (pager). Bindings are two-way `=` because one-way `<` only arrived in 1.5.
@@ -63,9 +71,11 @@ Two controller styles are mixed on purpose (`$scope` in Apply, Employees and Cal
 | `/` | none | none | Redirects to `/apply` |
 | `/apply` | `ApplyController` | `page` | `reloadOnSearch: false` |
 | `/approvals` | `ApprovalsController as vm` | `page` | `supervisorOnly: true`; employees are redirected to `/apply` |
-| `/employees` | `EmployeesController` | `page`, `team` | Changing the team removes `page` |
+| `/employees` | `EmployeesController` | `team` | Column filters are not in the URL |
 | `/employees/:id` | `EmployeeProfileController` | none | Breadcrumb last label set after load |
 | `/calendar` | `CalendarController` | `month` (`2026-03`), `team`, `highlight` (`L007`) | Defaults to the current month |
+| `/admin/leave-types` | `LeaveTypesController as vm` | none | `supervisorOnly: true` |
+| `/admin/organisation` | `OrganisationController as vm` | none | `supervisorOnly: true` |
 | anything else | none | none | Redirects to `/apply` |
 
 **How URL state works.** List states declare their query parameters in the state URL (`/approvals?page`) and set `reloadOnSearch: false`, so changing `?page=` does not recreate the controller. ui-router 0.2 sends no event for a query-only change, so each list controller listens for `$locationChangeSuccess`, checks that the path is still its own, and reloads its data. Every page or filter change is a new history entry, which is why Back returns to the previous page of a list. Page 1 is written as "no `page` parameter", never `?page=1`.
@@ -77,7 +87,7 @@ There is no state library. State lives in three places:
 | Where | What |
 | --- | --- |
 | `$rootScope` | `currentUser`, `breadcrumbs`, `navCollapsed` |
-| `localStorage` | `leave.currentUserId` (who you are), `leave.navCollapsed` (menu state) |
+| `localStorage` | `leave.currentUserId` (who you are), `leave.navCollapsed` (menu state), `leave.approvalsGrid` (column widths, order, sorting) |
 | The API | Everything else, including recent actions |
 
 Components talk through three `$rootScope` events:
@@ -93,7 +103,7 @@ Components talk through three `$rootScope` events:
 ## 6. Example flow: a supervisor approves a request
 
 1. `vm.approve(leave)` sets `vm.busy` (buttons disabled).
-2. `GET /api/employees/E1004` fetches the employee fresh, and the balance of that leave type is checked again. If it is shorter than `leave.days`, the row shows "Cannot approve: 2 days requested, only 1 Annual day left." (`approve-error-L022`) and nothing is changed.
+2. `GET /api/employees/E1004` fetches the employee fresh, and the balance of that leave type is checked again. If it is shorter than `leave.days`, a message above the grid shows "Cannot approve: 2 days requested, only 1 Annual day left." (`approve-error-L022`) and nothing is changed.
 3. `PATCH /api/leaves/L022 {status: 'Approved'}`; `LeaveService` broadcasts `leaves:changed` (the side nav badge refreshes).
 4. `PATCH /api/employees/E1004 {balance: {...}}` with that leave type reduced by `leave.days`.
 5. `POST /api/actions` records "Approved L022 for Rahul Verma" (after checking the latest action), then `actions:changed` refreshes the panel.
@@ -107,16 +117,18 @@ The migrated app must send the same requests, because parity tests compare them.
 | Purpose | Request |
 | --- | --- |
 | All employees (switcher, names) | `GET /api/employees` |
-| Employee list page | `GET /api/employees?_page=2&_limit=5&_sort=id&_order=asc[&team=Platform]` |
+| Employee list, 20 at a time | `GET /api/employees?_page=2&_limit=20&_sort=id&_order=asc[&team=Platform][&id_like=][&name_like=kulkarni]` |
 | One employee | `GET /api/employees/E1003` (404 for an unknown ID) |
 | Update balance | `PATCH /api/employees/E1004 {balance}` |
 | My requests | `GET /api/leaves?empId=E1003&_sort=createdAt,id&_order=desc,desc&_page=1&_limit=5` |
-| Pending for a supervisor (newest submitted first) | `GET /api/leaves?supervisorId=E1001&status=Pending&_sort=createdAt,id&_order=desc,desc&_page=1&_limit=5` |
+| Pending for a supervisor (newest submitted first) | `GET /api/leaves?supervisorId=E1001&status=Pending&_sort=createdAt,id&_order=desc,desc&_page=1&_limit=5`. Column filters add `id_like`, `empName_like`, `reason_like`, `type`; sorting by a column sends for example `_sort=from,id&_order=asc,asc` |
+| CSV export | The same request without `_page` and `_limit` |
+| Leave types | `GET /api/leaveTypes`; `PATCH /api/leaveTypes/annual {daysPerYear, carryForward, noticeDays, description}` |
 | Badge count | Same filter with `_page=1&_limit=5`; count read from the `X-Total-Count` header |
 | Overlap check | `GET /api/leaves?empId=E1003&status=Pending&status=Approved` |
 | Profile's latest requests | `GET /api/leaves?empId=E1003&_sort=from&_order=desc&_limit=5` |
 | Calendar month | `GET /api/leaves?from_lte=2026-03-31&to_gte=2026-03-01` |
-| New request | `POST /api/leaves {empId, supervisorId, type, from, to, days, reason, status: 'Pending', comment: '', createdAt}` |
+| New request | `POST /api/leaves {empId, empName, supervisorId, type, from, to, days, reason, handOverTo, status: 'Pending', comment: '', createdAt}` |
 | Approve, reject, cancel | `PATCH /api/leaves/L022 {status[, comment]}` |
 | Recent actions | `GET /api/actions?userId=E1003&_sort=id&_order=desc&_limit=5`; `POST /api/actions {userId, type, label, url, at}` |
 
@@ -131,8 +143,12 @@ Totals for every paged list come from the `X-Total-Count` response header, not t
 - **Reason:** at least 10 characters after trimming.
 - **Balance:** working days requested must not exceed the balance of that leave type minus the days already asked for in the user's *pending* requests of that type. (Approved requests are already deducted from the balance.) The form shows "Balance: 6 days, 5 already pending".
 - **Overlap:** no overlap with the user's own Pending or Approved requests.
-- **Approve** re-checks the balance with fresh data, then deducts the request's `days` from it; a short balance blocks the approval. **Reject** needs a non-empty comment. **Cancel** is only offered on Pending requests, and is disabled while one is in progress.
-- **Managers** (employees with no supervisor: Anita, Vikram) have their own requests approved automatically: the request is saved as Approved with the comment "Approved automatically (manager)" and the balance is deducted at once. It never appears in anyone's approvals.
+- **Approve** re-checks the balance with fresh data, then deducts the request's `days` from it; a short balance blocks the approval. **Reject** needs a non-empty comment of at most 200 characters. **Cancel** is only offered on Pending requests, and is disabled while one is in progress.
+- **Managers** (employees with no supervisor, one per team) have their own requests approved automatically: the request is saved as Approved with the comment "Approved automatically (manager)" and the balance is deducted at once. It never appears in anyone's approvals.
+
+- **Approve selected** approves one request after the other, never at the same time, so two requests of one person are each checked against the balance the previous approval left.
+- **Worklist colours:** a row waiting more than 5 days is red; 3 days of leave or more is amber (`LeaveRules.isOverdue`, `isLongLeave`).
+- **Leave types:** days must be a number from 0 to 60. The screen maintains reference data only; the Apply form does not use it.
 
 All dates travel as `YYYY-MM-DD` strings. They are displayed with AngularJS's `date` filter in the explicit format `dd MMM yyyy`.
 
@@ -176,15 +192,49 @@ The migration must reproduce these exactly, not fix them. They belong in the gui
 | Supervisors' own requests could never be approved | Changed: managers' requests are approved automatically |
 | Balance check ignored pending requests | Fixed: pending days of the same type are counted |
 | Approve is two API calls with no rollback | Kept as a legacy quirk |
-| Team list typed in two controllers | Kept as a legacy quirk |
+| Team list typed in two controllers | Replaced by the `TEAMS` constant when four teams were added (24 Dec) |
 | Failed requests were silent, and some looked like empty lists | Added: app-wide error banner through an `$http` interceptor. "Could not reach the server..." for network failures, "The server had a problem (error 500)..." for server errors. It clears on close or on the next page. Screens still show what they had; the banner explains. |
 | `$q` injected but unused in two services; `X-Total-Count` parsing copied twice | Kept as a legacy quirk (housekeeping) |
 
 ## 12. Rebuilt on the real stack (24 Dec 2026)
 
-The app was first built on AngularJS 1.8 with ngRoute (branch `legacy-angularjs-1.8-snapshot`). It was rebuilt on the stack our real legacy apps use, so the migration rehearses what the teams will face. Stage 1 swapped the framework and router; stages 2 and 3 add angular-ui-bootstrap, angular-messages, jQuery modals and ui-grid.
+The app was first built on AngularJS 1.8 with ngRoute (branch `legacy-angularjs-1.8-snapshot`). It was rebuilt on the stack our real legacy apps use, so the migration rehearses what the teams will face. Stage 1 swapped the framework and router; stages 2 and 3 added angular-ui-bootstrap, angular-messages, jQuery modals and ui-grid.
 
 What Stage 1 changed in the tests: only how screens are opened (`appUrl()` in `e2e/support/urls.ts`) and the exact `href` values in L3 (`linkHref()`). URL checks such as `toHaveURL(/\/employees\/E1004$/)` work with both URL styles.
 
 **Lesson: hash URLs change what `page.goto()` does.** Going from `/#/apply` to `/#/approvals` is an in-page navigation, not a page load: the app keeps running and requests from the previous screen can still be in flight. Three tests (E1, R5 and the approvals parity test) had silently relied on a fresh page load. They now wait for the previous screen's data before acting, as a user would. The Angular app must keep hash URLs (`withHashLocation()`), or these URLs and bookmarks change for users.
 
+## 13. Where each library is used
+
+| Library feature | Where |
+| --- | --- |
+| ui-grid: server-side paging, sorting, column filters | Approvals (`externalFilterService`) |
+| ui-grid: cell templates with buttons, links, tooltips; row and cell colours | Approvals (`views/grid/approval-*.html`) |
+| ui-grid: CSV export, row selection, column resize and move, save state | Approvals |
+| ui-grid: infinite scroll | Employees (`infiniteScrollService`) |
+| ui-grid: edit and row-edit | Admin, Leave types |
+| ui-grid: tree view | Admin, Organisation |
+| ui-grid inside a modal inside a directive | Apply, "Hand over to" (`<employee-picker>`) |
+| jQuery `$('#rejectModal').modal('show')` | Approvals, reject dialog |
+| `data-toggle="collapse"` | Employees, Filters button |
+| `uib-datepicker-popup` | Apply, From and To |
+| `uib-accordion` | Calendar, team filter and legend |
+| `$uibModal`, `uib-tooltip` | Employee picker; reason column |
+| angular-messages | Apply (required, date, minlength) and the reject dialog |
+
+### Traps found while building it
+
+Each of these cost time here and will be in real apps too.
+
+1. **A selected or tree grid draws every row twice.** The checkbox or +/- column is a separate container, so an ID or `data-testid` on the row template appears twice. Our templates set it only when `colContainer.name === 'body'`.
+2. **CSV export only sees the loaded page.** With server-side paging, "export all" needs `exporterAllDataFn`, which puts every row in the grid for a moment. The page is loaded again afterwards.
+3. **A grid in a modal measures its width too early.** Create it only after `$uibModalInstance.rendered`.
+4. **A Bootstrap modal outlives its screen.** Pressing Back with the dialog open left the grey backdrop over the next page, because jQuery puts it on `<body>`. The controller removes it on `$destroy`. Test P3c protects this.
+5. **`uib-accordion` hides scope variables.** Its content has its own scope, so `ng-model="team"` writes to a copy (use `filter.team`), and its controller is called `accordion`, so a `$scope.accordion` of yours disappears.
+6. **ui-grid's row stripes beat your row colours** unless your CSS selector is more specific.
+7. **Answers can arrive out of order** when a user filters quickly. The controllers number their requests and ignore old answers. In Angular, `switchMap` does this.
+8. **ui-grid 3.1 is hard to use with a keyboard or screen reader:** its select boxes and tree buttons are plain `<div>`s. `js/grid-templates.run.js` adds roles and labels, which the tests also rely on.
+
+### Tests tied to a widget
+
+Almost all tests type dates, use labels and roles, and never look at library classes. Expect to adapt only A12 (clicks in the calendar popup, tagged `@widget`), the column drag in P12, and the double-click edit in `LeaveTypesPage.edit()`.

@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { EmployeePicker } from './employee-picker';
 import { Pager } from './pager';
 import { idsAfterPrefix } from './test-ids';
 import { appUrl } from '../support/urls';
@@ -18,6 +19,10 @@ export class ApplyPage {
   readonly myRequests: Locator;
   readonly myRequestsEmpty: Locator;
   readonly pager: Pager;
+  readonly fromMessage: Locator;
+  readonly fromCalendarButton: Locator;
+  readonly handOverTo: Locator;
+  readonly picker: EmployeePicker;
 
   constructor(private page: Page) {
     this.type = page.getByTestId('apply-type');
@@ -32,6 +37,10 @@ export class ApplyPage {
     this.myRequests = page.getByTestId('my-requests');
     this.myRequestsEmpty = page.getByTestId('my-requests-empty');
     this.pager = new Pager(page, 'my-requests-pager');
+    this.fromMessage = page.getByTestId('apply-from-message');
+    this.fromCalendarButton = page.getByTestId('apply-from-calendar');
+    this.handOverTo = page.getByTestId('picker-value');
+    this.picker = new EmployeePicker(page);
   }
 
   async open(query = '') { await this.page.goto(appUrl('/apply' + query)); }
@@ -39,7 +48,8 @@ export class ApplyPage {
   /** past | range | reason | balance | overlap */
   error(kind: 'past' | 'range' | 'reason' | 'balance' | 'overlap' | 'weekend') { return this.page.getByTestId(`apply-error-${kind}`); }
 
-  /** Fills the form; dates as YYYY-MM-DD. */
+  /** Fills the form; dates as YYYY-MM-DD. The dates are typed, never clicked in the calendar popup:
+   *  typing works with any date picker, so these tests survive a change of widget. */
   async fill(form: LeaveForm) {
     if (form.type) { await this.type.selectOption(form.type); }
     await this.from.fill(form.from);

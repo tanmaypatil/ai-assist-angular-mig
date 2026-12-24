@@ -78,3 +78,27 @@ side-nav { display: block; flex-shrink: 0; }
 .chip.highlighted { outline: 3px solid #1f3b57; outline-offset: 1px; }
 .calendar-legend .chip { display: inline-block; width: auto; margin-right: 8px; }
 .leave-details { margin-top: 16px; max-width: 520px; }
+
+/* Grids (ui-grid needs a fixed height) */
+.grid-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.grid-legend { margin-left: auto; }
+.grid-legend .swatch { display: inline-block; width: 14px; height: 14px; margin-left: 12px; border: 1px solid #ccc; vertical-align: -2px; }
+/* Our row templates wrap the cells, which float: without this the wrapper has no height. */
+.grid-row { display: flow-root; }
+.approvals-grid { height: 255px; }
+.employees-grid { height: 420px; }
+.leave-types-grid { height: 142px; }
+.organisation-grid { height: 480px; }
+.picker-grid { height: 360px; }
+/* Long selectors, because ui-grid's own striping (.ui-grid-row:nth-child(even) .ui-grid-cell) must lose. */
+.approvals-grid .ui-grid-row .row-overdue .ui-grid-cell, .swatch.row-overdue { background-color: #f9dede; }
+.approvals-grid .ui-grid-row [role="row"] .ui-grid-cell.long-leave, .swatch.long-leave { background-color: #fbdc9a; font-weight: 600; }
+.picker-grid .ui-grid-row { cursor: pointer; }
+.organisation-grid .ui-grid-row .org-department .ui-grid-cell { font-weight: 700; background: #e6ebf1; }
+.organisation-grid .ui-grid-row .org-team .ui-grid-cell { font-weight: 600; background: #f3f5f8; }
+
+/* Employees filter panel, calendar accordion, hand over */
+#employee-filters { padding-top: 8px; }
+.calendar-accordion { display: block; margin: 12px 0; }
+.calendar-accordion .calendar-filter { margin: 0 0 8px; }
+.hand-over { max-width: 380px; }

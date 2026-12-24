@@ -23,6 +23,16 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(todayIso) || isNaN(Date.parse(todayIso))) {
 }
 const outFile = path.resolve(arg('out', path.join(__dirname, '..', 'api', 'seed.json')));
 
+// Raise this when the shape of the data changes (new fields or collections). The API then
+// replaces a data file kept from an older version instead of running with missing data.
+const DATA_VERSION = 2;
+
+const departmentOfTeam = {
+  Platform: 'Technology', Data: 'Technology',
+  Payments: 'Banking', Cards: 'Banking', Lending: 'Banking',
+  Risk: 'Control',
+};
+
 const employees = [
   ['E1001', 'Anita Rao', 'Platform', null, 'supervisor'],
   ['E1002', 'Vikram Mehta', 'Payments', null, 'supervisor'],
@@ -40,8 +50,42 @@ const employees = [
   ['E1014', 'Nikhil Bose', 'Payments', 'E1002'],
   ['E1015', 'Ananya Kulkarni', 'Payments', 'E1002'],
   ['E1016', 'Siddharth Rao', 'Payments', 'E1002'],
+  // Four more teams, without leave requests: they make the employee grid long enough to scroll
+  // and give the organisation tree several departments.
+  ['E1017', 'Lakshmi Menon', 'Cards', null, 'supervisor'],
+  ['E1018', 'Farhan Shaikh', 'Cards', 'E1017'],
+  ['E1019', 'Ishita Ghosh', 'Cards', 'E1017'],
+  ['E1020', 'Manoj Patil', 'Cards', 'E1017'],
+  ['E1021', 'Neha Saxena', 'Cards', 'E1017'],
+  ['E1022', 'Omkar Jadhav', 'Cards', 'E1017'],
+  ['E1023', 'Parul Bhatia', 'Cards', 'E1017'],
+  ['E1024', 'Ravi Shankar', 'Cards', 'E1017'],
+  ['E1025', 'Suresh Pillai', 'Lending', null, 'supervisor'],
+  ['E1026', 'Tanvi Shah', 'Lending', 'E1025'],
+  ['E1027', 'Uday Kiran', 'Lending', 'E1025'],
+  ['E1028', 'Varsha Naik', 'Lending', 'E1025'],
+  ['E1029', 'Yash Thakur', 'Lending', 'E1025'],
+  ['E1030', 'Zoya Khan', 'Lending', 'E1025'],
+  ['E1031', 'Amit Chavan', 'Lending', 'E1025'],
+  ['E1032', 'Bhavna Kapoor', 'Lending', 'E1025'],
+  ['E1033', 'Chitra Raman', 'Risk', null, 'supervisor'],
+  ['E1034', 'Deepak Sinha', 'Risk', 'E1033'],
+  ['E1035', 'Esha Agarwal', 'Risk', 'E1033'],
+  ['E1036', 'Gaurav Mishra', 'Risk', 'E1033'],
+  ['E1037', 'Harini Suresh', 'Risk', 'E1033'],
+  ['E1038', 'Imran Qureshi', 'Risk', 'E1033'],
+  ['E1039', 'Jaya Prakash', 'Risk', 'E1033'],
+  ['E1040', 'Kunal Mathur', 'Risk', 'E1033'],
+  ['E1041', 'Leela Krishnan', 'Data', null, 'supervisor'],
+  ['E1042', 'Mohit Arora', 'Data', 'E1041'],
+  ['E1043', 'Nandini Das', 'Data', 'E1041'],
+  ['E1044', 'Pranav Hegde', 'Data', 'E1041'],
+  ['E1045', 'Ritu Chawla', 'Data', 'E1041'],
+  ['E1046', 'Sameer Kulkarni', 'Data', 'E1041'],
+  ['E1047', 'Trisha Dutta', 'Data', 'E1041'],
+  ['E1048', 'Vivek Anand', 'Data', 'E1041'],
 ].map(([id, name, team, supervisorId, role], i) => ({
-  id, name, team, supervisorId, role: role || 'employee',
+  id, name, team, department: departmentOfTeam[team], supervisorId, role: role || 'employee',
   balance: { annual: 18 - (i % 4), sick: 8 - (i % 3), casual: 6 - (i % 2) },
 }));
 
@@ -81,7 +125,8 @@ for (const emp of employees.filter((e) => counts[e.id])) {
       ? (rand() < 0.75 ? 'Pending' : 'Approved')
       : pick(['Approved', 'Approved', 'Approved', 'Rejected', 'Cancelled']);
     raw.push({
-      empId: emp.id, supervisorId: emp.supervisorId, type: pick(types),
+      // empName is stored on the request so the server can sort and filter by it.
+      empId: emp.id, empName: emp.name, supervisorId: emp.supervisorId, type: pick(types),
       from: iso(from), to: iso(to), days: len, reason: pick(reasons), status,
       comment: status === 'Rejected' ? 'Team release that week' : '',
       createdAt: iso(Math.min(from, today) - (3 + Math.floor(rand() * 10)) * DAY) + 'T09:00:00Z',
@@ -91,7 +136,14 @@ for (const emp of employees.filter((e) => counts[e.id])) {
 raw.sort((a, b) => (a.createdAt + a.empId).localeCompare(b.createdAt + b.empId));
 const leaves = raw.map((l, i) => ({ id: 'L' + String(i + 1).padStart(3, '0'), ...l }));
 
-const seed = { meta: { today: todayIso }, employees, leaves, actions: [] };
+// Maintained on the Admin > Leave types screen.
+const leaveTypes = [
+  { id: 'annual', name: 'Annual', daysPerYear: 18, carryForward: 5, noticeDays: 7, description: 'Planned holidays' },
+  { id: 'sick', name: 'Sick', daysPerYear: 8, carryForward: 0, noticeDays: 0, description: 'Illness or medical appointments' },
+  { id: 'casual', name: 'Casual', daysPerYear: 6, carryForward: 0, noticeDays: 1, description: 'Short personal needs' },
+];
+
+const seed = { meta: { today: todayIso, version: DATA_VERSION }, employees, leaves, leaveTypes, actions: [] };
 fs.writeFileSync(outFile, JSON.stringify(seed, null, 2) + '\n');
 
 const pending = (sup) => leaves.filter((l) => l.supervisorId === sup && l.status === 'Pending').length;

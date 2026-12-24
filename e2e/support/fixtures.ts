@@ -22,6 +22,8 @@ import { ApprovalsPage } from '../pages/approvals-page';
 import { EmployeesPage } from '../pages/employees-page';
 import { ProfilePage } from '../pages/profile-page';
 import { CalendarPage } from '../pages/calendar-page';
+import { LeaveTypesPage } from '../pages/leave-types-page';
+import { OrganisationPage } from '../pages/organisation-page';
 
 /** "Today" for every test. The test data in api/seed.json is built around this date. */
 export const TODAY = '2026-03-02';
@@ -44,6 +46,8 @@ type Fixtures = {
   employeesPage: EmployeesPage;
   profilePage: ProfilePage;
   calendarPage: CalendarPage;
+  leaveTypesPage: LeaveTypesPage;
+  organisationPage: OrganisationPage;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -132,6 +136,16 @@ async function createCalendarPage({ page }: { page: Page }, runTheTest: (calenda
   await runTheTest(calendarPage);
 }
 
+async function createLeaveTypesPage({ page }: { page: Page }, runTheTest: (leaveTypesPage: LeaveTypesPage) => Promise<void>) {
+  const leaveTypesPage = new LeaveTypesPage(page);
+  await runTheTest(leaveTypesPage);
+}
+
+async function createOrganisationPage({ page }: { page: Page }, runTheTest: (organisationPage: OrganisationPage) => Promise<void>) {
+  const organisationPage = new OrganisationPage(page);
+  await runTheTest(organisationPage);
+}
+
 // ---------------------------------------------------------------------------------------------
 // The map: NAME a test can ask for -> the FACTORY that builds it.
 // ---------------------------------------------------------------------------------------------
@@ -152,6 +166,8 @@ export const test = base.extend<Fixtures & AppOptions>({
   employeesPage: createEmployeesPage,
   profilePage: createProfilePage,
   calendarPage: createCalendarPage,
+  leaveTypesPage: createLeaveTypesPage,
+  organisationPage: createOrganisationPage,
 });
 
 export { expect };

@@ -28,6 +28,10 @@ Run it as a 45-minute session or a shared form. Invite legacy developers, Holida
 | Q16 | Testing | Which browsers and screen sizes must work? | Playwright projects |
 | Q17 | Testing | What would make you distrust a green test run? | Exit gates |
 | Q18 | Everyone | What do you expect to break first? | New tests in Phase 2 |
+| Q19 | Legacy stack | Which router does the app use? How many states, named views and `$stateChangeStart` hooks? | Decision D16; Screen plan |
+| Q20 | Legacy stack | Which ui-grid features does each screen use, and which screens need tree, grouping or Excel export? | Decision D17 |
+| Q21 | Legacy stack | Is `bootstrap.min.js` loaded? How many `.modal()` calls, `data-toggle` attributes and `uib-*` widgets are there? | Decision D18 |
+| Q22 | Legacy stack | Where is jQuery used directly, and which jQuery plugins? | Decision D19 |
 
 ## Part 2: Ask the application
 
@@ -105,6 +109,10 @@ The values below assume a simple app upgraded from Angular 15 to 22; the discove
 | D13 | Unit test runner | Same as Holiday | To detect | Same as Holiday; Playwright is the migration gate |  |
 | D14 | Styling | Bootstrap 3 CSS as is; upgrade | Not applicable | Keep as is; a styling upgrade is a separate change |  |
 | D15 | Subscription cleanup | `takeUntil(destroy$)` with `ngOnDestroy`; `takeUntilDestroyed()`; `async` pipe | `takeUntil(destroy$)` in 3 components | `takeUntilDestroyed()` or the `async` pipe: stable, nothing to forget | Change from Holiday: `takeUntilDestroyed()` or `async` pipe (Tanmay, 23 Dec 2026) |
+| D16 | Router | Angular Router; UI-Router for Angular | Angular Router | Angular Router with hash URLs (`withHashLocation()`): matches Holiday, no extra library, bookmarks keep working |  |
+| D17 | Data grid | AG Grid Community; AG Grid Enterprise (paid); Angular CDK or Material table, hand-built; PrimeNG | None | AG Grid Community for worklists and editing, plus the Angular CDK tree for the organisation tree, because AG Grid's tree data needs the paid edition |  |
+| D18 | Bootstrap 3 widgets | Keep Bootstrap 3 CSS with Angular CDK; move to Bootstrap 5 with ngx-bootstrap | Bootstrap 3 CSS, no widgets | Keep Bootstrap 3 CSS; CDK dialog and accordion; a plain field for collapse. Date picker: short trial first |  |
+| D19 | jQuery | Remove; keep as a bridge | None | Remove: every use has an Angular replacement |  |
 
 ## Part 4: Prompt for the discovery step
 

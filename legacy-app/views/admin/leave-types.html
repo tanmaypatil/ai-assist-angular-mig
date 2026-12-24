@@ -1,0 +1,14 @@
+<h1 data-testid="page-title">Leave types</h1>
+<p class="text-muted">Double-click a cell to change it, then save.</p>
+
+<div class="alert alert-success" role="status" ng-if="vm.message" data-testid="leave-types-message">{{ vm.message }}</div>
+<div class="alert alert-danger" role="alert" ng-repeat="(id, error) in vm.errors" data-testid="leave-type-error-{{ id }}">{{ error }}</div>
+
+<div class="grid-toolbar">
+  <button type="button" class="btn btn-primary btn-sm" data-testid="leave-types-save"
+          ng-disabled="!vm.unsavedCount()" ng-click="vm.saveChanges()">Save changes ({{ vm.unsavedCount() }})</button>
+  <button type="button" class="btn btn-default btn-sm" data-testid="leave-types-discard"
+          ng-disabled="!vm.unsavedCount()" ng-click="vm.discardChanges()">Discard changes</button>
+</div>
+
+<div class="leave-types-grid" data-testid="leave-types-grid" ui-grid="vm.grid" ui-grid-edit ui-grid-row-edit ui-grid-auto-resize></div>

@@ -1,0 +1,6 @@
+<div class="ui-grid-cell-contents">
+  <button type="button" class="btn btn-success btn-xs" data-testid="approve-{{ row.entity.id }}"
+          ng-disabled="grid.appScope.vm.busy" ng-click="grid.appScope.vm.approve(row.entity)">Approve</button>
+  <button type="button" class="btn btn-danger btn-xs" data-testid="reject-{{ row.entity.id }}"
+          ng-disabled="grid.appScope.vm.busy" ng-click="grid.appScope.vm.startReject(row.entity)">Reject</button>
+</div>

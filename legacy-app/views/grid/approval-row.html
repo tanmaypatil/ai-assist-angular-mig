@@ -1,0 +1,8 @@
+<div class="grid-row" ng-class="{'row-overdue': grid.appScope.vm.isOverdue(row.entity)}"
+     ng-attr-data-testid="{{ colContainer.name === 'body' ? 'approval-row-' + row.entity.id : undefined }}"
+     data-overdue="{{ grid.appScope.vm.isOverdue(row.entity) }}">
+  <div ng-repeat="(colRenderIndex, col) in colContainer.renderedColumns track by col.uid"
+       ui-grid-one-bind-id-grid="rowRenderIndex + '-' + col.uid + '-cell'"
+       class="ui-grid-cell" ng-class="{'ui-grid-row-header-cell': col.isRowHeader}"
+       role="{{ col.isRowHeader ? 'rowheader' : 'gridcell' }}" ui-grid-cell></div>
+</div>

@@ -1,0 +1,10 @@
+<div class="modal-header">
+  <h4 class="modal-title" id="picker-title">Choose a colleague</h4>
+</div>
+<div class="modal-body">
+  <p class="text-muted">Click a row to choose. Type under a column heading to filter.</p>
+  <div class="picker-grid" ng-if="vm.gridReady" ui-grid="vm.grid" ui-grid-selection data-testid="picker-grid"></div>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-link" data-testid="picker-cancel" ng-click="vm.cancel()">Cancel</button>
+</div>

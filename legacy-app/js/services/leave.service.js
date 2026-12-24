@@ -14,9 +14,16 @@ angular.module('leaveApp').factory('LeaveService', ['$http', '$q', '$rootScope',
       return paged({ empId: empId, _sort: 'createdAt,id', _order: 'desc,desc' }, page);
     }
 
-    // Pending requests of a supervisor's direct reports, most recently submitted first.
-    function pendingFor(supervisorId, page) {
-      return paged({ supervisorId: supervisorId, status: 'Pending', _sort: 'createdAt,id', _order: 'desc,desc' }, page);
+    // Pending requests of a supervisor's direct reports. gridParams: sort order and column filters
+    // from externalFilterService.
+    function pendingFor(supervisorId, page, gridParams) {
+      return paged(angular.extend({ supervisorId: supervisorId, status: 'Pending' }, gridParams), page);
+    }
+
+    // The same requests, all pages at once (CSV export).
+    function allPendingFor(supervisorId, gridParams) {
+      var params = angular.extend({ supervisorId: supervisorId, status: 'Pending' }, gridParams);
+      return $http.get(API_BASE + '/leaves', { params: params }).then(function (res) { return res.data; });
     }
 
     function pendingCount(supervisorId) {
@@ -54,7 +61,7 @@ angular.module('leaveApp').factory('LeaveService', ['$http', '$q', '$rootScope',
     function notify() { $rootScope.$broadcast('leaves:changed'); }
 
     return {
-      mine: mine, pendingFor: pendingFor, pendingCount: pendingCount, active: active,
+      mine: mine, pendingFor: pendingFor, allPendingFor: allPendingFor, pendingCount: pendingCount, active: active,
       recentFor: recentFor, between: between, create: create, setStatus: setStatus
     };
   }]);

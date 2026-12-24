@@ -6,7 +6,7 @@ Dec 19, 2026 · @tanmay patil
 
 ## Goal and approach
 
-Build a small AngularJS 1.8 leave app, freeze its behaviour with a Playwright suite, then rewrite it in Angular 22 from one prompt plus a written guide. The migration is done when every Playwright spec passes against the new app with zero edits to the spec files.
+Build a small AngularJS 1.4 leave app on the same stack as our real apps (ui-router, ui-grid, ui-bootstrap, jQuery), freeze its behaviour with a Playwright suite, then rewrite it in Angular 22 from one prompt plus a written guide. The migration is done when every Playwright spec passes against the new app with zero edits to the spec files.
 
 Why Angular 22: it is the current major. Angular moved to one major release a year after v22, so v23 is not due until June 2027. The migration targets Angular 22 but not its newest APIs. It uses patterns that have been stable for several releases and that developers already know, listed below. Newer APIs such as Signal Forms and resources can be adopted later as separate, deliberate changes.
 
@@ -49,7 +49,7 @@ The whole experiment takes about seven to ten working days. Phases 2 and 3 carry
 
 **Roadmap: tests written on the old app become the finish line for the new one.**
 
-1. Legacy app: AngularJS 1.8, 4 screens plus shell, 2 isolated APIs (est. 2 to 3 days)
+1. Legacy app: AngularJS 1.4.9, 6 screens plus shell, 2 isolated APIs (est. 2 to 3 days)
 2. Test suite: ~43 Playwright specs on the old app, then frozen (est. 2 to 3 days)
    - Gate: suite green 3 runs in a row on legacy
 3. Pre-work: one guide with rules, Holiday app style, readability rules, screen plan (est. 1 to 2 days)
@@ -68,8 +68,10 @@ The legacy app should look like a real 2015-era AngularJS codebase, so the migra
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| Framework | AngularJS 1.8.3, plain script tags, no build step | Typical of legacy apps; nothing to strip out later |
-| Routing | ngRoute with `$locationProvider.html5Mode(true)` | Clean URLs (`/apply`, not `#!/apply`) so the same specs hit both apps |
+| Framework | AngularJS 1.4.9, plain script tags, no build step | The version our real apps use |
+| Routing | ui-router 0.2.18 with hash URLs (`#/apply`) | As in our real apps; the new app keeps hash URLs so bookmarks work |
+| Grid | ui-grid 3.1.1 | Worklists, searches, maintenance tables and pickers in our real apps |
+| Widgets | angular-ui-bootstrap 2.5.0, Bootstrap 3.3.7 JavaScript with jQuery 3.5.1, angular-messages | As in our real apps |
 | Styling | Bootstrap 3 CSS | Common in legacy apps; carried over unchanged in the migration |
 | Backend | json-server, one instance per app, with `seed.json`, plus a `/reset` route | Same code and seed for both apps, separate data; see Isolated backends |
 | Static server | http-server on port 8080 with SPA fallback | Deep links like `/employees/E1003` must load |
@@ -464,7 +466,7 @@ After the session, collect the answers into the guide and run the discovery prom
 
 | Risk | What goes wrong | Mitigation |
 | --- | --- | --- |
-| Tests coupled to AngularJS | Specs select `.ng-invalid` or `#!/` URLs and fail on the new app for no real reason | `data-testid` and role locators only; html5Mode from day one |
+| Tests coupled to AngularJS | Specs select `.ng-invalid` or library classes such as `.ui-grid-row` and fail on the new app for no real reason | `data-testid`, label and role locators only; URLs built in one place (`appUrl()`) |
 | Date and timezone drift | “Today” or the calendar month changes between runs or machines | Fixed clock, fixed `TZ`, explicit date format in both apps |
 | Agent “improves” the app | New layout, renamed labels, fixed bugs; tests fail or behaviour silently changes | Hard rule 2, frozen specs, review the diff |
 | Agent weakens tests | Edits specs or page objects to go green | Specs read-only in the prompt; `git diff e2e` in review |

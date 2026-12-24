@@ -11,6 +11,7 @@ export class CalendarPage {
   readonly chips: Locator;
   readonly details: Locator;
   readonly closeDetails: Locator;
+  readonly filterPanelHeading: Locator;
 
   constructor(private page: Page) {
     this.grid = page.getByTestId('calendar-grid');
@@ -21,6 +22,7 @@ export class CalendarPage {
     this.chips = elementsWithTestIdStartingWith(page, 'leave-chip-');
     this.details = page.getByTestId('leave-details');
     this.closeDetails = page.getByTestId('details-close');
+    this.filterPanelHeading = page.getByRole('button', { name: 'Team filter and legend' });
   }
 
   async open(query = '') { await this.page.goto(appUrl('/calendar' + query)); }
@@ -28,7 +30,7 @@ export class CalendarPage {
   day(isoDate: string) { return this.page.getByTestId(`calendar-day-${isoDate}`); }
   /** All chips of one request (a request spanning 3 days has 3 chips). */
   chip(leaveId: string) { return this.page.getByTestId(`leave-chip-${leaveId}`); }
-  detail(field: 'employee' | 'type' | 'dates' | 'days' | 'reason') { return this.page.getByTestId(`details-${field}`); }
+  detail(field: 'employee' | 'type' | 'dates' | 'days' | 'reason' | 'hand-over') { return this.page.getByTestId(`details-${field}`); }
 
   /**
    * The leave requests shown on the calendar, each ID once, sorted: e.g. ['L017', 'L018', ...].

@@ -58,14 +58,14 @@ test.describe('Pagination', { tag: '@shell' }, () => {
     await expect(approvalsPage.pager.summary).toHaveText('Showing 6–10 of 10');
   });
 
-  test('PG4 changing a filter returns to page 1', async ({ employeesPage, page }) => {
-    await employeesPage.open('?page=3');
-    await expect(employeesPage.pager.summary).toHaveText('Showing 11–15 of 16');
+  test('PG4 changing a filter returns to page 1', async ({ approvalsPage, page }) => {
+    await approvalsPage.open('?page=3');
+    await expect(approvalsPage.pager.summary).toHaveText('Showing 11–14 of 14');
 
-    await employeesPage.teamFilter.selectOption('Payments');
+    await approvalsPage.typeFilter.selectOption({ label: 'Casual' });
 
-    await expect(page).toHaveURL(/\/employees\?team=Payments$/);
-    await expect(employeesPage.pager.summary).toHaveText('Showing 1–5 of 8');
+    await expect(page).toHaveURL(/\/approvals$/);
+    await expect(approvalsPage.pager.summary).toHaveText('Showing 1–5 of 6');
   });
 
   test('PG5 the API is asked for the right page', async ({ approvalsPage, page }) => {

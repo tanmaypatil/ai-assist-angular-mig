@@ -36,5 +36,19 @@ angular.module('leaveApp').factory('LeaveRules', [function () {
   // Two date ranges overlap when neither ends before the other starts.
   function overlaps(aFrom, aTo, bFrom, bTo) { return aFrom <= bTo && bFrom <= aTo; }
 
-  return { workingDays: workingDays, isWeekend: isWeekend, toIso: toIso, todayIso: todayIso, overlaps: overlaps };
+  // Approvals worklist: a request waiting more than 5 days is overdue; 3 days or more is a long leave.
+  var OVERDUE_AFTER_DAYS = 5;
+  var LONG_LEAVE_DAYS = 3;
+
+  function daysWaiting(createdAt) {
+    var submittedOn = toIso(new Date(createdAt));
+    return Math.round((toTime(todayIso()) - toTime(submittedOn)) / DAY);
+  }
+  function isOverdue(createdAt) { return daysWaiting(createdAt) > OVERDUE_AFTER_DAYS; }
+  function isLongLeave(days) { return days >= LONG_LEAVE_DAYS; }
+
+  return {
+    daysWaiting: daysWaiting, isOverdue: isOverdue, isLongLeave: isLongLeave,
+    workingDays: workingDays, isWeekend: isWeekend, toIso: toIso, todayIso: todayIso, overlaps: overlaps
+  };
 }]);

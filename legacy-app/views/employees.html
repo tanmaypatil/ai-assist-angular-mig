@@ -11,24 +11,20 @@
 </form>
 
 <h2>All employees</h2>
-<div class="form-inline filter-bar">
-  <label for="team-filter">Team</label>
-  <select id="team-filter" class="form-control input-sm" data-testid="employee-team-filter"
-          ng-model="team" ng-change="changeTeam()">
-    <option value="">All teams</option>
-    <option ng-repeat="t in teams" value="{{ t }}">{{ t }}</option>
-  </select>
+
+<!-- Shown and hidden by Bootstrap's own JavaScript (data-toggle), not by AngularJS. -->
+<button type="button" class="btn btn-default btn-sm" data-toggle="collapse" data-target="#employee-filters"
+        aria-expanded="true" aria-controls="employee-filters" data-testid="toggle-filters">Filters</button>
+<div id="employee-filters" class="collapse in" data-testid="employee-filters">
+  <div class="form-inline filter-bar">
+    <label for="team-filter">Team</label>
+    <select id="team-filter" class="form-control input-sm" data-testid="employee-team-filter"
+            ng-model="team" ng-change="changeTeam()">
+      <option value="">All teams</option>
+      <option ng-repeat="t in teams" value="{{ t }}">{{ t }}</option>
+    </select>
+  </div>
 </div>
 
-<table class="table table-striped" data-testid="employee-list">
-  <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Team</th><th scope="col">Role</th></tr></thead>
-  <tbody>
-    <tr ng-repeat="e in items" data-testid="employee-row-{{ e.id }}">
-      <td>{{ e.id }}</td>
-      <td><a ng-href="#/employees/{{ e.id }}" data-testid="employee-link-{{ e.id }}">{{ e.name }}</a></td>
-      <td>{{ e.team }}</td>
-      <td>{{ e.role === 'supervisor' ? 'Supervisor' : 'Employee' }}</td>
-    </tr>
-  </tbody>
-</table>
-<pager page="page" total="total" page-size="pageSize" test-id="employees-pager" on-change="goToPage(page)"></pager>
+<div class="employees-grid" data-testid="employee-list" ui-grid="grid" ui-grid-infinite-scroll ui-grid-auto-resize></div>
+<p class="small text-muted" data-testid="employees-summary">Showing {{ grid.data.length }} of {{ total }}</p>

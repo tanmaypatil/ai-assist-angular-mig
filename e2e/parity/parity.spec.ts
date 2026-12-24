@@ -183,7 +183,7 @@ test.describe('Parity', () => {
     await runOnBothAppsAndCompare(apps, async (page) => {
       await page.goto(appUrl('/employees'));
       await page.getByTestId('employee-team-filter').selectOption('Payments');
-      await expect(page.getByTestId('employees-pager-summary')).toHaveText('Showing 1–5 of 8');
+      await expect(page.getByTestId('employees-summary')).toHaveText('Showing 8 of 8');
       await page.getByTestId('employee-link-E1011').click();
       await expect(page.getByTestId('employee-profile')).toBeVisible();
     }, (page) => page.locator('body'));
@@ -195,6 +195,24 @@ test.describe('Parity', () => {
       await page.getByTestId('calendar-team-filter').selectOption('Platform');
       await page.getByTestId('leave-chip-L045').first().click();
       await expect(page.getByTestId('leave-details')).toBeVisible();
+    }, (page) => page.locator('#main'));
+  });
+
+  test('admin: edit a leave type, open the organisation tree', { tag: '@admin' }, async () => {
+    await runOnBothAppsAndCompare(apps, async (page) => {
+      const recentActionsLoaded = page.waitForResponse((response) => response.url().includes('/api/actions'));
+      await page.goto(appUrl('/apply'));
+      await recentActionsLoaded;
+      await page.getByTestId('user-switcher').selectOption('E1001');
+      await page.goto(appUrl('/admin/leave-types'));
+      await page.getByTestId('leave-type-annual-daysPerYear').dblclick();
+      await page.getByTestId('leave-type-row-annual').locator('input').fill('20');
+      await page.keyboard.press('Enter');
+      await page.getByTestId('leave-types-save').click();
+      await expect(page.getByTestId('leave-types-message')).toHaveText('1 leave type saved.');
+      await page.goto(appUrl('/admin/organisation'));
+      await page.getByTestId('toggle-Banking').click();
+      await expect(page.getByTestId('org-row-Payments')).toBeVisible();
     }, (page) => page.locator('#main'));
   });
 });

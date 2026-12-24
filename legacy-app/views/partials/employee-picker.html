@@ -1,0 +1,8 @@
+<div class="input-group">
+  <input id="hand-over-to" type="text" class="form-control" readonly placeholder="Nobody chosen" data-testid="picker-value"
+         value="{{ picker.selected ? picker.selected.name + ' (' + picker.selected.id + ')' : '' }}">
+  <span class="input-group-btn">
+    <button type="button" class="btn btn-default" ng-if="picker.selected" data-testid="picker-clear" ng-click="picker.clear()">Clear</button>
+    <button type="button" class="btn btn-default" data-testid="picker-open" ng-click="picker.open()">Choose&hellip;</button>
+  </span>
+</div>

@@ -13,20 +13,53 @@
       </div>
       <div class="form-group col-sm-4">
         <label for="from-date">From</label>
-        <input id="from-date" name="from" type="date" class="form-control" data-testid="apply-from"
-               ng-model="form.from" required>
+        <div class="input-group">
+          <input id="from-date" name="from" type="text" class="form-control" data-testid="apply-from" placeholder="08 May 2026"
+                 autocomplete="off" ng-model="form.from" required
+                 uib-datepicker-popup="{{ dateFormat }}" alt-input-formats="otherDateFormats"
+                 is-open="calendarOpen.from" datepicker-options="dateOptions">
+          <span class="input-group-btn">
+            <button type="button" class="btn btn-default" data-testid="apply-from-calendar" aria-label="Open the From calendar"
+                    ng-click="openCalendar('from')"><i class="glyphicon glyphicon-calendar" aria-hidden="true"></i></button>
+          </span>
+        </div>
+        <div ng-messages="applyForm.from.$error" ng-if="applyForm.from.$touched" role="alert" class="text-danger" data-testid="apply-from-message">
+          <div ng-message="date">Enter a date like 08 May 2026.</div>
+          <div ng-message="required">From date is required.</div>
+        </div>
       </div>
       <div class="form-group col-sm-4">
         <label for="to-date">To</label>
-        <input id="to-date" name="to" type="date" class="form-control" data-testid="apply-to"
-               ng-model="form.to" required>
+        <div class="input-group">
+          <input id="to-date" name="to" type="text" class="form-control" data-testid="apply-to" placeholder="08 May 2026"
+                 autocomplete="off" ng-model="form.to" required
+                 uib-datepicker-popup="{{ dateFormat }}" alt-input-formats="otherDateFormats"
+                 is-open="calendarOpen.to" datepicker-options="dateOptions">
+          <span class="input-group-btn">
+            <button type="button" class="btn btn-default" data-testid="apply-to-calendar" aria-label="Open the To calendar"
+                    ng-click="openCalendar('to')"><i class="glyphicon glyphicon-calendar" aria-hidden="true"></i></button>
+          </span>
+        </div>
+        <div ng-messages="applyForm.to.$error" ng-if="applyForm.to.$touched" role="alert" class="text-danger" data-testid="apply-to-message">
+          <div ng-message="date">Enter a date like 08 May 2026.</div>
+          <div ng-message="required">To date is required.</div>
+        </div>
       </div>
     </div>
 
     <div class="form-group">
       <label for="reason">Reason</label>
       <textarea id="reason" name="reason" class="form-control" rows="2" data-testid="apply-reason"
-                ng-model="form.reason" required></textarea>
+                ng-model="form.reason" required ng-minlength="10"></textarea>
+      <div ng-messages="applyForm.reason.$error" ng-if="applyForm.reason.$dirty || applyForm.reason.$touched" role="alert" class="text-danger" data-testid="apply-error-reason">
+        <div ng-message="required">Reason is required.</div>
+        <div ng-message="minlength">Reason must be at least 10 characters.</div>
+      </div>
+    </div>
+
+    <div class="form-group hand-over">
+      <label for="hand-over-to">Hand over to (optional)</label>
+      <employee-picker selected="form.handOverTo" exclude-id="currentUser.id"></employee-picker>
     </div>
 
     <p data-testid="apply-working-days">Working days: <strong>{{ workingDays }}</strong></p>
@@ -35,7 +68,6 @@
     <div class="alert alert-danger" role="alert" ng-if="errors.past" data-testid="apply-error-past">{{ errors.past }}</div>
     <div class="alert alert-danger" role="alert" ng-if="errors.range" data-testid="apply-error-range">{{ errors.range }}</div>
     <div class="alert alert-danger" role="alert" ng-if="errors.weekend" data-testid="apply-error-weekend">{{ errors.weekend }}</div>
-    <div class="alert alert-danger" role="alert" ng-if="errors.reason" data-testid="apply-error-reason">{{ errors.reason }}</div>
     <div class="alert alert-danger" role="alert" ng-if="errors.balance" data-testid="apply-error-balance">{{ errors.balance }}</div>
     <div class="alert alert-danger" role="alert" ng-if="errors.overlap" data-testid="apply-error-overlap">{{ errors.overlap }}</div>
     <div class="alert alert-success" role="status" ng-if="message" data-testid="apply-success">{{ message }}</div>

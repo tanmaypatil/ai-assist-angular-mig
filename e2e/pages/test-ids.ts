@@ -17,13 +17,9 @@ export function elementsWithTestIdStartingWith(page: Page, prefix: string, tagNa
  */
 export async function idsAfterPrefix(page: Page, prefix: string, tagName = ''): Promise<string[]> {
   const elements = elementsWithTestIdStartingWith(page, prefix, tagName);
-  const ids: string[] = [];
-  for (const element of await elements.all()) {
-    const fullTestId = await element.getAttribute('data-testid');   // e.g. "approval-row-L048"
-    if (fullTestId === null) {
-      continue;   // cannot happen (we searched by this attribute), but TypeScript needs the check
-    }
-    ids.push(fullTestId.substring(prefix.length));                  // e.g. "L048"
-  }
-  return ids;
+  // Read all the attributes in ONE step inside the browser. Reading them one by one would hang
+  // when a row disappears halfway, for example while a grid is being filtered.
+  const fullTestIds = await elements.evaluateAll(
+    (found) => found.map((element) => element.getAttribute('data-testid') || ''));
+  return fullTestIds.map((fullTestId) => fullTestId.substring(prefix.length));   // "approval-row-L048" -> "L048"
 }

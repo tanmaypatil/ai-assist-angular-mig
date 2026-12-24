@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect } from '../support/fixtures';
 
 // Three kinds of check are used in these tests:
@@ -97,4 +99,164 @@ test.describe('Approvals', { tag: '@approvals' }, () => {
     await expect.poll(() => approvalsPage.firstRowId()).toBe('L051');
     await expect(approvalsPage.count).toHaveText('15 pending requests');
   });
+
+  test('P3b Cancel closes the reject dialog and changes nothing', async ({ approvalsPage, api }) => {
+    await approvalsPage.open();
+    await approvalsPage.rejectButton('L048').click();
+    await expect(approvalsPage.rejectDialog).toBeVisible();
+    await approvalsPage.rejectCancel.click();
+
+    await expect(approvalsPage.rejectDialog).toBeHidden();
+    await expect(approvalsPage.row('L048')).toBeVisible();
+    const leave = await api.leave('L048');
+    expect(leave.status, 'L048 is still Pending on the server').toBe('Pending');
+  });
+
+  test('P3c leaving the page with the dialog open does not leave the next page blocked', async ({ approvalsPage, shell, page }) => {
+    await shell.navLink('employees').click();
+    await shell.navLink('approvals').click();
+    await approvalsPage.rejectButton('L048').click();
+    await expect(approvalsPage.rejectDialog).toBeVisible();
+
+    await page.goBack();
+
+    await expect(shell.pageTitle).toHaveText('Employees');
+    await shell.navLink('calendar').click();   // fails if the dialog's grey backdrop is still there
+    await expect(shell.pageTitle).toHaveText('Leave calendar');
+  });
+
+  test('P7 clicking a column title sorts all requests on the server, not just this page', async ({ approvalsPage }) => {
+    await approvalsPage.open();
+    await approvalsPage.sortBy('Dates');
+    // The earliest leaves come from all three pages of the default order
+    await expect.poll(() => approvalsPage.rowIds()).toEqual(['L017', 'L035', 'L045', 'L018', 'L041']);
+    await expect(approvalsPage.columnHeader('Dates')).toHaveAttribute('aria-sort', 'ascending');
+
+    await approvalsPage.sortBy('Dates');
+    await expect.poll(() => approvalsPage.firstRowId()).toBe('L024');
+    await expect(approvalsPage.columnHeader('Dates')).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  test('P8 column filters combine, and say so when nothing matches', async ({ approvalsPage }) => {
+    await approvalsPage.open();
+    await approvalsPage.employeeFilter.fill('rahul');
+    await expect.poll(() => approvalsPage.rowIds()).toEqual(['L044', 'L028']);
+    await expect(approvalsPage.count).toHaveText('2 pending requests');
+
+    await approvalsPage.typeFilter.selectOption({ label: 'Casual' });
+    await expect.poll(() => approvalsPage.rowIds()).toEqual(['L044']);
+
+    await approvalsPage.employeeFilter.fill('nobody');
+    await expect(approvalsPage.noMatch).toHaveText('No pending requests match the filters.');
+
+    await approvalsPage.employeeFilter.fill('');
+    await expect(approvalsPage.count).toHaveText('6 pending requests');   // still filtered by Casual
+  });
+
+  test('P9 several requests can be approved together', async ({ approvalsPage, api, shell }) => {
+    await approvalsPage.open();
+    await expect(approvalsPage.approveSelected).toBeDisabled();
+    await approvalsPage.checkbox('L048').click();
+    await approvalsPage.checkbox('L045').click();
+    await expect(approvalsPage.approveSelected).toHaveText('Approve selected (2)');
+
+    await approvalsPage.approveSelected.click();
+
+    await expect(approvalsPage.message).toHaveText('2 of 2 selected requests approved.');
+    await expect(approvalsPage.count).toHaveText('12 pending requests');
+    await expect(shell.approvalsBadge).toHaveText('12');
+    await expect(approvalsPage.approveSelected).toHaveText('Approve selected (0)');
+    const arjunsLeave = await api.leave('L048');
+    const meerasLeave = await api.leave('L045');
+    expect([arjunsLeave.status, meerasLeave.status], 'both are Approved on the server').toEqual(['Approved', 'Approved']);
+  });
+
+  test('P9b approving together checks each balance after the previous approval', async ({ approvalsPage, api }) => {
+    // Arjun (E1006) has two requests on page 1: L048 (2 Annual days) and L041 (2 Casual days).
+    // Make them compete for the same balance: both Annual, with only 3 days left.
+    await api.patch('/leaves/L041', { type: 'Annual' });
+    await api.patch('/employees/E1006', { balance: { annual: 3, sick: 6, casual: 6 } });
+    await approvalsPage.open();
+    await approvalsPage.checkbox('L048').click();
+    await approvalsPage.checkbox('L041').click();
+
+    await approvalsPage.approveSelected.click();
+
+    await expect(approvalsPage.message).toHaveText('1 of 2 selected requests approved.');
+    await expect(approvalsPage.approveError('L041')).toHaveText('Cannot approve: 2 days requested, only 1 Annual day left.');
+    const arjun = await api.employee('E1006');
+    expect(arjun.balance.annual, "Arjun's Annual balance: 3 minus the 2 days of L048 only").toBe(3 - 2);
+  });
+
+  test('P10 requests waiting more than 5 days are marked', async ({ approvalsPage }) => {
+    await approvalsPage.open();
+    await expect(approvalsPage.row('L044')).toContainText('5 days');
+    await expect(approvalsPage.row('L044')).toHaveAttribute('data-overdue', 'false');
+    await expect(approvalsPage.row('L041')).toContainText('6 days');
+    await expect(approvalsPage.row('L041')).toHaveAttribute('data-overdue', 'true');
+  });
+
+  test('P11 the CSV file holds every matching request, not only this page', async ({ approvalsPage, page }) => {
+    await approvalsPage.open();
+    await approvalsPage.typeFilter.selectOption({ label: 'Casual' });
+    await expect(approvalsPage.pager.summary).toHaveText('Showing 1–5 of 6');
+
+    const downloadStarts = page.waitForEvent('download');
+    await approvalsPage.exportCsv.click();
+    const download = await downloadStarts;
+
+    expect(download.suggestedFilename()).toBe('pending-approvals.csv');
+    const text = readFileSync(await download.path(), 'utf8');
+    const lines = text.trim().split(/\r?\n/);
+    expect(lines[0], 'the first line holds the column titles').toBe('"ID","Employee","Type","Dates","Days","Waiting","Reason"');
+    expect(lines.length, 'one title line and 6 requests').toBe(1 + 6);
+    expect(lines[1]).toBe('"L044","Rahul Verma","Casual","20 Apr 2026 - 22 Apr 2026",3,5,"House shifting"');
+    // Afterwards the screen shows one page again
+    await expect(approvalsPage.rows).toHaveCount(5);
+  });
+
+  test('P12 sorting and column width survive a reload, until Reset columns', async ({ approvalsPage, page }) => {
+    await approvalsPage.open();
+    await expect(approvalsPage.rows).toHaveCount(5);
+    const originalWidth = await widthOf(approvalsPage.columnHeader('Type'));
+
+    await approvalsPage.sortBy('Dates');
+    await expect.poll(() => approvalsPage.firstRowId()).toBe('L017');
+    await dragRightEdge(page, approvalsPage.columnHeader('Type'), 60);
+    await expect.poll(() => widthOf(approvalsPage.columnHeader('Type'))).toBeGreaterThan(originalWidth + 40);
+
+    await page.reload();
+    await expect.poll(() => approvalsPage.firstRowId()).toBe('L017');
+    await expect.poll(() => widthOf(approvalsPage.columnHeader('Type'))).toBeGreaterThan(originalWidth + 40);
+
+    await approvalsPage.resetColumns.click();
+    await expect.poll(() => approvalsPage.firstRowId()).toBe('L048');   // newest first again
+    await expect.poll(() => widthOf(approvalsPage.columnHeader('Type'))).toBe(originalWidth);
+  });
+
+  test('P13 hovering a reason shows it in full', async ({ approvalsPage }) => {
+    await approvalsPage.open();
+    await approvalsPage.reason('L048').hover();
+    await expect(approvalsPage.tooltip).toHaveText('Family function in hometown');
+  });
 });
+
+/** The width of an element on screen, in whole pixels. */
+async function widthOf(element: Locator): Promise<number> {
+  const box = await element.boundingBox();
+  return box === null ? 0 : Math.round(box.width);
+}
+
+/** Drags the right edge of a column title sideways, as a user does to make the column wider. */
+async function dragRightEdge(page: Page, columnTitle: Locator, pixels: number) {
+  const box = await columnTitle.boundingBox();
+  if (box === null) {
+    throw new Error('The column title is not on screen');
+  }
+  const edgeX = box.x + box.width - 2;
+  const middleY = box.y + 12;
+  await page.mouse.move(edgeX, middleY);
+  await page.mouse.down();
+  await page.mouse.move(edgeX + pixels, middleY, { steps: 5 });
+  await page.mouse.up();
+}

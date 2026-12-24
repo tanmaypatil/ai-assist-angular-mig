@@ -5,6 +5,8 @@
     <title>Leave Manager</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/ui-bootstrap-csp.css">
+  <link rel="stylesheet" href="vendor/ui-grid/ui-grid.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body ng-controller="ShellController as shell" ng-cloak>
@@ -29,14 +31,22 @@
   <script src="vendor/bootstrap/js/bootstrap.min.js"></script>
   <script src="vendor/angular.min.js"></script>
   <script src="vendor/angular-ui-router.min.js"></script>
+  <script src="vendor/angular-messages.min.js"></script>
+  <script src="vendor/ui-bootstrap-tpls.js"></script>
+  <script src="vendor/ui-grid/ui-grid.min.js"></script>
   <script src="js/app.module.js"></script>
   <script src="js/app.config.js"></script>
   <script src="js/app.run.js"></script>
+  <script src="js/grid-templates.run.js"></script>
   <script src="js/services/http-error.interceptor.js"></script>
   <script src="js/services/leave-rules.service.js"></script>
   <script src="js/services/user.service.js"></script>
   <script src="js/services/employee.service.js"></script>
   <script src="js/services/leave.service.js"></script>
+  <script src="js/services/leave-type.service.js"></script>
+  <script src="js/services/external-filter.service.js"></script>
+  <script src="js/services/infinite-scroll.service.js"></script>
+  <script src="js/services/grid-state.service.js"></script>
   <script src="js/services/recent-actions.service.js"></script>
   <script src="js/services/breadcrumb.service.js"></script>
   <script src="js/filters/working-days.filter.js"></script>
@@ -45,11 +55,14 @@
   <script src="js/directives/side-nav.directive.js"></script>
   <script src="js/directives/breadcrumbs.directive.js"></script>
   <script src="js/directives/recent-actions.directive.js"></script>
+  <script src="js/directives/employee-picker.directive.js"></script>
   <script src="js/controllers/shell.controller.js"></script>
   <script src="js/controllers/apply.controller.js"></script>
   <script src="js/controllers/approvals.controller.js"></script>
   <script src="js/controllers/employees.controller.js"></script>
   <script src="js/controllers/employee-profile.controller.js"></script>
   <script src="js/controllers/calendar.controller.js"></script>
+  <script src="js/controllers/leave-types.controller.js"></script>
+  <script src="js/controllers/organisation.controller.js"></script>
 </body>
 </html>

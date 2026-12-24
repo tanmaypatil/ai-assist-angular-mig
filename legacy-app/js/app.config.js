@@ -33,7 +33,7 @@ angular.module('leaveApp').config(['$stateProvider', '$urlRouterProvider',
         data: { title: 'Approvals', crumbs: [], supervisorOnly: true }
       })
       .state('app.employees', {
-        url: '/employees?team&page',
+        url: '/employees?team',
         templateUrl: 'views/employees.html', controller: 'EmployeesController',
         reloadOnSearch: false,
         data: { title: 'Employees', crumbs: [] }
@@ -48,6 +48,16 @@ angular.module('leaveApp').config(['$stateProvider', '$urlRouterProvider',
         templateUrl: 'views/calendar.html', controller: 'CalendarController',
         reloadOnSearch: false,
         data: { title: 'Leave calendar', crumbs: [] }
+      })
+      .state('app.leaveTypes', {
+        url: '/admin/leave-types',
+        templateUrl: 'views/admin/leave-types.html', controller: 'LeaveTypesController', controllerAs: 'vm',
+        data: { title: 'Leave types', crumbs: [], supervisorOnly: true }
+      })
+      .state('app.organisation', {
+        url: '/admin/organisation',
+        templateUrl: 'views/admin/organisation.html', controller: 'OrganisationController', controllerAs: 'vm',
+        data: { title: 'Organisation', crumbs: [], supervisorOnly: true }
       });
 
     // Home (#/ or no hash at all) and unknown URLs go to Apply for leave.

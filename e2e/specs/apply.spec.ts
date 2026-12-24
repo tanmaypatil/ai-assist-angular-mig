@@ -115,4 +115,61 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
     await expect(applyPage.error('weekend')).toHaveText('From date and to date must be weekdays.');
     await expect(applyPage.submit).toBeDisabled();
   });
+
+  test('A10 a colleague can be chosen to hand work over to', async ({ applyPage, api }) => {
+    await applyPage.fill({ from: '2026-05-08', to: '2026-05-08', reason: 'Handing over to a colleague' });
+    await applyPage.picker.openButton.click();
+    await expect(applyPage.picker.dialog).toBeVisible();
+    await applyPage.picker.nameFilter.fill('sneha');
+    await applyPage.picker.cell('Sneha Iyer').click();
+
+    await expect(applyPage.picker.dialog).toBeHidden();
+    await expect(applyPage.handOverTo).toHaveValue('Sneha Iyer (E1005)');
+    await applyPage.submit.click();
+    await expect(applyPage.success).toHaveText('Leave request L051 submitted.');
+    await expect(applyPage.handOverTo).toHaveValue('');   // the form is empty again
+    const savedLeave = await api.leave('L051');
+    expect(savedLeave.handOverTo, "Sneha's ID is saved with the request").toBe('E1005');
+  });
+
+  test('A10b the picker leaves out the applicant; Cancel and Clear work', async ({ applyPage }) => {
+    await applyPage.picker.openButton.click();
+    await applyPage.picker.nameFilter.fill('pri');
+    await expect(applyPage.picker.cell('Priya Sharma')).toHaveCount(0);   // yourself
+    await applyPage.picker.nameFilter.fill('rahul');
+    await applyPage.picker.cell('Rahul Verma').click();
+    await expect(applyPage.handOverTo).toHaveValue('Rahul Verma (E1004)');
+
+    await applyPage.picker.openButton.click();
+    await applyPage.picker.cancel.click();
+    await expect(applyPage.handOverTo).toHaveValue('Rahul Verma (E1004)');   // unchanged
+
+    await applyPage.picker.clearButton.click();
+    await expect(applyPage.handOverTo).toHaveValue('');
+  });
+
+  test('A11 required fields and wrong dates are explained after leaving the field', async ({ applyPage }) => {
+    await applyPage.from.focus();
+    await applyPage.from.blur();
+    await expect(applyPage.fromMessage).toHaveText('From date is required.');
+
+    await applyPage.from.fill('next friday');
+    await applyPage.from.blur();
+    await expect(applyPage.fromMessage).toHaveText('Enter a date like 08 May 2026.');
+
+    await applyPage.reason.focus();
+    await applyPage.reason.blur();
+    await expect(applyPage.error('reason')).toHaveText('Reason is required.');
+    await expect(applyPage.submit).toBeDisabled();
+  });
+
+  // The only test that clicks in the calendar popup. Expect to adapt it if the date picker changes.
+  test('A12 a date can be picked in the calendar; weekends cannot', { tag: '@widget' }, async ({ applyPage, page }) => {
+    await applyPage.fromCalendarButton.click();
+    await expect(page.getByRole('gridcell', { name: '07', exact: true }).first().getByRole('button')).toBeDisabled();   // Saturday 7 March
+
+    await page.getByRole('gridcell', { name: '10', exact: true }).getByRole('button').click();
+
+    await expect(applyPage.from).toHaveValue('10 Mar 2026');
+  });
 });

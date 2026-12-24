@@ -1,8 +1,9 @@
-angular.module('leaveApp').factory('EmployeeService', ['$http', 'API_BASE', 'PAGE_SIZE',
-  function ($http, API_BASE, PAGE_SIZE) {
-    // One page of employees, optionally for one team. Resolves to { items, total }.
-    function list(page, team) {
-      var params = { _page: page, _limit: PAGE_SIZE, _sort: 'id', _order: 'asc' };
+angular.module('leaveApp').factory('EmployeeService', ['$http', 'API_BASE', 'SCROLL_PAGE_SIZE',
+  function ($http, API_BASE, SCROLL_PAGE_SIZE) {
+    // One page of employees, optionally for one team. gridParams: sort order and column filters
+    // from externalFilterService. Resolves to { items, total }.
+    function list(page, team, gridParams) {
+      var params = angular.extend({ _page: page, _limit: SCROLL_PAGE_SIZE }, gridParams);
       if (team) { params.team = team; }
       return $http.get(API_BASE + '/employees', { params: params }).then(function (res) {
         return { items: res.data, total: parseInt(res.headers('X-Total-Count'), 10) || 0 };

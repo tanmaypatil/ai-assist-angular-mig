@@ -24,6 +24,14 @@
           <span class="nav-icon" aria-hidden="true">P</span><span class="nav-label">Approvals</span>
           <span class="badge" data-testid="nav-approvals-badge" aria-label="{{ nav.pendingCount }} pending">{{ nav.pendingCount }}</span></a>
       </li>
+      <li ng-if="nav.isSupervisor()" ng-class="{active: nav.isActive('/admin/leave-types')}">
+        <a ui-sref="app.leaveTypes" data-testid="nav-leave-types" ng-attr-aria-current="{{ nav.isActive('/admin/leave-types') ? 'page' : undefined }}">
+          <span class="nav-icon" aria-hidden="true">T</span><span class="nav-label">Leave types</span></a>
+      </li>
+      <li ng-if="nav.isSupervisor()" ng-class="{active: nav.isActive('/admin/organisation')}">
+        <a ui-sref="app.organisation" data-testid="nav-organisation" ng-attr-aria-current="{{ nav.isActive('/admin/organisation') ? 'page' : undefined }}">
+          <span class="nav-icon" aria-hidden="true">O</span><span class="nav-label">Organisation</span></a>
+      </li>
     </ul>
   </nav>
 

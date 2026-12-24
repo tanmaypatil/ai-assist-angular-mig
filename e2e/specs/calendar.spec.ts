@@ -67,4 +67,28 @@ test.describe('Leave calendar', { tag: '@calendar' }, () => {
     await calendarPage.closeDetails.click();
     await expect(calendarPage.details).toHaveCount(0);
   });
+
+  test('C5 the filter panel closes and opens, and keeps the chosen team', async ({ calendarPage }) => {
+    await calendarPage.open();
+    await calendarPage.teamFilter.selectOption('Platform');
+    await expect.poll(() => calendarPage.leaveIds()).toEqual(MARCH_PLATFORM);
+
+    await calendarPage.filterPanelHeading.click();
+    await expect(calendarPage.teamFilter).toBeHidden();
+    await calendarPage.filterPanelHeading.click();
+
+    await expect(calendarPage.teamFilter).toBeVisible();
+    await expect(calendarPage.teamFilter).toHaveValue('Platform');
+  });
+
+  test('C6 the details show who takes over, only when someone was chosen', async ({ calendarPage, api }) => {
+    await api.patch('/leaves/L030', { handOverTo: 'E1012' });
+    await calendarPage.open();
+    await calendarPage.chip('L030').first().click();
+    await expect(calendarPage.detail('hand-over')).toHaveText('Karan Malhotra');
+
+    await calendarPage.chip('L047').click();
+    await expect(calendarPage.details).toContainText('Request L047');
+    await expect(calendarPage.detail('hand-over')).toHaveCount(0);
+  });
 });

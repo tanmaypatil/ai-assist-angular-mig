@@ -1,13 +1,18 @@
 // Leave calendar: a hand-built month grid (no calendar library), Monday first.
 // URL keeps the state: /calendar?month=2026-03&team=Platform&highlight=L007
 angular.module('leaveApp').controller('CalendarController', [
-  '$scope', '$location', 'LeaveService', 'UserService', 'LeaveRules',
-  function ($scope, $location, LeaveService, UserService, LeaveRules) {
+  '$scope', '$location', 'LeaveService', 'UserService', 'LeaveRules', 'TEAMS',
+  function ($scope, $location, LeaveService, UserService, LeaveRules, TEAMS) {
     var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
       'August', 'September', 'October', 'November', 'December'];
     var DAY = 864e5;
     $scope.weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    $scope.teams = ['Platform', 'Payments'];
+    $scope.teams = TEAMS;
+    // An object, not a plain $scope.team: the accordion gives its content a scope of its own, and
+    // ng-model="team" there would create a second "team" that this controller never sees.
+    $scope.filter = { team: '' };
+    // Not called "accordion": uib-accordion uses that name itself and would hide ours.
+    $scope.panels = { filterOpen: true };
     $scope.selected = null;
 
     function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -34,7 +39,7 @@ angular.module('leaveApp').controller('CalendarController', [
     function build() {
       var params = $location.search();
       $scope.month = readMonth();
-      $scope.team = params.team || '';
+      $scope.filter.team = params.team || '';
       $scope.highlight = params.highlight || null;
       var y = +$scope.month.slice(0, 4), m = +$scope.month.slice(5, 7) - 1;
       $scope.monthLabel = MONTHS[m] + ' ' + y;
@@ -49,7 +54,7 @@ angular.module('leaveApp').controller('CalendarController', [
         var visible = leaves.filter(function (l) {
           var e = UserService.findById(l.empId);
           var shown = l.status === 'Pending' || l.status === 'Approved' || l.id === $scope.highlight;
-          return shown && (!$scope.team || (e && e.team === $scope.team));
+          return shown && (!$scope.filter.team || (e && e.team === $scope.filter.team));
         });
         var weeks = [];
         for (var t = start; t <= last; t += 7 * DAY) {
@@ -77,7 +82,7 @@ angular.module('leaveApp').controller('CalendarController', [
 
     $scope.prev = function () { $location.search('month', shiftMonth($scope.month, -1)).search('highlight', null); };
     $scope.next = function () { $location.search('month', shiftMonth($scope.month, 1)).search('highlight', null); };
-    $scope.changeTeam = function () { $location.search('team', $scope.team || null); };
+    $scope.changeTeam = function () { $location.search('team', $scope.filter.team || null); };
     $scope.select = function (leave) { $scope.selected = leave; };
     $scope.closeDetails = function () { $scope.selected = null; };
 

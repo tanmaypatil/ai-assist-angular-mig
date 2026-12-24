@@ -1,0 +1,5 @@
+<div class="grid-row" data-testid="employee-row-{{ row.entity.id }}">
+  <div ng-repeat="(colRenderIndex, col) in colContainer.renderedColumns track by col.uid"
+       ui-grid-one-bind-id-grid="rowRenderIndex + '-' + col.uid + '-cell'"
+       class="ui-grid-cell" role="gridcell" ui-grid-cell></div>
+</div>

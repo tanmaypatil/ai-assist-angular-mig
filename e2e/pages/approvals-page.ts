@@ -11,6 +11,16 @@ export class ApprovalsPage {
   readonly rejectComment: Locator;
   readonly rejectConfirm: Locator;
   readonly rejectError: Locator;
+  readonly rejectDialog: Locator;
+  readonly rejectCancel: Locator;
+  readonly noMatch: Locator;
+  readonly message: Locator;
+  readonly approveSelected: Locator;
+  readonly exportCsv: Locator;
+  readonly resetColumns: Locator;
+  readonly typeFilter: Locator;
+  readonly employeeFilter: Locator;
+  readonly tooltip: Locator;
   readonly pager: Pager;
 
   constructor(private page: Page) {
@@ -21,6 +31,16 @@ export class ApprovalsPage {
     this.rejectComment = page.getByTestId('reject-comment');
     this.rejectConfirm = page.getByTestId('reject-confirm');
     this.rejectError = page.getByTestId('reject-error');
+    this.rejectDialog = page.getByRole('dialog', { name: /^Reject / });
+    this.rejectCancel = page.getByTestId('reject-cancel');
+    this.noMatch = page.getByTestId('approvals-no-match');
+    this.message = page.getByTestId('approvals-message');
+    this.approveSelected = page.getByTestId('approve-selected');
+    this.exportCsv = page.getByTestId('export-csv');
+    this.resetColumns = page.getByTestId('reset-columns');
+    this.typeFilter = page.getByLabel('Filter by type');
+    this.employeeFilter = page.getByLabel('Filter by employee');
+    this.tooltip = page.getByRole('tooltip');
     this.pager = new Pager(page, 'approvals-pager');
   }
 
@@ -31,6 +51,12 @@ export class ApprovalsPage {
   approveButton(id: string) { return this.page.getByTestId(`approve-${id}`); }
   rejectButton(id: string) { return this.page.getByTestId(`reject-${id}`); }
   approveError(id: string) { return this.page.getByTestId(`approve-error-${id}`); }
+
+  checkbox(id: string) { return this.page.getByRole('checkbox', { name: `Select ${id}` }); }
+  reason(id: string) { return this.page.getByTestId(`approval-reason-${id}`); }
+  columnHeader(name: string) { return this.table.getByRole('columnheader', { name }); }
+  /** Clicking a column title sorts by it: first ascending, then descending. */
+  async sortBy(name: string) { await this.columnHeader(name).getByText(name, { exact: true }).click(); }
 
   /** Leave IDs on the current page, top to bottom, e.g. ['L048', 'L045', ...]. */
   rowIds() {

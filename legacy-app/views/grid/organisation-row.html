@@ -1,0 +1,7 @@
+<div class="grid-row" ng-attr-data-testid="{{ colContainer.name === 'body' ? 'org-row-' + row.entity.id : undefined }}"
+     ng-class="{'org-department': row.treeLevel === 0, 'org-team': row.treeLevel === 1}">
+  <div ng-repeat="(colRenderIndex, col) in colContainer.renderedColumns track by col.uid"
+       ui-grid-one-bind-id-grid="rowRenderIndex + '-' + col.uid + '-cell'"
+       class="ui-grid-cell" ng-class="{'ui-grid-row-header-cell': col.isRowHeader}"
+       role="{{ col.isRowHeader ? 'rowheader' : 'gridcell' }}" ui-grid-cell></div>
+</div>
