@@ -4,6 +4,15 @@ One entry per working session, newest first. Each entry records what was done, w
 
 ---
 
+## Session 4: Friday 25 December 2026
+
+- **Decided:** D16 Angular Router with hash URLs; D17 AG Grid Community plus the CDK tree; D18 keep Bootstrap 3 CSS with CDK widgets; D19 no jQuery.
+- **Trial (throwaway, not in the repo):** AG Grid 37, CDK dialog and tree, and Angular Material's date picker on Angular 22.3, checked with 15 of our own tests. 14 passed; O3 needs the profile page, which the trial did not have.
+- **Tests improved because of the trial:** the test clock now runs instead of standing still (a frozen clock stops RxJS `debounceTime`); A12 finds calendar days in both date pickers; parity compares grids by their rows. 84 functional and 7 parity tests, all passed twice.
+- **`docs/MIGRATION_GUIDE.md` version 1 written.** Under review, one section at a time.
+
+---
+
 ## Session 3: 23 and 24 December 2026
 
 **Outcome:** team checklist written; the legacy app now runs on the real stack with ui-grid, ui-bootstrap and jQuery; all tests green.

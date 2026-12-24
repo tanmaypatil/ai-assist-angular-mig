@@ -94,7 +94,7 @@ async function startEveryTestTheSameWay(
   runTheTest: () => Promise<void>,
 ) {
   await api.reset();                    // 1. put back the original test data
-  await page.clock.setFixedTime(NOW);   // 2. "today" is Monday 2 March 2026, 9 am
+  await page.clock.install({ time: NOW });   // 2. "today" is Monday 2 March 2026, 9 am
   await runTheTest();                   // 3. run the test (it also gets a fresh browser)
 }
 

@@ -9,8 +9,8 @@ The exercise: build a small, deliberately classic AngularJS leave-management app
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Legacy AngularJS app and mock APIs | Done |
-| 2 | Playwright suite against the legacy app | Done: 84 tests and 5 parity tests |
-| 3 | Pre-work: discovery, decision register, migration guide | Next |
+| 2 | Playwright suite against the legacy app | Done: 84 tests and 7 parity tests |
+| 3 | Pre-work: discovery, decision register, migration guide | Guide written, under review: [docs/MIGRATION_GUIDE.md](docs/MIGRATION_GUIDE.md) |
 | 4 | Migration with both apps under test | Planned |
 | 5 | Verify, compare, measure | Planned |
 | 6 | Recorded demo video | Planned (last step) |

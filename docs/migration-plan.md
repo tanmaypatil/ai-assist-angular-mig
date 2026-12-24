@@ -174,7 +174,7 @@ The suite is written and stabilised against the legacy app before any Angular 22
 1. **Framework-agnostic locators only.** Use `getByTestId`, `getByRole` and `getByLabel`. Never select on `ng-*` attributes, `.ng-invalid` classes or Angular component tags.
 2. **One suite, two targets.** `playwright.config.ts` defines two projects, `legacy` (baseURL `http://localhost:8080`) and `modern` (`http://localhost:4200`). A `webServer` entry starts each app with its own API instance (see Phase 1).
 3. **Deterministic data.** A fixture calls `POST /reset` on that project’s API before every test.
-4. **Deterministic time.** `page.clock.setFixedTime('2026-03-02T09:00:00')` in the fixture, and `TZ=Asia/Kolkata` in the config, so “today”, past-date validation and the calendar month never drift.
+4. **Deterministic time.** `page.clock.install({ time })` in the fixture, starting at 2 March 2026, 9 am, and `TZ=Asia/Kolkata` in the config, so “today”, past-date validation and the calendar month never drift.
 5. **Page objects per screen** (`ApplyPage`, `ApprovalsPage`, `EmployeeSearchPage`, `CalendarPage`, `Header`). If the new app’s DOM must differ, only a page object changes, never a spec.
 6. **Assert behaviour and contract.** Besides visible results, a few specs assert the API request body with `page.waitForRequest`, so the new app must send the same payloads.
 7. **Structure snapshots, not pixels.** Use `toMatchAriaSnapshot` for the calendar and approval list. Screenshot comparison is optional and only worth it if you want pixel parity.
@@ -249,6 +249,8 @@ Each feature gets edge cases, not just the happy path, because these are the reg
 Prove the parity specs before migration by pointing both sides at the legacy app. They must pass that way, or they are flaky and will send the agent chasing false mismatches.
 
 ## Phase 3: pre-work before the agent runs
+
+**The guide is written: `docs/MIGRATION_GUIDE.md` (25 Dec 2026). It replaces the hard rules, concept map, conventions, screen plan, triage table and prompt in this plan, which describe the earlier, simpler app.**
 
 Pre-work produces one document, `docs/MIGRATION_GUIDE.md`, written by engineers and approved by the tech lead before Phase 4 starts. Engineers decide what the migrated code should be; the agent carries out that decision rather than optimising on its own.
 

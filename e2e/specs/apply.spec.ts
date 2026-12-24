@@ -163,12 +163,12 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
     await expect(applyPage.submit).toBeDisabled();
   });
 
-  // The only test that clicks in the calendar popup. Expect to adapt it if the date picker changes.
-  test('A12 a date can be picked in the calendar; weekends cannot', { tag: '@widget' }, async ({ applyPage, page }) => {
+  // The only test that clicks in the calendar popup.
+  test('A12 a date can be picked in the calendar; weekends cannot', { tag: '@widget' }, async ({ applyPage }) => {
     await applyPage.fromCalendarButton.click();
-    await expect(page.getByRole('gridcell', { name: '07', exact: true }).first().getByRole('button')).toBeDisabled();   // Saturday 7 March
+    await expect(applyPage.calendarDay(7)).toBeDisabled();   // Saturday 7 March
 
-    await page.getByRole('gridcell', { name: '10', exact: true }).getByRole('button').click();
+    await applyPage.calendarDay(10).click();
 
     await expect(applyPage.from).toHaveValue('10 Mar 2026');
   });

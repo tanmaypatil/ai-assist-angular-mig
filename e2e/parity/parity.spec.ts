@@ -5,6 +5,8 @@
  * apps behave the SAME, in two ways:
  *   1. The part of the screen that matters has the same structure (headings, tables, buttons,
  *      text), using Playwright's ARIA snapshot: a text outline of the page, as a screen reader sees it.
+ *      Grids are the exception: two grid libraries never build the same outline, so for a grid the
+ *      text of its rows is compared instead.
  *   2. The two apps send the same requests to their APIs: same URLs, same parameters, same data.
  *
  * Until Phase 4 both apps are the legacy app (on :8080 and :8081, each with its own API).
@@ -12,6 +14,7 @@
  * In Phase 4 the second app becomes the Angular 22 app (set PARITY_OTHER_URL and PARITY_OTHER_API_URL).
  */
 import { test as base, expect, type APIRequestContext, type Browser, type Locator, type Page, type Request } from '@playwright/test';
+import { elementsWithTestIdStartingWith } from '../pages/test-ids';
 import { TODAY, type AppOptions } from '../support/fixtures';
 import { appUrl } from '../support/urls';
 
@@ -83,7 +86,7 @@ async function openApp(
     baseURL: appURL, timezoneId: 'Asia/Kolkata', locale: 'en-GB', viewport: { width: 1360, height: 900 },
   });
   const page = await browserWindow.newPage();
-  await page.clock.setFixedTime(NOW);
+  await page.clock.install({ time: NOW });
 
   // 3. Write down every API request this app sends from now on.
   const app: App = { name, page, requestsSent: [] };
@@ -97,6 +100,36 @@ async function openApp(
 }
 
 // ---------------------------------------------------------------------------------------------
+// Describing the screen
+// ---------------------------------------------------------------------------------------------
+
+const GRIDS = ['approvals-table', 'employee-list', 'leave-types-grid', 'organisation-grid'];
+const GRID_ROWS = ['approval-row-', 'employee-row-', 'leave-type-row-', 'org-row-'];
+
+/**
+ * The text of every grid row on the screen, one line per row, top to bottom.
+ * Example: "L045 Meera Pillai Annual 16 Mar 2026 – 18 Mar 2026 3 4 days Child school annual day Approve Reject"
+ */
+async function readGridRows(page: Page): Promise<string[]> {
+  const rowTexts: string[] = [];
+  for (const testIdStart of GRID_ROWS) {
+    const texts = await elementsWithTestIdStartingWith(page, testIdStart).allInnerTexts();
+    for (const text of texts) {
+      rowTexts.push(text.replace(/\s+/g, ' ').trim());   // libraries put different spaces between cells
+    }
+  }
+  return rowTexts;
+}
+
+/** Marks the grids as hidden for screen readers, so the outline taken next leaves them out. */
+async function leaveGridsOutOfOutline(page: Page) {
+  for (const testId of GRIDS) {
+    const grids = page.getByTestId(testId);
+    await grids.evaluateAll((found) => found.forEach((grid) => grid.setAttribute('aria-hidden', 'true')));
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Running the same steps on both apps and comparing
 // ---------------------------------------------------------------------------------------------
 
@@ -105,11 +138,14 @@ async function runOnBothAppsAndCompare(
   steps: (page: Page) => Promise<void>,
   partOfScreenToCompare: (page: Page) => Locator,
 ) {
-  // 1. Run the steps on each app in turn, then take an outline of the screen.
+  // 1. Run the steps on each app in turn, then read the grid rows and take an outline of the rest.
   const screenOutlines: string[] = [];
+  const gridRows: string[][] = [];
   for (const app of apps) {
     await steps(app.page);
     await app.page.waitForLoadState('networkidle');   // wait until the app has stopped sending requests
+    gridRows.push(await readGridRows(app.page));
+    await leaveGridsOutOfOutline(app.page);
     const outline = await partOfScreenToCompare(app.page).ariaSnapshot();
     screenOutlines.push(outline);
   }
@@ -119,6 +155,8 @@ async function runOnBothAppsAndCompare(
   // 2. The screens must have the same structure and text.
   expect(candidateOutline, `the ${candidate.name} app's screen differs from the ${reference.name} app's`)
     .toBe(referenceOutline);
+  expect(gridRows[1], `the ${candidate.name} app's grid rows differ from the ${reference.name} app's`)
+    .toEqual(gridRows[0]);
 
   // 3. The apps must send the same requests, the same number of times. The ORDER is not compared:
   //    after an action the app sends several requests at once (badge, recent actions, list),
@@ -189,12 +227,31 @@ test.describe('Parity', () => {
     }, (page) => page.locator('body'));
   });
 
+  test('employees: the filtered list', { tag: '@search' }, async () => {
+    await runOnBothAppsAndCompare(apps, async (page) => {
+      await page.goto(appUrl('/employees'));
+      await page.getByTestId('employee-team-filter').selectOption('Payments');
+      await expect(page.getByTestId('employees-summary')).toHaveText('Showing 8 of 8');
+    }, (page) => page.locator('#main'));
+  });
+
   test('calendar: month grid, filter, details', { tag: '@calendar' }, async () => {
     await runOnBothAppsAndCompare(apps, async (page) => {
       await page.goto(appUrl('/calendar?month=2026-03'));
       await page.getByTestId('calendar-team-filter').selectOption('Platform');
       await page.getByTestId('leave-chip-L045').first().click();
       await expect(page.getByTestId('leave-details')).toBeVisible();
+    }, (page) => page.locator('#main'));
+  });
+
+  test('admin: the edited leave types grid', { tag: '@admin' }, async () => {
+    await runOnBothAppsAndCompare(apps, async (page) => {
+      const recentActionsLoaded = page.waitForResponse((response) => response.url().includes('/api/actions'));
+      await page.goto(appUrl('/apply'));
+      await recentActionsLoaded;
+      await page.getByTestId('user-switcher').selectOption('E1001');
+      await page.goto(appUrl('/admin/leave-types'));
+      await expect(page.getByTestId('leave-type-annual-daysPerYear')).toHaveText('18');
     }, (page) => page.locator('#main'));
   });
 

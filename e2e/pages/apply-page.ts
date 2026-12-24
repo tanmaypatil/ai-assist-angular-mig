@@ -76,4 +76,17 @@ export class ApplyPage {
     const ids = await this.rowIds();
     return ids[0];
   }
+
+  /**
+   * A day of the current month in the open calendar popup, e.g. 10 for 10 March.
+   * Date pickers label their days differently: "10" (ui-bootstrap) or "10 March 2026" (Angular
+   * Material). Both are accepted, so A12 works on both apps.
+   */
+  calendarDay(day: number) {
+    const dayAlone = `0?${day}`;
+    const dayWithMonth = `${day} March 2026`;
+    return this.page.getByRole('gridcell')
+      .getByRole('button', { name: new RegExp(`^(${dayAlone}|${dayWithMonth})$`) })
+      .first();   // ui-bootstrap also shows the first days of April
+  }
 }
