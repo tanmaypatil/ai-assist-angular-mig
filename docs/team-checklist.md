@@ -30,7 +30,8 @@ Use this on every pull request of the migrated Angular 22 app. Each item is a ye
 
 ## 4. Subscriptions (decided 23 Dec 2026)
 
-- [ ] Every `subscribe()` uses `takeUntilDestroyed()`, or is replaced by the `async` pipe in the template.
+- [ ] Every `subscribe()` that reads data uses `takeUntilDestroyed()`, or is replaced by the `async` pipe in the template.
+- [ ] A `subscribe()` that **saves** has no `takeUntilDestroyed()`: a save must finish even if the user leaves the screen. A comment says so.
 - [ ] `takeUntilDestroyed()` is called in the constructor or a field initialiser. Inside `ngOnInit`, it is given an injected `DestroyRef`.
 - [ ] No `takeUntil(destroy$)` with a `Subject` and `ngOnDestroy` in new code, even though the Holiday app uses it.
 

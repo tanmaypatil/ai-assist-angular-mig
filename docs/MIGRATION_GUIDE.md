@@ -1,6 +1,6 @@
 # Migration guide: Leave Manager, AngularJS 1.4 to Angular 22
 
-Version 1, 25 December 2026. Status: draft, waiting for Tanmay's review.
+Version 2, 25 December 2026. Used for the migration run of 25 December.
 
 This is the one document the migrating agent follows. If it disagrees with any other document in `docs/`, this one wins. Every pattern in section 5 was compiled on Angular 22.3 and tried against our Playwright tests in a throwaway app before it was written here.
 
@@ -36,8 +36,7 @@ Contents:
 **Agreed visible differences.** Nothing else may look or behave differently.
 
 1. The grids look like AG Grid, not ui-grid.
-2. Column filters sit in a row directly above the grid, not inside the column headings.
-3. The date popup looks like Angular Material's.
+2. The date popup looks like Angular Material's.
 
 ---
 
@@ -45,7 +44,7 @@ Contents:
 
 | ID | Decision | Choice | Decided by |
 | --- | --- | --- | --- |
-| D1 | Component style | NgModules, as in the Holiday app: `standalone: false`, one module per feature | Default, to confirm |
+| D1 | Component style | NgModules, as in the Holiday app: `standalone: false`, one module per feature | Tanmay, 25 Dec |
 | D2 | Template syntax | `@if`, `@for` with `track`, `@switch` | Default |
 | D3 | Change detection | `ChangeDetectionStrategy.Eager`, written on every component | Default |
 | D4 | Zone | zone.js | Default |
@@ -62,7 +61,7 @@ Contents:
 | D15 | Subscription cleanup | `takeUntilDestroyed()` or the `async` pipe | Tanmay, 23 Dec |
 | D16 | Router | Angular Router with hash URLs | Tanmay, 25 Dec |
 | D17 | Grid | AG Grid Community; Angular CDK tree for the organisation screen | Tanmay, 25 Dec |
-| D18 | Widgets | Angular CDK dialog and accordion. Date picker: Angular Material's (result of the trial, to confirm) | Tanmay, 25 Dec |
+| D18 | Widgets | Angular CDK dialog and accordion. Date picker: Angular Material's | Tanmay, 25 Dec |
 | D19 | jQuery | Removed, together with `bootstrap.min.js` | Tanmay, 25 Dec |
 
 "Default" means the rule "the Holiday app wins": the row copies what the Holiday app does today.
@@ -80,7 +79,7 @@ Contents:
 5. **Use only the patterns in sections 4 and 5.** If something is not covered, choose the simplest way the Holiday app would do it, and log the choice in the notes.
 6. **Nothing deprecated** in Angular, and none of these: Signal Forms, `httpResource`, `resource`, `effect()`, signal inputs, `@Service()`.
 7. **Every component** sets `changeDetection: ChangeDetectionStrategy.Eager`. Without it Angular 22 uses OnPush, and plain fields stop refreshing the screen.
-8. **Every `subscribe()`** has `takeUntilDestroyed()` as the last operator in its pipe, or is replaced by the `async` pipe. The only exception is a service that lives as long as the app.
+8. **Every `subscribe()`** has `takeUntilDestroyed()` as the last operator in its pipe, or is replaced by the `async` pipe. Two exceptions: a service that lives as long as the app, and **saving** (pattern 5.3).
 9. **Business rules live in `leave.rules.ts` only.** Components call them and never repeat them.
 10. **TypeScript strict mode, no `any`.**
 11. **No jQuery and no direct DOM changes.** The one exception is naming grid rows (pattern 5.4).
@@ -104,7 +103,7 @@ Contents:
 | ui-router state | Route in `app-routing.module.ts` |
 | Abstract `app` state with `views/layout.html` | `LayoutComponent` as parent route, with `children` |
 | `resolve: currentUser` | `CurrentUserResolver` class on the parent route |
-| `$stateChangeStart` role check | `SupervisorGuard` class with `canActivate` |
+| `$stateChangeStart` role check | `SupervisorGuard` class with `canActivate`. Angular runs guards **before** resolvers, so the guard itself waits for the current user |
 | `$stateChangeSuccess` breadcrumbs | `BreadcrumbService` listening to `router.events` (`NavigationEnd`) |
 | State `data` | Route `data`: `title`, `crumbs` |
 | `ui-sref`, `ng-href="#/..."` | `routerLink` (writes a real `href="#/..."`) |
@@ -124,7 +123,7 @@ Contents:
 | `uib-accordion` | CDK accordion |
 | `uib-datepicker-popup` | Material date picker (5.9) |
 | `uib-tooltip` | AG Grid's `tooltipField` |
-| `externalFilterService` | A filter form above the grid (5.5) |
+| `externalFilterService` | `shared/heading-filter.component.ts` and `shared/server-grid.ts` (5.5) |
 | `infiniteScrollService` | A small method in the component (5.6) |
 | `gridStateService` | AG Grid's column state in `localStorage` (5.4) |
 
@@ -179,13 +178,14 @@ constructor(private leaveService: LeaveService) {
 
 ### 5.3 Saving
 
-- Use `switchMap` for reading only. A save must never be cancelled halfway.
+- **A save must always finish, even when the user leaves the screen.** Approving is two requests; stopping after the first leaves the request approved but the balance unchanged. So a `subscribe()` that saves has **no** `takeUntilDestroyed()`. It cannot leak: an HTTP request ends by itself. Say so in a comment.
+- For the same reason, never use `switchMap` around a save. `switchMap` is for reading.
 - For several saves in order, use `concatMap`. "Approve selected" needs this: each approval must see the balance the previous one left.
 
 ```ts
+// Saving: no takeUntilDestroyed, so it finishes even if the user leaves the screen.
 from(selectedLeaves).pipe(
   concatMap((leave) => this.approveOne(leave)),
-  takeUntilDestroyed(this.destroyRef),
 ).subscribe(...);
 ```
 
@@ -195,11 +195,10 @@ The grid only shows rows. The server sorts, filters and pages.
 
 ```html
 <div data-testid="approvals-table">
-  <!-- filter form goes here, see 5.5 -->
   <ag-grid-angular class="approvals-grid"
     [rowData]="leaves" [columnDefs]="columns" [defaultColDef]="defaultColumn"
     [getRowId]="rowId" [processRowPostCreate]="nameRow"
-    [ensureDomOrder]="true" [suppressColumnVirtualisation]="true"
+    [enableFilterHandlers]="true" [ensureDomOrder]="true" [suppressColumnVirtualisation]="true"
     (gridReady)="onGridReady($event)" (sortChanged)="onSortChanged()" />
 </div>
 ```
@@ -242,10 +241,16 @@ private sortParams(): Record<string, string> {
 
 ### 5.5 Column filters
 
-A reactive form above the grid, **inside** the element with the grid's test ID. Keep the labels: `Filter by type`, `Filter by employee`.
+The filter boxes stay inside the column headings. `shared/heading-filter.component.ts` draws one box (or dropdown) and only reports what was typed. AG Grid itself never filters.
 
 ```ts
-this.filters.valueChanges.pipe(debounceTime(300), takeUntilDestroyed())
+{ field: 'type', headerName: 'Type', ...headingFilter({ label: 'Filter by type', choices: LEAVE_TYPES, onFilter }) }
+```
+
+It uses AG Grid's `floatingFilterComponent` with `enableFilterHandlers` set to true (the older way is deprecated). Keep the labels: `Filter by type`, `Filter by employee`. Wait for the user to stop typing:
+
+```ts
+this.filterTyped$.pipe(debounceTime(300), takeUntilDestroyed())
   .subscribe(() => this.showFirstPage());
 ```
 
@@ -382,7 +387,8 @@ Shell tests (`@shell`) use several screens, so some can only pass once those scr
 | `approvals.controller.js`, `views/grid/approval-*.html` | `leave/approvals.component.*`, `leave/approval-cells.component.ts`, `leave/reject-dialog.component.*`, `leave/approvals.csv.ts` |
 | `calendar.controller.js` | `calendar/calendar.component.*` |
 | `leave-types.controller.js`, `organisation.controller.js` | `admin/leave-types.component.*`, `admin/organisation.component.*` |
-| `external-filter`, `infinite-scroll`, `grid-state` services | No file: patterns 5.4 to 5.6 inside the components |
+| `external-filter.service.js` | `shared/heading-filter.component.ts`, `shared/server-grid.ts` (sort order and text for the server) |
+| `infinite-scroll`, `grid-state` services | No file: patterns 5.4 and 5.6 inside the components |
 | `grid-templates.run.js` | No file: not needed |
 
 Each feature folder also has its module, for example `leave/leave.module.ts`.
