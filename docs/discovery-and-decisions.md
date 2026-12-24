@@ -109,9 +109,9 @@ The values below assume a simple app upgraded from Angular 15 to 22; the discove
 | D13 | Unit test runner | Same as Holiday | To detect | Same as Holiday; Playwright is the migration gate |  |
 | D14 | Styling | Bootstrap 3 CSS as is; upgrade | Not applicable | Keep as is; a styling upgrade is a separate change |  |
 | D15 | Subscription cleanup | `takeUntil(destroy$)` with `ngOnDestroy`; `takeUntilDestroyed()`; `async` pipe | `takeUntil(destroy$)` in 3 components | `takeUntilDestroyed()` or the `async` pipe: stable, nothing to forget | Change from Holiday: `takeUntilDestroyed()` or `async` pipe (Tanmay, 23 Dec 2026) |
-| D16 | Router | Angular Router; UI-Router for Angular | Angular Router | Angular Router with hash URLs (`withHashLocation()`): matches Holiday, no extra library, bookmarks keep working |  |
+| D16 | Router | Angular Router; UI-Router for Angular | Angular Router | Angular Router with hash URLs (`withHashLocation()`): matches Holiday, no extra library, bookmarks keep working |Agreed: Angular Router with hash URLs (Tanmay, 25 Dec 2026) |
 | D17 | Data grid | AG Grid Community; AG Grid Enterprise (paid); Angular CDK or Material table, hand-built; PrimeNG | None | AG Grid Community for worklists and editing, plus the Angular CDK tree for the organisation tree, because AG Grid's tree data needs the paid edition |  |
-| D18 | Bootstrap 3 widgets | Keep Bootstrap 3 CSS with Angular CDK; move to Bootstrap 5 with ngx-bootstrap | Bootstrap 3 CSS, no widgets | Keep Bootstrap 3 CSS; CDK dialog and accordion; a plain field for collapse. Date picker: short trial first |  |
+| D18 | Bootstrap 3 widgets | Keep Bootstrap 3 CSS with Angular CDK; move to Bootstrap 5 with ngx-bootstrap | Bootstrap 3 CSS, no widgets | Keep Bootstrap 3 CSS; CDK dialog and accordion; a plain field for collapse. Date picker: short trial first |Agreed: keep Bootstrap 3 CSS; Angular CDK dialog and accordion; date picker trial first (Tanmay, 25 Dec 2026) |
 | D19 | jQuery | Remove; keep as a bridge | None | Remove: every use has an Angular replacement |  |
 
 ## Part 4: Prompt for the discovery step
