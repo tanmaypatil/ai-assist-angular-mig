@@ -182,7 +182,7 @@ The migration must reproduce these exactly, not fix them. They belong in the gui
 
 ## 12. Rebuilt on the real stack (24 Dec 2026)
 
-The app was first built on AngularJS 1.8 with ngRoute (git tag `legacy-angularjs-1.8`). It was rebuilt on the stack our real legacy apps use, so the migration rehearses what the teams will face. Stage 1 swapped the framework and router; stages 2 and 3 add angular-ui-bootstrap, angular-messages, jQuery modals and ui-grid.
+The app was first built on AngularJS 1.8 with ngRoute (branch `legacy-angularjs-1.8-snapshot`). It was rebuilt on the stack our real legacy apps use, so the migration rehearses what the teams will face. Stage 1 swapped the framework and router; stages 2 and 3 add angular-ui-bootstrap, angular-messages, jQuery modals and ui-grid.
 
 What Stage 1 changed in the tests: only how screens are opened (`appUrl()` in `e2e/support/urls.ts`) and the exact `href` values in L3 (`linkHref()`). URL checks such as `toHaveURL(/\/employees\/E1004$/)` work with both URL styles.
 

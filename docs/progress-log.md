@@ -12,7 +12,7 @@ One entry per working session, newest first. Each entry records what was done, w
 
 - **D15 subscription cleanup: Change** to `takeUntilDestroyed()` or the `async` pipe (Tanmay, 23 Dec).
 - **Team checklist** written (Team checklist tab, `docs/team-checklist.md`) and checked against angular.dev's migrations page: added class bindings, `@Injectable` over the new `@Service`, no unused imports, and which open decisions have an official automated migration.
-- **Rebuild the legacy app on the real stack** (24 Dec): AngularJS 1.4.9, ui-router 0.2.18 with hash URLs, Bootstrap 3.3.7 with its jQuery plugins, jQuery 3.5.1, angular-ui-bootstrap 2.5.0, angular-messages, ui-grid 3.1.1. Replace the old app (tag `legacy-angularjs-1.8`), use the proposed screen map, build in three stages with check-ins.
+- **Rebuild the legacy app on the real stack** (24 Dec): AngularJS 1.4.9, ui-router 0.2.18 with hash URLs, Bootstrap 3.3.7 with its jQuery plugins, jQuery 3.5.1, angular-ui-bootstrap 2.5.0, angular-messages, ui-grid 3.1.1. Replace the old app (kept on branch `legacy-angularjs-1.8-snapshot`), use the proposed screen map, build in three stages with check-ins.
 
 ### Stage 1 done
 
