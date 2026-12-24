@@ -163,7 +163,7 @@ leave-migration/
   docs/           MIGRATION_GUIDE.md, MIGRATION_PROMPT.md, MIGRATION_NOTES.md
 ```
 
-You can have Claude Code generate the legacy app from this section: paste the screens table, patterns list and testability rules as the prompt, and tell it to use AngularJS 1.8 idioms only.
+You can have Claude Code generate the legacy app from this section: paste the screens table, patterns list and testability rules as the prompt, and tell it to use AngularJS 1.4 idioms only.
 
 ## Phase 2: Playwright suite against the old app
 
@@ -279,7 +279,7 @@ One guide keeps every rule in one place for both the agent and reviewers. Aim fo
 
 **Concept map**
 
-| AngularJS 1.8 | Angular 22 (baseline patterns only) |
+| AngularJS 1.4 | Angular 22 (baseline patterns only) |
 | --- | --- |
 | `angular.module`, `.config`, `.run` | `bootstrapApplication` with providers in `app.config.ts` |
 | Controller + `$scope` / `controllerAs` | Standalone component class; `plain fields for` local state |
@@ -375,7 +375,7 @@ One prompt drives the whole migration, but it works screen by screen, and both a
 Run this prompt in Claude Code from the repo root, with the Angular CLI MCP server and Playwright configured:
 
 ```markdown
-Migrate the AngularJS 1.8 app in ./legacy-app to Angular 22 in ./modern-app, one screen at a time.
+Migrate the AngularJS 1.4 app in ./legacy-app to Angular 22 in ./modern-app, one screen at a time.
 
 Read before writing any code:
 1. docs/MIGRATION_GUIDE.md, all of it: hard rules, concept and file maps, conventions,
@@ -478,7 +478,7 @@ After the session, collect the answers into the guide and run the discovery prom
 ## Deliverables checklist
 
 - [ ] `api/` mock backend: seed, `/reset`, one instance per app
-- [ ] `legacy-app/` AngularJS 1.8 app: four screens, left menu, breadcrumbs, pagination, cross-page links, recent actions; testability rules applied
+- [ ] `legacy-app/` AngularJS 1.4 app: six screens, left menu, breadcrumbs, pagination, cross-page links, recent actions; testability rules applied
 - [ ] `e2e/` Playwright suite, \~43 tests tagged by screen and `@shell`, green three times on `legacy`
 - [ ] `e2e/parity/` parity tests, proven legacy-against-legacy
 - [ ] `docs/MIGRATION_GUIDE.md`: rules, maps, conventions, readability, screen plan, triage table; approved by the tech lead
