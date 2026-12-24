@@ -1,0 +1,14 @@
+<section class="recent-actions" data-testid="recent-actions" aria-labelledby="recent-actions-title">
+  <h2 id="recent-actions-title">Recent actions</h2>
+  @if (actions.length) {
+    <ol>
+      @for (action of actions; track action.id) {
+        <li data-testid="recent-action">
+          <a [href]="'#' + action.url" data-testid="recent-action-link" [attr.data-action-type]="action.type">{{ action.label }}</a>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="text-muted small" data-testid="recent-actions-empty">No recent actions yet.</p>
+  }
+</section>

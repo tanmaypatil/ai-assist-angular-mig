@@ -1,0 +1,24 @@
+<h1 data-testid="page-title">Leave types</h1>
+<p class="text-muted">Double-click a cell to change it, then save.</p>
+
+@if (message) {
+  <div class="alert alert-success" role="status" data-testid="leave-types-message">{{ message }}</div>
+}
+@for (error of errors; track error.leaveTypeId) {
+  <div class="alert alert-danger" role="alert" [attr.data-testid]="'leave-type-error-' + error.leaveTypeId">{{ error.text }}</div>
+}
+
+<div class="grid-toolbar">
+  <button type="button" class="btn btn-primary btn-sm" data-testid="leave-types-save"
+          [disabled]="!unsavedIds.length" (click)="saveChanges()">Save changes ({{ unsavedIds.length }})</button>
+  <button type="button" class="btn btn-default btn-sm" data-testid="leave-types-discard"
+          [disabled]="!unsavedIds.length" (click)="discardChanges()">Discard changes</button>
+</div>
+
+<div data-testid="leave-types-grid">
+  <ag-grid-angular class="leave-types-grid" [theme]="gridTheme" [rowHeight]="36"
+    [rowData]="leaveTypes" [columnDefs]="columns" [defaultColDef]="defaultColumn"
+    [getRowId]="rowId" [processRowPostCreate]="nameRow"
+    [ensureDomOrder]="true" [suppressNoRowsOverlay]="true" [stopEditingWhenCellsLoseFocus]="true"
+    (gridReady)="onGridReady($event)" (cellValueChanged)="onEdited($event)" />
+</div>

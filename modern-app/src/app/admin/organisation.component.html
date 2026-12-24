@@ -1,0 +1,26 @@
+<h1 data-testid="page-title">Organisation</h1>
+<div class="grid-toolbar">
+  <button type="button" class="btn btn-default btn-sm" data-testid="org-expand-all" (click)="tree.expandAll()">Expand all</button>
+  <button type="button" class="btn btn-default btn-sm" data-testid="org-collapse-all" (click)="tree.collapseAll()">Collapse all</button>
+</div>
+
+<div data-testid="organisation-grid">
+  <div class="org-heading"><span class="org-name">Name</span><span class="org-info">Role or size</span></div>
+  <cdk-tree #tree class="org-tree" [dataSource]="departments" [childrenAccessor]="childrenOf">
+    <cdk-nested-tree-node *cdkTreeNodeDef="let node" [isExpandable]="node.children.length > 0">
+      <div class="org-row" [class]="'org-' + node.level" [attr.data-testid]="'org-row-' + node.id">
+        @if (node.children.length) {
+          <button type="button" class="org-toggle" cdkTreeNodeToggle [attr.data-testid]="'toggle-' + node.id"
+                  [attr.aria-expanded]="tree.isExpanded(node)" [attr.aria-label]="'Show or hide ' + node.name"></button>
+          <span class="org-name">{{ node.name }}</span>
+        } @else {
+          <a class="org-name" [routerLink]="['/employees', node.id]" [attr.data-testid]="'org-link-' + node.id">{{ node.name }}</a>
+        }
+        <span class="org-info">{{ node.info }}</span>
+      </div>
+      @if (tree.isExpanded(node)) {
+        <ng-container cdkTreeNodeOutlet />
+      }
+    </cdk-nested-tree-node>
+  </cdk-tree>
+</div>

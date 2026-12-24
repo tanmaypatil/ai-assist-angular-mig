@@ -1,0 +1,12 @@
+<header class="app-header" data-testid="app-header">
+  <span class="brand">Leave Manager</span>
+  <div class="user-switch">
+    <label for="user-switcher">Signed in as</label>
+    <select id="user-switcher" class="form-control input-sm" data-testid="user-switcher" (change)="switchUser($event)">
+      @for (employee of employees; track employee.id) {
+        <option [value]="employee.id" [selected]="employee.id === selectedUserId">{{ userLabel(employee) }}</option>
+      }
+    </select>
+  </div>
+</header>
+<router-outlet />

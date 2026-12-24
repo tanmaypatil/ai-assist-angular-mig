@@ -1,0 +1,29 @@
+<aside class="side-nav" data-testid="side-nav" [attr.data-collapsed]="collapsed">
+  <button type="button" class="btn btn-default btn-sm nav-toggle" data-testid="nav-toggle"
+          [attr.aria-expanded]="!collapsed" aria-controls="main-menu" (click)="collapsedChange.emit(!collapsed)">
+    @if (collapsed) {
+      <span aria-label="Expand menu">&raquo;</span>
+    } @else {
+      <span>&laquo; Collapse menu</span>
+    }
+  </button>
+
+  <nav aria-label="Main menu" id="main-menu">
+    <ul class="nav nav-pills nav-stacked">
+      @for (item of items; track item.path) {
+        <li [class.active]="isActive(item.path)">
+          <a [routerLink]="item.path" [attr.data-testid]="item.testId" [attr.aria-current]="isActive(item.path) ? 'page' : null">
+            <span class="nav-icon" aria-hidden="true">{{ item.letter }}</span><span class="nav-label">{{ item.label }}</span>
+            @if (item.showsPendingCount) {
+              <span class="badge" data-testid="nav-approvals-badge" [attr.aria-label]="pendingCount + ' pending'">{{ pendingCount }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  @if (!collapsed) {
+    <app-recent-actions />
+  }
+</aside>

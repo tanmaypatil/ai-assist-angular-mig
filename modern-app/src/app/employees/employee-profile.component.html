@@ -1,0 +1,51 @@
+@if (loading) {
+  <p class="text-muted">Loading&hellip;</p>
+} @else if (employee) {
+  <div data-testid="employee-profile">
+    <h1 data-testid="page-title">{{ employee.name }} <small data-testid="profile-id">{{ employee.id }}</small></h1>
+
+    <dl class="dl-horizontal profile-details">
+      <dt>Team</dt><dd data-testid="profile-team">{{ employee.team }}</dd>
+      <dt>Role</dt><dd data-testid="profile-role">{{ employee.role === 'supervisor' ? 'Supervisor' : 'Employee' }}</dd>
+      <dt>Supervisor</dt>
+      <dd data-testid="profile-supervisor">
+        @if (supervisor; as person) {
+          <a [routerLink]="['/employees', person.id]">{{ person.name }}</a>
+        } @else {
+          <span>None</span>
+        }
+      </dd>
+    </dl>
+
+    <h2>Leave balance</h2>
+    <table class="table table-condensed balance-table" data-testid="profile-balances">
+      <thead><tr><th scope="col">Annual</th><th scope="col">Sick</th><th scope="col">Casual</th></tr></thead>
+      <tbody><tr>
+        <td data-testid="balance-annual">{{ employee.balance.annual }}</td>
+        <td data-testid="balance-sick">{{ employee.balance.sick }}</td>
+        <td data-testid="balance-casual">{{ employee.balance.casual }}</td>
+      </tr></tbody>
+    </table>
+
+    <h2>Latest leave requests</h2>
+    @if (leaves.length) {
+      <ul class="list-unstyled profile-leaves" data-testid="profile-leaves">
+        @for (leave of leaves; track leave.id) {
+          <li [attr.data-testid]="'profile-leave-' + leave.id">
+            <a routerLink="/calendar" [queryParams]="{ month: leave.from.slice(0, 7), highlight: leave.id }"
+               [attr.data-testid]="'profile-leave-link-' + leave.id">{{ leave.id }}: {{ leave.type }}, {{ leave.from | date: dateFormat }} &ndash; {{ leave.to | date: dateFormat }}</a>
+            <app-leave-status-badge [status]="leave.status" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-muted">No leave requests.</p>
+    }
+  </div>
+} @else {
+  <div data-testid="employee-not-found">
+    <h1 data-testid="page-title">No employee found</h1>
+    <div class="alert alert-warning" role="alert">No employee found with ID <strong data-testid="not-found-id">{{ id }}</strong>.</div>
+    <a routerLink="/employees" data-testid="back-to-employees">Back to employees</a>
+  </div>
+}

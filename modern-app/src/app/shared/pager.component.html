@@ -1,0 +1,22 @@
+@if (total > 0) {
+  <nav class="pager-bar" aria-label="Pagination" [attr.data-testid]="testId">
+    <span class="pager-summary" [attr.data-testid]="testId + '-summary'">Showing {{ first }}&ndash;{{ last }} of {{ total }}</span>
+    <ul class="pagination pagination-sm">
+      <li [class.disabled]="page <= 1">
+        <button type="button" class="btn btn-link" [attr.data-testid]="testId + '-prev'"
+                [disabled]="page <= 1" (click)="go(page - 1)">Previous</button>
+      </li>
+      @for (number of pages; track number) {
+        <li [class.active]="number === page">
+          <button type="button" class="btn btn-link" [attr.data-testid]="testId + '-page-' + number"
+                  [attr.aria-label]="'Page ' + number" [attr.aria-current]="number === page ? 'page' : null"
+                  (click)="go(number)">{{ number }}</button>
+        </li>
+      }
+      <li [class.disabled]="page >= pageCount">
+        <button type="button" class="btn btn-link" [attr.data-testid]="testId + '-next'"
+                [disabled]="page >= pageCount" (click)="go(page + 1)">Next</button>
+      </li>
+    </ul>
+  </nav>
+}

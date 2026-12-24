@@ -1,0 +1,15 @@
+@if (trail.length) {
+  <nav aria-label="Breadcrumb" data-testid="breadcrumbs">
+    <ol class="breadcrumb">
+      @for (crumb of trail; track $index) {
+        <li [class.active]="$last">
+          @if ($last) {
+            <span aria-current="page" data-testid="crumb-current">{{ crumb.label }}</span>
+          } @else {
+            <a [routerLink]="crumb.path" [attr.data-testid]="'crumb-' + $index">{{ crumb.label }}</a>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

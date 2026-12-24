@@ -9,6 +9,10 @@ angular.module('leaveApp').run(['$templateCache', function ($templateCache) {
     '     data-testid="select-{{ grid.options.rowLabel(row.entity) }}" ' +
     '     ng-click="selectButtonClick(row, $event)">&nbsp;</div>');
 
+  $templateCache.put('ui-grid/selectionSelectAllButtons',
+    '<div class="ui-grid-selection-row-header-buttons ui-grid-icon-ok" ng-class="{\'ui-grid-all-selected\': grid.selection.selectAll}"' +
+    ' role="checkbox" aria-checked="{{ !!grid.selection.selectAll }}" aria-label="Select all" ng-click="headerButtonClick($event)"></div>');
+
   $templateCache.put('ui-grid/treeBaseRowHeaderButtons',
     '<div class="ui-grid-tree-base-row-header-buttons" ng-class="{\'ui-grid-tree-base-header\': row.treeLevel > -1}">' +
     '  <span ng-if="row.treeNode.children.length" role="button" tabindex="0" ' +

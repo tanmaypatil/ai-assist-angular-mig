@@ -9,9 +9,9 @@
  *      text of its rows is compared instead.
  *   2. The two apps send the same requests to their APIs: same URLs, same parameters, same data.
  *
- * Until Phase 4 both apps are the legacy app (on :8080 and :8081, each with its own API).
- * They must pass that way first, or the migration would chase differences that are not real.
- * In Phase 4 the second app becomes the Angular 22 app (set PARITY_OTHER_URL and PARITY_OTHER_API_URL).
+ * One app is the legacy app (:8080), the other the Angular 22 app (:4200), each with its own API.
+ * Before the migration these tests compared the legacy app with a second copy of itself, to prove
+ * that the tests do not report differences that are not real.
  */
 import { test as base, expect, type APIRequestContext, type Browser, type Locator, type Page, type Request } from '@playwright/test';
 import { elementsWithTestIdStartingWith } from '../pages/test-ids';
@@ -25,7 +25,7 @@ type App = { name: string; page: Page; requestsSent: string[] };
 
 const test = base.extend<AppOptions>({
   apiURL: ['http://localhost:3001', { option: true }],
-  otherURL: ['http://localhost:8081', { option: true }],
+  otherURL: ['http://localhost:4200', { option: true }],
   otherApiURL: ['http://localhost:3002', { option: true }],
 });
 

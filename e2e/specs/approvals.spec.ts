@@ -171,6 +171,25 @@ test.describe('Approvals', { tag: '@approvals' }, () => {
     expect([arjunsLeave.status, meerasLeave.status], 'both are Approved on the server').toEqual(['Approved', 'Approved']);
   });
 
+  test('P9c the box in the heading selects every request on the page, and none again', async ({ approvalsPage }) => {
+    await approvalsPage.open();
+
+    await approvalsPage.selectAll.click();
+    await expect(approvalsPage.approveSelected).toHaveText('Approve selected (5)');
+    await expect(approvalsPage.checkbox('L048')).toBeChecked();
+
+    await approvalsPage.selectAll.click();
+    await expect(approvalsPage.approveSelected).toHaveText('Approve selected (0)');
+    await expect(approvalsPage.checkbox('L048')).not.toBeChecked();
+
+    // Another page starts with nothing selected.
+    await approvalsPage.selectAll.click();
+    await approvalsPage.pager.next.click();
+    await expect(approvalsPage.pager.summary).toHaveText('Showing 6–10 of 14');
+    await expect(approvalsPage.approveSelected).toHaveText('Approve selected (0)');
+    await expect(approvalsPage.selectAll).not.toBeChecked();
+  });
+
   test('P9b approving together checks each balance after the previous approval', async ({ approvalsPage, api }) => {
     // Arjun (E1006) has two requests on page 1: L048 (2 Annual days) and L041 (2 Casual days).
     // Make them compete for the same balance: both Annual, with only 3 days left.
@@ -186,6 +205,27 @@ test.describe('Approvals', { tag: '@approvals' }, () => {
     await expect(approvalsPage.approveError('L041')).toHaveText('Cannot approve: 2 days requested, only 1 Annual day left.');
     const arjun = await api.employee('E1006');
     expect(arjun.balance.annual, "Arjun's Annual balance: 3 minus the 2 days of L048 only").toBe(3 - 2);
+  });
+
+  test('P9d an approval finishes even when the user leaves the screen halfway', async ({ approvalsPage, shell, api, page }) => {
+    await approvalsPage.open();
+    // Approving is two requests: the status, then the balance. Hold the first one back.
+    let releaseStatusRequest = () => {};
+    const released = new Promise<void>((resolve) => { releaseStatusRequest = resolve; });
+    await page.route('**/api/leaves/L048', async (route) => {
+      await released;
+      await route.continue();
+    });
+    const balanceBefore = (await api.employee('E1006')).balance.annual;
+
+    await approvalsPage.approveButton('L048').click();
+    await shell.navLink('employees').click();
+    await expect(shell.pageTitle).toHaveText('Employees');
+    releaseStatusRequest();
+
+    // L048 is 2 Annual days.
+    await expect.poll(async () => (await api.employee('E1006')).balance.annual).toBe(balanceBefore - 2);
+    expect((await api.leave('L048')).status).toBe('Approved');
   });
 
   test('P10 requests waiting more than 5 days are marked', async ({ approvalsPage }) => {

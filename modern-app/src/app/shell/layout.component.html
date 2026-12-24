@@ -1,0 +1,13 @@
+<div class="layout" [class.nav-collapsed]="navCollapsed">
+  <app-side-nav [collapsed]="navCollapsed" (collapsedChange)="setCollapsed($event)" />
+  <main class="content" id="main">
+    @if (error$ | async; as error) {
+      <div class="alert alert-danger error-banner" role="alert" data-testid="error-banner">
+        <button type="button" class="close" data-testid="error-banner-close" aria-label="Close" (click)="dismissError()">&times;</button>
+        {{ error }}
+      </div>
+    }
+    <app-breadcrumbs />
+    <router-outlet />
+  </main>
+</div>

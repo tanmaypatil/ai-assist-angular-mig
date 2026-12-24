@@ -1,0 +1,86 @@
+<h1 data-testid="page-title">Leave calendar</h1>
+
+<div class="calendar-toolbar">
+  <button type="button" class="btn btn-default btn-sm" data-testid="calendar-prev" (click)="changeMonth(-1)" aria-label="Previous month">&lsaquo; Previous</button>
+  <h2 class="calendar-month" data-testid="calendar-month-label" aria-live="polite">{{ monthLabel }}</h2>
+  <button type="button" class="btn btn-default btn-sm" data-testid="calendar-next" (click)="changeMonth(1)" aria-label="Next month">Next &rsaquo;</button>
+</div>
+
+<cdk-accordion class="calendar-accordion">
+  <div role="tablist" class="panel-group">
+    <cdk-accordion-item #filters="cdkAccordionItem" class="panel panel-default" [expanded]="true">
+      <div role="tab" id="calendar-filters-tab" class="panel-heading" [attr.aria-selected]="filters.expanded">
+        <h4 class="panel-title">
+          <a role="button" class="accordion-toggle" tabindex="0" aria-controls="calendar-filters-panel" [attr.aria-expanded]="filters.expanded"
+             (click)="filters.toggle()" (keydown.enter)="filters.toggle()">Team filter and legend</a>
+        </h4>
+      </div>
+      <div role="tabpanel" id="calendar-filters-panel" aria-labelledby="calendar-filters-tab" [hidden]="!filters.expanded">
+        <div class="panel-body">
+          <div class="form-inline calendar-filter">
+            <label for="calendar-team">Team</label>
+            <select id="calendar-team" class="form-control input-sm" data-testid="calendar-team-filter" (change)="changeTeam($event)">
+              <option value="" [selected]="team === ''">All teams</option>
+              @for (name of teams; track name) {
+                <option [value]="name" [selected]="name === team">{{ name }}</option>
+              }
+            </select>
+          </div>
+          <p class="calendar-legend small">
+            <span class="chip status-approved">Approved</span>
+            <span class="chip status-pending">Pending</span>
+            <span class="text-muted">Weekends are shaded.</span>
+          </p>
+        </div>
+      </div>
+    </cdk-accordion-item>
+  </div>
+</cdk-accordion>
+
+<table class="calendar" data-testid="calendar-grid">
+  <thead><tr>
+    @for (weekday of weekdays; track weekday) { <th scope="col">{{ weekday }}</th> }
+  </tr></thead>
+  <tbody>
+    @for (week of weeks; track week[0].iso) {
+      <tr>
+        @for (day of week; track day.iso) {
+          <td [attr.data-testid]="'calendar-day-' + day.iso" [attr.data-weekend]="day.weekend"
+              [class.weekend]="day.weekend" [class.other-month]="!day.inMonth" [class.today]="day.today">
+            <span class="day-number">{{ day.day }}</span>
+            @for (leave of day.leaves; track leave.id) {
+              <button type="button" class="chip" [class]="'status-' + leave.status.toLowerCase()"
+                      [class.highlighted]="leave.id === highlight"
+                      [attr.data-testid]="'leave-chip-' + leave.id" [attr.data-status]="leave.status"
+                      [attr.data-highlighted]="leave.id === highlight"
+                      [attr.aria-label]="employeeName(leave.empId) + ', ' + leave.type + ' leave, ' + leave.status"
+                      (click)="select(leave)">{{ firstName(leave.empId) }}</button>
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>
+
+@if (selected; as leave) {
+  <section class="panel panel-info leave-details" data-testid="leave-details" aria-labelledby="leave-details-title">
+    <div class="panel-heading">
+      <h3 class="panel-title" id="leave-details-title">Request {{ leave.id }}</h3>
+    </div>
+    <div class="panel-body">
+      <dl class="dl-horizontal">
+        <dt>Employee</dt><dd><a [routerLink]="['/employees', leave.empId]" data-testid="details-employee">{{ employeeName(leave.empId) }}</a></dd>
+        <dt>Type</dt><dd data-testid="details-type">{{ leave.type }}</dd>
+        <dt>Dates</dt><dd data-testid="details-dates">{{ leave.from | date: dateFormat }} &ndash; {{ leave.to | date: dateFormat }}</dd>
+        <dt>Working days</dt><dd data-testid="details-days">{{ leave.days }}</dd>
+        <dt>Status</dt><dd><app-leave-status-badge [status]="leave.status" /></dd>
+        <dt>Reason</dt><dd data-testid="details-reason">{{ leave.reason }}</dd>
+        @if (leave.handOverTo) {
+          <dt>Hand over to</dt><dd data-testid="details-hand-over">{{ employeeName(leave.handOverTo) }}</dd>
+        }
+      </dl>
+      <button type="button" class="btn btn-default btn-sm" data-testid="details-close" (click)="closeDetails()">Close</button>
+    </div>
+  </section>
+}

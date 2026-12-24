@@ -2,16 +2,32 @@ import { defineConfig, devices } from '@playwright/test';
 import type { AppOptions } from './e2e/support/fixtures';
 
 // One suite, several targets. The specs only know URLs, visible text, roles and data-testid,
-// so the same files run against the AngularJS app now and the Angular 22 app in Phase 4.
+// so the same files run against the AngularJS app and the Angular 22 app.
 //
-//   npx playwright test --project=legacy     the AngularJS app (Phase 2)
-//   npx playwright test --project=modern     the Angular 22 app (Phase 4)
-//   npx playwright test --project=parity     both apps side by side (legacy vs legacy until Phase 4)
+//   npx playwright test --project=legacy     the AngularJS app
+//   npx playwright test --project=modern     the Angular 22 app
+//   npx playwright test --project=parity     both apps side by side
 //
 // Each app has its own API instance, started from the same test data (api/seed.json).
 // Set PW_CHROME_PATH to use an installed Chrome instead of Playwright's own browser.
 
 const chromePath = process.env.PW_CHROME_PATH;
+
+const legacyServers = [
+  { command: 'node api/server.js --port 3001 --db api/data/legacy.json', url: 'http://localhost:3001/meta', reuseExistingServer: true },
+  { command: 'node tools/static-server.js --root legacy-app --port 8080 --api http://localhost:3001', url: 'http://localhost:8080/apply', reuseExistingServer: true },
+];
+// The Angular 22 app is built first, so the tests always run against the current code.
+const modernServers = [
+  { command: 'node api/server.js --port 3002 --db api/data/modern.json', url: 'http://localhost:3002/meta', reuseExistingServer: true },
+  {
+    command: 'npm --prefix modern-app run build && node tools/static-server.js --root modern-app/dist/modern-app/browser --port 4200 --api http://localhost:3002',
+    url: 'http://localhost:4200/', reuseExistingServer: true, timeout: 180_000,
+  },
+];
+// The legacy tests alone do not need the Angular 22 app, so they do not wait for its build.
+const requestedProjects = process.argv.filter((argument) => argument.startsWith('--project='));
+const onlyLegacyTests = requestedProjects.length > 0 && requestedProjects.every((argument) => argument === '--project=legacy');
 
 export default defineConfig<AppOptions>({
   testDir: './e2e',
@@ -42,23 +58,17 @@ export default defineConfig<AppOptions>({
       use: { baseURL: 'http://localhost:4200', apiURL: 'http://localhost:3002' },
     },
     {
-      // Until the Angular 22 app exists, both sides are legacy apps with separate APIs:
-      // this proves the parity tests themselves are not flaky.
+      // The same steps in both apps. To compare the legacy app with a second copy of itself,
+      // start that copy and set PARITY_OTHER_URL and PARITY_OTHER_API_URL.
       name: 'parity',
       testDir: './e2e/parity',
       use: {
         baseURL: 'http://localhost:8080', apiURL: 'http://localhost:3001',
-        otherURL: process.env.PARITY_OTHER_URL || 'http://localhost:8081',
+        otherURL: process.env.PARITY_OTHER_URL || 'http://localhost:4200',
         otherApiURL: process.env.PARITY_OTHER_API_URL || 'http://localhost:3002',
       },
     },
   ],
   // Started automatically, or reused if already running (for example with npm run start:legacy).
-  // The modern app's servers are added here in Phase 4.
-  webServer: [
-    { command: 'node api/server.js --port 3001 --db api/data/legacy.json', url: 'http://localhost:3001/meta', reuseExistingServer: true },
-    { command: 'node tools/static-server.js --root legacy-app --port 8080 --api http://localhost:3001', url: 'http://localhost:8080/apply', reuseExistingServer: true },
-    { command: 'node api/server.js --port 3002 --db api/data/parity.json', url: 'http://localhost:3002/meta', reuseExistingServer: true },
-    { command: 'node tools/static-server.js --root legacy-app --port 8081 --api http://localhost:3002', url: 'http://localhost:8081/apply', reuseExistingServer: true },
-  ],
+  webServer: onlyLegacyTests ? legacyServers : [...legacyServers, ...modernServers],
 });

@@ -1,0 +1,40 @@
+<h1 data-testid="page-title">Approvals</h1>
+<p data-testid="approvals-count">{{ total }} pending {{ total === 1 ? 'request' : 'requests' }}</p>
+
+@if (!total && !hasFilters) {
+  <p class="text-muted" data-testid="approvals-empty">Nothing waiting for your approval.</p>
+}
+@if (!total && hasFilters) {
+  <p class="text-muted" data-testid="approvals-no-match">No pending requests match the filters.</p>
+}
+
+@if (message) {
+  <div class="alert alert-success" role="status" data-testid="approvals-message">{{ message }}</div>
+}
+@for (error of approveErrors; track error.leaveId) {
+  <div class="alert alert-danger" role="alert">
+    <strong>{{ error.leaveId }}</strong> <span [attr.data-testid]="'approve-error-' + error.leaveId">{{ error.text }}</span>
+  </div>
+}
+
+<div class="grid-toolbar">
+  <button type="button" class="btn btn-success btn-sm" data-testid="approve-selected"
+          [disabled]="busy || !selectedIds.length" (click)="approveSelected()">Approve selected ({{ selectedIds.length }})</button>
+  <button type="button" class="btn btn-default btn-sm" data-testid="export-csv"
+          [disabled]="!total" (click)="exportCsv()">Export CSV</button>
+  <button type="button" class="btn btn-default btn-sm" data-testid="reset-columns" (click)="resetColumns()">Reset columns</button>
+  <span class="grid-legend small text-muted">
+    <span class="swatch row-overdue"></span> waiting more than 5 days
+    <span class="swatch long-leave"></span> 3 days or longer
+  </span>
+</div>
+
+<div data-testid="approvals-table">
+  <ag-grid-angular class="approvals-grid" [theme]="gridTheme" [rowHeight]="38" [context]="this"
+    [rowData]="leaves" [columnDefs]="columns" [defaultColDef]="defaultColumn" [rowClassRules]="rowColours"
+    [getRowId]="rowId" [processRowPostCreate]="nameRow" [tooltipShowDelay]="200"
+    [enableFilterHandlers]="true" [ensureDomOrder]="true" [suppressColumnVirtualisation]="true" [suppressNoRowsOverlay]="true"
+    (gridReady)="onGridReady($event)" (sortChanged)="onSortChanged()"
+    (columnResized)="saveColumns()" (columnMoved)="saveColumns()" />
+</div>
+<app-pager [page]="page" [total]="total" [pageSize]="pageSize" testId="approvals-pager" (pageChange)="goToPage($event)" />

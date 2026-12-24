@@ -1,0 +1,15 @@
+<div class="modal-content">
+  <div class="modal-header">
+    <h4 class="modal-title" id="picker-title">Choose a colleague</h4>
+  </div>
+  <div class="modal-body">
+    <p class="text-muted">Click a row to choose. Type under a column heading to filter.</p>
+    <ag-grid-angular class="picker-grid" data-testid="picker-grid" [theme]="gridTheme"
+      [rowData]="shown" [columnDefs]="columns" [defaultColDef]="defaultColumn"
+      [enableFilterHandlers]="true" [ensureDomOrder]="true" [suppressNoRowsOverlay]="true"
+      (rowClicked)="choose($event)" />
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-link" data-testid="picker-cancel" (click)="cancel()">Cancel</button>
+  </div>
+</div>

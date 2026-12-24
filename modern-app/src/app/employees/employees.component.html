@@ -1,0 +1,39 @@
+<h1 data-testid="page-title">Employees</h1>
+
+<form class="form-inline employee-search" novalidate (submit)="submitSearch(searchBox.value); $event.preventDefault()"
+      data-testid="employee-search-form">
+  <div class="form-group">
+    <label for="employee-id">Employee ID</label>
+    <input #searchBox id="employee-id" type="text" class="form-control" placeholder="E1003" maxlength="10"
+           data-testid="employee-search-input">
+  </div>
+  <button type="submit" class="btn btn-primary" data-testid="employee-search-submit">Search</button>
+  @if (formatError) {
+    <div class="alert alert-danger" role="alert" data-testid="employee-search-format-error">{{ formatError }}</div>
+  }
+</form>
+
+<h2>All employees</h2>
+
+<button type="button" class="btn btn-default btn-sm" [attr.aria-expanded]="filtersOpen" aria-controls="employee-filters"
+        data-testid="toggle-filters" (click)="filtersOpen = !filtersOpen">Filters</button>
+<div id="employee-filters" data-testid="employee-filters" [hidden]="!filtersOpen">
+  <div class="form-inline filter-bar">
+    <label for="team-filter">Team</label>
+    <select id="team-filter" class="form-control input-sm" data-testid="employee-team-filter" (change)="changeTeam($event)">
+      <option value="" [selected]="team === ''">All teams</option>
+      @for (name of teams; track name) {
+        <option [value]="name" [selected]="name === team">{{ name }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<div data-testid="employee-list">
+  <ag-grid-angular class="employees-grid" [theme]="gridTheme"
+    [rowData]="employees" [columnDefs]="columns" [defaultColDef]="defaultColumn"
+    [getRowId]="rowId" [processRowPostCreate]="nameRow"
+    [enableFilterHandlers]="true" [ensureDomOrder]="true" [suppressNoRowsOverlay]="true"
+    (gridReady)="onGridReady($event)" (sortChanged)="loadFromStart()" (bodyScroll)="onScroll()" />
+</div>
+<p class="small text-muted" data-testid="employees-summary">Showing {{ employees.length }} of {{ total }}</p>

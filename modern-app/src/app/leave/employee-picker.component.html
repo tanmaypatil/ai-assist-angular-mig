@@ -1,0 +1,10 @@
+<div class="input-group">
+  <input id="hand-over-to" type="text" class="form-control" readonly placeholder="Nobody chosen" data-testid="picker-value"
+         [value]="selectedText">
+  <span class="input-group-btn">
+    @if (selected) {
+      <button type="button" class="btn btn-default" data-testid="picker-clear" (click)="clear()">Clear</button>
+    }
+    <button type="button" class="btn btn-default" data-testid="picker-open" (click)="open()">Choose&hellip;</button>
+  </span>
+</div>
