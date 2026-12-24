@@ -9,7 +9,19 @@ One entry per working session, newest first. Each entry records what was done, w
 - **Decided:** D16 Angular Router with hash URLs; D17 AG Grid Community plus the CDK tree; D18 keep Bootstrap 3 CSS with CDK widgets; D19 no jQuery.
 - **Trial (throwaway, not in the repo):** AG Grid 37, CDK dialog and tree, and Angular Material's date picker on Angular 22.3, checked with 15 of our own tests. 14 passed; O3 needs the profile page, which the trial did not have.
 - **Tests improved because of the trial:** the test clock now runs instead of standing still (a frozen clock stops RxJS `debounceTime`); A12 finds calendar days in both date pickers; parity compares grids by their rows. 84 functional and 7 parity tests, all passed twice.
-- **`docs/MIGRATION_GUIDE.md` version 1 written.** Under review, one section at a time.
+- **`docs/MIGRATION_GUIDE.md` written.** Version 2: filters stay in the column headings (Tanmay accepted only the date popup as a visible difference), and a save is never cut off when the user leaves the screen.
+
+### The migration (Phase 4)
+
+- **Decided:** run all steps without a check-in after each; NgModules (D1); only the date popup may look different.
+- **Result:** every screen migrated. The code compiled on its first build. The 84 tests passed on their first full run; 2 of 7 parity tests failed and found 2 real differences. Comparing screenshots found 6 more, including a lost "select all" box.
+- **Tests added:** P9c (select all) and P9d (an approval finishes when the user leaves halfway). Now 86.
+- Details, fixes and choices: [MIGRATION_NOTES.md](MIGRATION_NOTES.md).
+
+### Next
+
+1. Tanmay reviews the new app and the notes, and finishes reading the guide.
+2. Phase 5: questionnaire answers, measures, comparison. Then Fly.io, and the video last.
 
 ---
 

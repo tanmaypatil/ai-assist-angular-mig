@@ -140,8 +140,10 @@ export class EmployeesComponent implements OnInit {
   }
 
   private onColumnFilter(field: string, text: string): void {
-    const { [field + '_like']: previous, ...others } = this.columnFilters;
-    this.columnFilters = text ? { ...others, [field + '_like']: escapeForServer(text) } : others;
-    if (previous !== this.columnFilters[field + '_like']) { this.filterTyped$.next(); }
+    const parameter = field + '_like';   // the server's name for "contains"
+    const otherFilters = Object.entries(this.columnFilters).filter(([name]) => name !== parameter);
+    this.columnFilters = Object.fromEntries(otherFilters);
+    if (text) { this.columnFilters[parameter] = escapeForServer(text); }
+    this.filterTyped$.next();
   }
 }

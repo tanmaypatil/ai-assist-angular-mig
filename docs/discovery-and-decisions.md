@@ -94,7 +94,7 @@ The values below assume a simple app upgraded from Angular 15 to 22; the discove
 
 | ID | Decision | Options | Holiday app today | Proposed, and why | Developer decision |
 | --- | --- | --- | --- | --- | --- |
-| D1 | Component style | Standalone; NgModule | Probably mixed | Standalone: what the v22 CLI generates, less boilerplate, not a v22-only feature |  |
+| D1 | Component style | Standalone; NgModule | Probably mixed | Standalone: what the v22 CLI generates, less boilerplate, not a v22-only feature | **NgModule**, as in the Holiday app (Tanmay, 25 Dec) |
 | D2 | Template syntax | `@if` / `@for`; `*ngIf` / `*ngFor` | Probably `*ngIf` | `@if` / `@for`: the old directives are deprecated |  |
 | D3 | Change detection | Eager (formerly Default), set explicitly; OnPush | Probably Default | Eager: matches Holiday; plain fields always refresh |  |
 | D4 | Zone | zone.js; zoneless | Probably zone.js | zone.js: matches Holiday; zoneless would also force D3 and D5 changes |  |

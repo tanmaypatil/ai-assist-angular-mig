@@ -419,6 +419,12 @@ Each feature folder also has its module, for example `leave/leave.module.ts`.
 | A user filter containing `(` or `.` | The server reads filters as regular expressions: escape them, as `external-filter.service.js` does |
 | The filter text and the page number change together | Go back to page 1 once, and load once |
 | Changing data inside a grid row | Give AG Grid a new array, or call `redrawRows` for that row (needed for `data-unsaved`) |
+| Angular removes the white space between tags, so buttons and labels touch | `"preserveWhitespaces": true` under `angularCompilerOptions` in `tsconfig.json` |
+| Material text is tiny: it is measured in `rem`, and Bootstrap 3 makes 1rem 10px | Set Material's `--mat-datepicker-*-text-size` variables in px |
+| Component elements such as `cdk-accordion-item` are `display: inline`, so a panel loses its box | Give them `display: block` in `styles.css` |
+| CDK dialogs open in the middle; Bootstrap's open at the top | `.leave-dialog { align-self: flex-start; margin-top: 30px; }` |
+| `required` on a legacy field also tells screen readers | With `Validators.required`, add `aria-required="true"` in the template |
+| A grid option that draws a control, such as `enableSelectAll`, is easy to miss | Go through the legacy `gridOptions` line by line |
 | The grid shows its own "no rows" text | Turn it off; the legacy app has its own message |
 
 ---
@@ -433,7 +439,7 @@ npx playwright test --project=legacy --project=modern --grep @approvals     # th
 npm run test:parity -- --grep @approvals
 ```
 
-For parity, `PARITY_OTHER_URL=http://localhost:4200` compares the new app with the legacy app. Grids are compared by the text of their rows; everything else by the outline a screen reader sees.
+Parity compares the new app with the legacy app. Grids are compared by the text of their rows; everything else by the outline a screen reader sees.
 
 | Legacy | Modern | Meaning | Action |
 | --- | --- | --- | --- |
@@ -441,6 +447,8 @@ For parity, `PARITY_OTHER_URL=http://localhost:4200` compares the new app with t
 | Pass | Fail | The new code is wrong | Fix the new code, never the test |
 | Fail | Fail | Test or environment problem | Stop and report |
 | Fail | Pass | Legacy environment is broken | Stop and report |
+
+**Then look at both apps side by side.** Tests report only what they check. Compare a screenshot of every screen, and every dialog and popup, in both apps. In the first migration this found a lost "select all" box, a panel without its border and tiny text, while all tests passed. If a behaviour is missing, first write the test, see it pass on legacy and fail on modern, then fix the code.
 
 **Three failed attempts on the same test: stop and report.** Log every fix in `docs/MIGRATION_NOTES.md`: test, symptom, cause, fix.
 

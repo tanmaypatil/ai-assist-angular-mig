@@ -9,9 +9,9 @@ The exercise: build a small, deliberately classic AngularJS leave-management app
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Legacy AngularJS app and mock APIs | Done |
-| 2 | Playwright suite against the legacy app | Done: 84 tests and 7 parity tests |
-| 3 | Pre-work: discovery, decision register, migration guide | Guide written, under review: [docs/MIGRATION_GUIDE.md](docs/MIGRATION_GUIDE.md) |
-| 4 | Migration with both apps under test | Planned |
+| 2 | Playwright suite against the legacy app | Done: 86 tests and 7 parity tests |
+| 3 | Pre-work: discovery, decision register, migration guide | Guide written and used once: [docs/MIGRATION_GUIDE.md](docs/MIGRATION_GUIDE.md) |
+| 4 | Migration with both apps under test | Done, under review: [modern-app/](modern-app), [docs/MIGRATION_NOTES.md](docs/MIGRATION_NOTES.md) |
 | 5 | Verify, compare, measure | Planned |
 | 6 | Recorded demo video | Planned (last step) |
 
@@ -26,7 +26,14 @@ npm install
 npm run start:legacy        # API on :3001 and the app on http://localhost:8080 (Ctrl+C stops both)
 ```
 
-To get later changes: `git pull`, then `npm install` again.
+The Angular 22 app, in a second terminal (it can run next to the legacy app):
+
+```bash
+npm --prefix modern-app install     # once
+npm run start:modern                # API on :3002 and the app on http://localhost:4200
+```
+
+To get later changes: `git pull`, then `npm install` again, also for `modern-app`.
 
 Pick who you are in the "Signed in as" box at the top right:
 
@@ -79,7 +86,7 @@ Each app gets its own API instance from the same seed, so tests on one app can n
 | App | App URL | Its API |
 | --- | --- | --- |
 | Legacy | http://localhost:8080 | http://localhost:3001 (`npm run api:legacy`) |
-| Modern (Phase 4) | http://localhost:4200 | http://localhost:3002 (`npm run api:modern`) |
+| Modern | http://localhost:4200 | http://localhost:3002 (`npm run api:modern`) |
 
 Both apps call a relative `/api` path; the server in front of each app forwards it to that app's API (`tools/static-server.js` locally, nginx on Fly.io).
 
@@ -104,7 +111,8 @@ The Playwright suite is the contract for the migration: written against the Angu
 
 ```bash
 npx playwright install chromium      # once
-npm run test:legacy                  # 84 tests against the AngularJS app (starts the servers itself)
+npm run test:legacy                  # 86 tests against the AngularJS app (starts the servers itself)
+npm run test:modern                  # the same 86 tests against the Angular 22 app (builds it first)
 npm run test:legacy:3x               # the Phase 2 gate: every test, three runs in a row
 npm run test:parity                  # the same steps on two apps, compared side by side
 npm run test:report                  # open the last HTML report
@@ -115,8 +123,8 @@ Stop `npm run start:legacy:demo` before running tests: they need the test data a
 | Folder | Contents |
 | --- | --- |
 | `e2e/specs/` | Functional tests by screen (`@apply`, `@approvals`, `@search`, `@calendar`, `@admin`) and shared features (`@shell`: pagination, links, menu, breadcrumbs, recent actions, error banner) |
-| `e2e/parity/` | Same steps on two apps; compares the screen structure (ARIA snapshot) and the exact API requests. Legacy vs legacy until Phase 4 |
+| `e2e/parity/` | Same steps on two apps; compares the screen structure (ARIA snapshot) and the exact API requests. Legacy vs modern |
 | `e2e/pages/` | Page objects: one class per screen, the only place that knows `data-testid` values |
 | `e2e/support/fixtures.ts` | Resets the app's own API and fixes "today" at 2 March 2026 before every test |
 
-Run one screen: `npx playwright test --project=legacy --grep @approvals`.
+Run one screen on both apps: `npx playwright test --project=legacy --project=modern --grep @approvals`.
