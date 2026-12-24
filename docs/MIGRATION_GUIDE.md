@@ -349,9 +349,9 @@ Work in this order. Stop for review after each row.
 | Step | What | Tests to pass | Main decisions |
 | --- | --- | --- | --- |
 | 0 | Project setup: `modern-app/` on port 4200, `/api` to 3002, `ng lint` with complexity 10, no `any`, no unused imports; Bootstrap CSS and `app.css` copied; test servers added to `playwright.config.ts` by an engineer | `ng build`, `ng lint` | NgModules, hash URLs |
-| 1 | Shell: layout, menu, breadcrumbs, recent actions, user switcher, error banner, pager, and empty screens for every route | N1 to N4, B1, B2, B3, W1, W2 | Guard, resolver, `CurrentUserService` |
-| 2 | Employees and profile | `@search`, E1, E2 | First AG Grid; loading while scrolling |
-| 3 | Apply for leave | `@apply`, PG and R tests about My requests | `leave.rules.ts`, date picker, employee picker dialog |
+| 1 | Shell: layout, menu, breadcrumbs, recent actions, user switcher, error banner, pager, and an empty screen with its page title for every route | N1 to N4, B1, B2, B3, W1, W2 | Guard, resolver, `CurrentUserService` |
+| 2 | Employees and profile | `@search` | First AG Grid; loading while scrolling |
+| 3 | Apply for leave | `@apply`; PG, R and E tests that use My requests | `leave.rules.ts`, date picker, employee picker dialog |
 | 4 | Approvals | `@approvals`, PG tests | Largest screen: filters, bulk approve, reject dialog, CSV, saved columns |
 | 5 | Leave calendar | `@calendar`, L tests | Hand-built month grid; accordion |
 | 6 | Admin: leave types, organisation | `@admin` | Edit in the grid; CDK tree |
