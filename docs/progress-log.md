@@ -18,6 +18,12 @@ One entry per working session, newest first. Each entry records what was done, w
 - **Tests added:** P9c (select all) and P9d (an approval finishes when the user leaves halfway). Now 86.
 - Details, fixes and choices: [MIGRATION_NOTES.md](MIGRATION_NOTES.md).
 
+### No lost functionality (morning of 25 Dec)
+
+- **Decided by Tanmay:** users must not lose any functionality, however small. Shift + click, saved columns and the popup's buttons had to come back.
+- An audit of ui-grid and ui-bootstrap found 8 missing behaviours in total. Each got a test that passed on the legacy app and failed on the new one, then the fix. Now 94 tests.
+- **Lesson:** list what the old libraries give for free before migrating. New rows in the guide's traps table.
+
 ### Next
 
 1. Tanmay reviews the new app and the notes, and finishes reading the guide.

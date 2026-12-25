@@ -1,10 +1,16 @@
 @if (options.choices) {
-  <select class="heading-filter" [attr.aria-label]="options.label" (change)="onInput($event)">
+  <select #box class="heading-filter" [attr.aria-label]="options.label" [value]="text" (change)="onInput($event)">
     <option value=""></option>
     @for (choice of options.choices; track choice) {
       <option [value]="choice">{{ choice }}</option>
     }
   </select>
+  @if (text) {
+    <button type="button" class="clear-filter" aria-label="Remove Filter" (click)="clear(box)">&times;</button>
+  }
 } @else {
-  <input type="text" class="heading-filter" autocomplete="off" [attr.aria-label]="options.label" (input)="onInput($event)">
+  <input #box type="text" class="heading-filter" autocomplete="off" [attr.aria-label]="options.label" [value]="text" (input)="onInput($event)">
+  @if (text) {
+    <button type="button" class="clear-filter" aria-label="Remove Filter" (click)="clear(box)">&times;</button>
+  }
 }

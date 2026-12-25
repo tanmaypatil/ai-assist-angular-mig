@@ -13,6 +13,13 @@ angular.module('leaveApp').run(['$templateCache', function ($templateCache) {
     '<div class="ui-grid-selection-row-header-buttons ui-grid-icon-ok" ng-class="{\'ui-grid-all-selected\': grid.selection.selectAll}"' +
     ' role="checkbox" aria-checked="{{ !!grid.selection.selectAll }}" aria-label="Select all" ng-click="headerButtonClick($event)"></div>');
 
+  $templateCache.put('ui-grid/treeBaseExpandAllButtons',
+    '<div class="ui-grid-tree-base-row-header-buttons" role="button" tabindex="0" aria-label="Show or hide everything"' +
+    '     data-testid="org-toggle-all" aria-expanded="{{ !!grid.treeBase.expandAll }}"' +
+    '     ng-class="{\'ui-grid-icon-minus-squared\': grid.treeBase.numberLevels > 0 && grid.treeBase.expandAll,' +
+    '                \'ui-grid-icon-plus-squared\': grid.treeBase.numberLevels > 0 && !grid.treeBase.expandAll}"' +
+    '     ng-click="headerButtonClick($event)"></div>');
+
   $templateCache.put('ui-grid/treeBaseRowHeaderButtons',
     '<div class="ui-grid-tree-base-row-header-buttons" ng-class="{\'ui-grid-tree-base-header\': row.treeLevel > -1}">' +
     '  <span ng-if="row.treeNode.children.length" role="button" tabindex="0" ' +

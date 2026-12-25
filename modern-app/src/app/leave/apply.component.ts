@@ -13,6 +13,7 @@ import { LeaveService } from '../core/leave.service';
 import { Employee, LeaveKind, LeaveRequest, NewLeaveRequest } from '../core/models';
 import { RecentActionsService } from '../core/recent-actions.service';
 import { trimmedText } from '../shared/trimmed-text.validator';
+import { DatePopupHeaderComponent } from './date-popup-header.component';
 
 interface ApplyForm {
   type: FormControl<LeaveKind>;
@@ -32,6 +33,7 @@ export class ApplyComponent {
   readonly kinds = LEAVE_KINDS;
   readonly pageSize = PAGE_SIZE;
   readonly dateFormat = DATE_FORMAT;
+  readonly datePopupHeader = DatePopupHeaderComponent;
   readonly today = new Date();
   // Weekends cannot be clicked in the calendar. They can still be typed; checkRequest() reports those.
   readonly isWeekday = (date: Date | null): boolean => date !== null && !isWeekend(toIso(date));

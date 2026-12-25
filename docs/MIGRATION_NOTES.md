@@ -10,7 +10,8 @@ What happened when the leave app was migrated from AngularJS 1.4 to Angular 22 o
 | Functional tests, first full run on the new app | 84 of 84 passed |
 | Parity tests, first run | 5 of 7 passed; the 2 failures were 2 real differences |
 | Side-by-side screenshots | 6 more differences, 1 of them lost behaviour |
-| Final run: 86 tests, 3 times, on both apps | 516 of 516 passed (258 on each app) |
+| Audit of the old libraries (morning of 25 Dec) | 8 more behaviours were missing; all restored |
+| Final run: 94 tests, 3 times, on both apps | 564 of 564 passed (282 on each app) |
 | Final run: 7 parity tests, 3 times | 21 of 21 passed |
 
 **The tests alone would have shipped a wrong app.** They passed while "select all" was missing. Parity and the screenshots found what they did not check.
@@ -30,6 +31,21 @@ What happened when the leave app was migrated from AngularJS 1.4 to Angular 22 o
 | 7 | Screenshots | Grids: thin headings, no stripes, short filter boxes | AG Grid's default look | Theme settings in `constants.ts` |
 | 8 | Screenshots | Close button of a dialog looks pressed | CDK focuses the first button | `autoFocus: 'dialog'` |
 
+### Lost behaviour, found by the audit
+
+Tanmay's rule: **no functionality may be lost, even if no test or document mentions it.** All of these came free with the old libraries, so nothing in our own legacy code showed them. For each one, a test was written first: it passed on the legacy app and failed on the new one.
+
+| Behaviour | Came from | Test |
+| --- | --- | --- |
+| Shift + click selects every row in between | ui-grid | P9e |
+| An x in a heading filter clears it | ui-grid | P3b |
+| The CSV file has the columns in the order the user gave them | ui-grid | P11b |
+| Column widths, order and sorting saved by the legacy app are kept (`saved-columns.ts`) | ui-grid | P12b |
+| The + in the Organisation heading opens the whole tree | ui-grid | O4 |
+| Today, Clear and Done in the date popup | ui-bootstrap | A13 |
+| The Down arrow opens the date popup, Escape closes it at once | ui-bootstrap | A14 |
+| The Space key opens and closes the calendar's filter panel | ui-bootstrap | C5b |
+
 One mistake was in the test setup, not the app: with `--project=legacy --project=modern` on one line, the new app's servers did not start. Fixed in `playwright.config.ts`.
 
 ## Choices the guide did not cover
@@ -43,16 +59,16 @@ One mistake was in the test setup, not the app: with `--project=legacy --project
 
 ## Differences that remain
 
-| Difference | Status |
-| --- | --- |
-| Date popup is Angular Material's. It has no Today, Clear and Done buttons; to clear a date, delete the text | Accepted by Tanmay, 25 Dec |
-| Tick boxes in the approvals grid are normal check boxes, not grey ticks | To confirm |
-| Shift + click to select a range of rows (built into ui-grid) is gone | To confirm. No test covered it |
-| Saved column widths of the legacy app are ignored once: the two grids store them differently | To confirm |
+These are about looks only.
+
+- **Date popup** (accepted by Tanmay, 25 Dec): Angular Material's look, and it does not show the last and first days of the months before and after.
+- **Organisation tree:** plain white rows for people, where the legacy app has striped rows. The names are indented.
+
+**Condition for keeping saved columns:** the browser stores them per web address. They are found again only if the new app replaces the old one at the same address.
 
 ## Where the new code does not follow the guide
 
-- `approvals.component.ts` is 290 lines; the guide says about 200. It holds paging, filters, saved columns, selection, export and approving. Splitting it is possible, but it would hide the order of a save across files.
+- `approvals.component.ts` is 311 lines; the guide says about 200. It holds paging, filters, saved columns, selection, export and approving. Splitting it is possible, but it would hide the order of a save across files.
 
 - `apply.component.ts` (217 lines), `apply.component.html` (116) and `approval-cells.component.ts` are slightly over the limits too.
 - The steps were written in one go and tested together, not one screen at a time with a commit after each. It worked because the patterns were already tried out. For a larger app, keep the screen-by-screen order.
@@ -65,5 +81,5 @@ One mistake was in the test setup, not the app: with `--project=legacy --project
 
 1. Budget more time for tests than for the migration. Here the tests existed; in a real app they usually do not.
 2. Try the risky libraries first, and correct the guide.
-3. Go through the options of every legacy grid and widget line by line. That is where behaviour hides.
+3. List what every legacy library gives users for free (mouse, keyboard, buttons, saved state), not only the options your code sets. Write a test for each item before the migration. This was the biggest gap here.
 4. Compare screenshots of every screen, dialog and popup before calling a screen done.

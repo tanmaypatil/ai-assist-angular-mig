@@ -73,16 +73,17 @@ Contents:
 ## 3. Hard rules
 
 1. **Keep the contract.** Route URLs, `data-testid` values, labels, visible messages, ARIA roles and API requests stay exactly as they are.
-2. **No improvements.** No redesign, no bug fixes, no new features. Write a suspected bug in `docs/MIGRATION_NOTES.md` and copy the behaviour.
-3. **Never edit** `e2e/`, `legacy-app/` or `api/`.
-4. **Write only the files the screen plan lists.** No extra helpers, base classes, libraries or performance work.
-5. **Use only the patterns in sections 4 and 5.** If something is not covered, choose the simplest way the Holiday app would do it, and log the choice in the notes.
-6. **Nothing deprecated** in Angular, and none of these: Signal Forms, `httpResource`, `resource`, `effect()`, signal inputs, `@Service()`.
-7. **Every component** sets `changeDetection: ChangeDetectionStrategy.Eager`. Without it Angular 22 uses OnPush, and plain fields stop refreshing the screen.
-8. **Every `subscribe()`** has `takeUntilDestroyed()` as the last operator in its pipe, or is replaced by the `async` pipe. Two exceptions: a service that lives as long as the app, and **saving** (pattern 5.3).
-9. **Business rules live in `leave.rules.ts` only.** Components call them and never repeat them.
-10. **TypeScript strict mode, no `any`.**
-11. **No jQuery and no direct DOM changes.** The one exception is naming grid rows (pattern 5.4).
+2. **No lost functionality,** however small. That includes what the old libraries give users for free: mouse and keyboard shortcuts, small buttons, saved settings.
+3. **No improvements.** No redesign, no bug fixes, no new features. Write a suspected bug in `docs/MIGRATION_NOTES.md` and copy the behaviour.
+4. **Never edit** `e2e/`, `legacy-app/` or `api/`.
+5. **Write only the files the screen plan lists.** No extra helpers, base classes, libraries or performance work.
+6. **Use only the patterns in sections 4 and 5.** If something is not covered, choose the simplest way the Holiday app would do it, and log the choice in the notes.
+7. **Nothing deprecated** in Angular, and none of these: Signal Forms, `httpResource`, `resource`, `effect()`, signal inputs, `@Service()`.
+8. **Every component** sets `changeDetection: ChangeDetectionStrategy.Eager`. Without it Angular 22 uses OnPush, and plain fields stop refreshing the screen.
+9. **Every `subscribe()`** has `takeUntilDestroyed()` as the last operator in its pipe, or is replaced by the `async` pipe. Two exceptions: a service that lives as long as the app, and **saving** (pattern 5.3).
+10. **Business rules live in `leave.rules.ts` only.** Components call them and never repeat them.
+11. **TypeScript strict mode, no `any`.**
+12. **No jQuery and no direct DOM changes.** The one exception is naming grid rows (pattern 5.4).
 
 ---
 
@@ -425,6 +426,9 @@ Each feature folder also has its module, for example `leave/leave.module.ts`.
 | CDK dialogs open in the middle; Bootstrap's open at the top | `.leave-dialog { align-self: flex-start; margin-top: 30px; }` |
 | `required` on a legacy field also tells screen readers | With `Validators.required`, add `aria-required="true"` in the template |
 | A grid option that draws a control, such as `enableSelectAll`, is easy to miss | Go through the legacy `gridOptions` line by line |
+| Old libraries give users things our code never mentions: Shift + click, an x in a filter, keyboard keys, buttons in a popup | Before migrating a screen, read the library's templates and event handlers, list every one, and write a test for each |
+| Saved state in the browser has the old library's format | Read the old format too (`saved-columns.ts`), and keep the same web address |
+| Material ignores Escape while its popup is opening | Turn its animations off (`MATERIAL_ANIMATIONS`) |
 | The grid shows its own "no rows" text | Turn it off; the legacy app has its own message |
 
 ---

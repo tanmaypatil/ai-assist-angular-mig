@@ -12,7 +12,7 @@ export interface ApprovalActions {
   allSelected: boolean;
   toggleAllSelected(): void;
   isSelected(leave: LeaveRequest): boolean;
-  toggleSelected(leave: LeaveRequest): void;
+  selectWithClick(leave: LeaveRequest, click: MouseEvent): void;
   approve(leave: LeaveRequest): void;
   startReject(leave: LeaveRequest): void;
 }
@@ -38,7 +38,8 @@ abstract class ApprovalCell implements ICellRendererAngularComp {
 @Component({
   selector: 'app-approval-select-all-header',
   standalone: false,
-  template: `<input type="checkbox" aria-label="Select all" [checked]="screen.allSelected" (change)="screen.toggleAllSelected()">`,
+  template: `<button type="button" class="tick" role="checkbox" aria-label="Select all"
+    [attr.aria-checked]="screen.allSelected" (click)="screen.toggleAllSelected()"></button>`,
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ApprovalSelectAllHeaderComponent implements IHeaderAngularComp {
@@ -57,7 +58,8 @@ export class ApprovalSelectAllHeaderComponent implements IHeaderAngularComp {
 @Component({
   selector: 'app-approval-select-cell',
   standalone: false,
-  template: `<input type="checkbox" [attr.aria-label]="'Select ' + leave.id" [checked]="screen.isSelected(leave)" (change)="screen.toggleSelected(leave)">`,
+  template: `<button type="button" class="tick" role="checkbox" [attr.aria-label]="'Select ' + leave.id"
+    [attr.aria-checked]="screen.isSelected(leave)" (click)="screen.selectWithClick(leave, $event)"></button>`,
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class ApprovalSelectCellComponent extends ApprovalCell {}

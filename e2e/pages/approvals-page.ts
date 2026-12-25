@@ -55,6 +55,8 @@ export class ApprovalsPage {
   checkbox(id: string) { return this.page.getByRole('checkbox', { name: `Select ${id}` }); }
   /** The box in the grid's heading, for every request on this page. */
   get selectAll() { return this.page.getByRole('checkbox', { name: 'Select all' }); }
+  /** The x inside a heading filter that has text. */
+  get clearFilter() { return this.table.getByLabel('Remove Filter').filter({ visible: true }); }
   reason(id: string) { return this.page.getByTestId(`approval-reason-${id}`); }
   columnHeader(name: string) { return this.table.getByRole('columnheader', { name }); }
   /** Clicking a column title sorts by it: first ascending, then descending. */

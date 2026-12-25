@@ -12,7 +12,8 @@
       <div role="tab" id="calendar-filters-tab" class="panel-heading" [attr.aria-selected]="filters.expanded">
         <h4 class="panel-title">
           <a role="button" class="accordion-toggle" tabindex="0" aria-controls="calendar-filters-panel" [attr.aria-expanded]="filters.expanded"
-             (click)="filters.toggle()" (keydown.enter)="filters.toggle()">Team filter and legend</a>
+             (click)="filters.toggle()" (keydown.enter)="filters.toggle()"
+             (keydown.space)="filters.toggle(); $event.preventDefault()">Team filter and legend</a>
         </h4>
       </div>
       <div role="tabpanel" id="calendar-filters-panel" aria-labelledby="calendar-filters-tab" [hidden]="!filters.expanded">

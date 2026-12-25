@@ -29,6 +29,7 @@ export function headingFilter(options: HeadingFilterOptions): ColDef {
 })
 export class HeadingFilterComponent implements IFloatingFilterDisplayAngularComp {
   options!: HeadingFilterOptions;   // set by AG Grid, through agInit, before the box is drawn
+  text = '';                        // what is in the box now
   private field = '';
 
   agInit(params: FloatingFilterDisplayParams & HeadingFilterOptions): void {
@@ -42,6 +43,16 @@ export class HeadingFilterComponent implements IFloatingFilterDisplayAngularComp
 
   onInput(event: Event): void {
     const box = event.target as HTMLInputElement | HTMLSelectElement;
-    this.options.onFilter(this.field, box.value);
+    this.setText(box.value);
+  }
+
+  clear(box: HTMLElement): void {
+    this.setText('');
+    box.focus();
+  }
+
+  private setText(text: string): void {
+    this.text = text;
+    this.options.onFilter(this.field, text);
   }
 }

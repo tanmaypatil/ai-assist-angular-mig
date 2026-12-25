@@ -6,10 +6,12 @@ import { appUrl } from '../support/urls';
 export class OrganisationPage {
   readonly expandAll: Locator;
   readonly collapseAll: Locator;
+  readonly headingToggle: Locator;      // the + or - in the heading
 
   constructor(private page: Page) {
     this.expandAll = page.getByTestId('org-expand-all');
     this.collapseAll = page.getByTestId('org-collapse-all');
+    this.headingToggle = page.getByTestId('org-toggle-all');
   }
 
   async open() { await this.page.goto(appUrl('/admin/organisation')); }

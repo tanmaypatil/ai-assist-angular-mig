@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { CdkTree } from '@angular/cdk/tree';
 
 import { CurrentUserService } from '../core/current-user.service';
 import { Employee } from '../core/models';
@@ -28,6 +29,16 @@ export class OrganisationComponent {
     const employees = currentUser.all;
     this.departments = this.valuesOf(employees, 'department').map((name) =>
       this.departmentNode(name, employees.filter((employee) => employee.department === name)));
+  }
+
+  /** True when every department and every team is open. */
+  allExpanded(tree: CdkTree<OrganisationNode>): boolean {
+    const teams = this.departments.flatMap((department) => department.children);
+    return [...this.departments, ...teams].every((node) => tree.isExpanded(node));
+  }
+
+  toggleAll(tree: CdkTree<OrganisationNode>): void {
+    if (this.allExpanded(tree)) { tree.collapseAll(); } else { tree.expandAll(); }
   }
 
   private departmentNode(name: string, employees: Employee[]): OrganisationNode {

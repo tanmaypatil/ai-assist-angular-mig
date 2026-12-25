@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Dialog } from '@angular/cdk/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ColDef, ColumnState, GetRowIdParams, GridApi, GridReadyEvent, ProcessRowParams, RowClassRules } from 'ag-grid-community';
+import { ColDef, GetRowIdParams, GridApi, GridReadyEvent, ProcessRowParams, RowClassRules } from 'ag-grid-community';
 import { EMPTY, Observable, Subject, from, of } from 'rxjs';
 import { catchError, concatMap, debounceTime, filter, finalize, map, switchMap, toArray } from 'rxjs/operators';
 
@@ -21,6 +21,7 @@ import {
 } from './approval-cells.component';
 import { approvalsCsv, downloadCsv } from './approvals.csv';
 import { RejectDialogComponent } from './reject-dialog.component';
+import { readSavedColumns } from './saved-columns';
 
 const COLUMNS_KEY = 'leave.approvalsGrid';
 const NEWEST_FIRST = { _sort: 'createdAt,id', _order: 'desc,desc' };
@@ -47,6 +48,7 @@ export class ApprovalsComponent implements ApprovalActions {
   message: string | null = null;                              // result of a bulk approval
   approveErrors: { leaveId: string; text: string }[] = [];    // approvals blocked by a short balance
   selectedIds: string[] = [];
+  private lastSelectedId: string | null = null;               // where a Shift + click starts
 
   private gridApi: GridApi<LeaveRequest> | null = null;
   private columnFilters: Record<string, string> = {};
@@ -54,7 +56,7 @@ export class ApprovalsComponent implements ApprovalActions {
   private readonly filterTyped$ = new Subject<void>();
 
   readonly columns: ColDef<LeaveRequest>[] = [
-    { colId: 'select', width: 34, sortable: false, resizable: false, headerComponent: ApprovalSelectAllHeaderComponent, cellRenderer: ApprovalSelectCellComponent },
+    { colId: 'select', width: 34, sortable: false, resizable: false, lockPosition: 'left', headerComponent: ApprovalSelectAllHeaderComponent, cellRenderer: ApprovalSelectCellComponent },
     { field: 'id', headerName: 'ID', width: 80, ...this.filterBox('Filter by ID') },
     { field: 'empName', headerName: 'Employee', flex: 1, minWidth: 130, cellRenderer: ApprovalEmployeeCellComponent, ...this.filterBox('Filter by employee') },
     { field: 'type', headerName: 'Type', width: 100, ...this.filterBox('Filter by type', LEAVE_KINDS) },
@@ -135,6 +137,7 @@ export class ApprovalsComponent implements ApprovalActions {
       return;
     }
     this.selectedIds = [];
+    this.lastSelectedId = null;
     this.leaves = result.items;
     this.total = result.total;
   }
@@ -174,11 +177,8 @@ export class ApprovalsComponent implements ApprovalActions {
   }
 
   private restoreColumns(gridApi: GridApi<LeaveRequest>): void {
-    const saved: unknown = JSON.parse(localStorage.getItem(COLUMNS_KEY) ?? 'null');
-    // The legacy app kept another shape (an object) under the same name: ignore that one.
-    if (Array.isArray(saved)) {
-      gridApi.applyColumnState({ state: saved as ColumnState[], applyOrder: true });
-    }
+    const saved = localStorage.getItem(COLUMNS_KEY);
+    if (saved) { gridApi.applyColumnState({ state: readSavedColumns(saved), applyOrder: true }); }
   }
 
   // ---- Selecting rows ----
@@ -195,7 +195,23 @@ export class ApprovalsComponent implements ApprovalActions {
     return this.selectedIds.includes(leave.id);
   }
 
-  toggleSelected(leave: LeaveRequest): void {
+  /** A click selects or deselects one row. Shift + click selects all rows since the last one. */
+  selectWithClick(leave: LeaveRequest, click: MouseEvent): void {
+    if (click.shiftKey) { this.selectRowsUpTo(leave); } else { this.toggleSelected(leave); }
+    this.lastSelectedId = leave.id;
+  }
+
+  private selectRowsUpTo(leave: LeaveRequest): void {
+    const ids = this.leaves.map((row) => row.id);
+    const clicked = ids.indexOf(leave.id);
+    // Nothing selected yet: start at the top row.
+    const start = this.lastSelectedId === null ? 0 : ids.indexOf(this.lastSelectedId);
+    const rowsInBetween = ids.slice(Math.min(start, clicked), Math.max(start, clicked) + 1);
+    const newlySelected = rowsInBetween.filter((id) => !this.selectedIds.includes(id));
+    this.selectedIds = [...this.selectedIds, ...newlySelected];
+  }
+
+  private toggleSelected(leave: LeaveRequest): void {
     this.selectedIds = this.isSelected(leave)
       ? this.selectedIds.filter((id) => id !== leave.id)
       : [...this.selectedIds, leave.id];
@@ -206,7 +222,12 @@ export class ApprovalsComponent implements ApprovalActions {
   exportCsv(): void {
     this.leaveService.allPendingFor(this.currentUser.current.id, this.gridParams())
       .pipe(catchError(() => EMPTY), takeUntilDestroyed(this.destroyRef))
-      .subscribe((leaves) => downloadCsv('pending-approvals.csv', approvalsCsv(leaves)));
+      .subscribe((leaves) => downloadCsv('pending-approvals.csv', approvalsCsv(leaves, this.columnOrder())));
+  }
+
+  /** The names of the columns, from left to right as the user arranged them. */
+  private columnOrder(): string[] {
+    return this.gridApi ? this.gridApi.getAllDisplayedColumns().map((column) => column.getColId()) : [];
   }
 
   // ---- Approving ----

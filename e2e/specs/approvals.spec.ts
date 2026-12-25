@@ -207,6 +207,20 @@ test.describe('Approvals', { tag: '@approvals' }, () => {
     expect(arjun.balance.annual, "Arjun's Annual balance: 3 minus the 2 days of L048 only").toBe(3 - 2);
   });
 
+  test('P9e Shift + click selects every row in between', async ({ approvalsPage }) => {
+    await approvalsPage.open();
+
+    await approvalsPage.checkbox('L045').click();
+    await approvalsPage.checkbox('L041').click({ modifiers: ['Shift'] });
+    await expect(approvalsPage.approveSelected).toHaveText('Approve selected (3)');
+    await expect(approvalsPage.checkbox('L044')).toBeChecked();
+    await expect(approvalsPage.checkbox('L048')).not.toBeChecked();
+
+    // It works upwards too, and never takes a row out of the selection.
+    await approvalsPage.checkbox('L048').click({ modifiers: ['Shift'] });
+    await expect(approvalsPage.approveSelected).toHaveText('Approve selected (4)');
+  });
+
   test('P9d an approval finishes even when the user leaves the screen halfway', async ({ approvalsPage, shell, api, page }) => {
     await approvalsPage.open();
     // Approving is two requests: the status, then the balance. Hold the first one back.
@@ -255,6 +269,58 @@ test.describe('Approvals', { tag: '@approvals' }, () => {
     await expect(approvalsPage.rows).toHaveCount(5);
   });
 
+  test('P11b the columns in the CSV file have the order the user gave them', async ({ approvalsPage, page }) => {
+    await approvalsPage.open();
+    await expect(approvalsPage.rows).toHaveCount(5);
+    await dragColumn(page, approvalsPage.columnHeader('Type'), approvalsPage.columnHeader('Waiting'));
+
+    const downloadStarts = page.waitForEvent('download');
+    await approvalsPage.exportCsv.click();
+    const download = await downloadStarts;
+
+    const text = readFileSync(await download.path(), 'utf8');
+    const titles = text.split(/\r?\n/)[0];
+    expect(titles).toBe('"ID","Employee","Dates","Days","Waiting","Type","Reason"');
+  });
+
+  test('P3b the x in a heading filter clears it', async ({ approvalsPage }) => {
+    await approvalsPage.open();
+    await expect(approvalsPage.clearFilter).toHaveCount(0);
+
+    await approvalsPage.employeeFilter.fill('Rahul');
+    await expect(approvalsPage.count).not.toHaveText('14 pending requests');
+    await approvalsPage.clearFilter.click();
+
+    await expect(approvalsPage.employeeFilter).toHaveValue('');
+    await expect(approvalsPage.count).toHaveText('14 pending requests');
+  });
+
+  test('P12b columns saved by the legacy app are kept', async ({ approvalsPage, page }) => {
+    // What the legacy app stores in the browser: Dates sorted oldest first, Type first and wider.
+    const savedByLegacyApp = {
+      columns: [
+        { name: 'type', visible: true, width: 170, sort: {} },
+        { name: 'id', visible: true, width: 80, sort: {} },
+        { name: 'empName', visible: true, width: '*', sort: {} },
+        { name: 'from', visible: true, width: 200, sort: { direction: 'asc', priority: 0 } },
+        { name: 'days', visible: true, width: 70, sort: {} },
+        { name: 'createdAt', visible: true, width: 95, sort: {} },
+        { name: 'reason', visible: true, width: '*', sort: {} },
+        { name: 'actions', visible: true, width: 135, sort: {} },
+      ],
+      scrollFocus: {}, selection: [], grouping: {}, treeView: {}, pagination: {},
+    };
+    await page.evaluate((saved) => localStorage.setItem('leave.approvalsGrid', JSON.stringify(saved)), savedByLegacyApp);
+
+    await approvalsPage.open();
+
+    await expect.poll(() => approvalsPage.firstRowId()).toBe('L017');
+    await expect.poll(() => widthOf(approvalsPage.columnHeader('Type'))).toBeGreaterThan(160);   // 100 by default
+    const typeBox = await approvalsPage.columnHeader('Type').boundingBox();
+    const idBox = await approvalsPage.columnHeader('ID').boundingBox();
+    expect(typeBox!.x, 'Type stands before ID').toBeLessThan(idBox!.x);
+  });
+
   test('P12 sorting and column width survive a reload, until Reset columns', async ({ approvalsPage, page }) => {
     await approvalsPage.open();
     await expect(approvalsPage.rows).toHaveCount(5);
@@ -285,6 +351,20 @@ test.describe('Approvals', { tag: '@approvals' }, () => {
 async function widthOf(element: Locator): Promise<number> {
   const box = await element.boundingBox();
   return box === null ? 0 : Math.round(box.width);
+}
+
+/** Drags a column by its title and drops it just after another column. */
+async function dragColumn(page: Page, columnTitle: Locator, dropAfter: Locator) {
+  const from = await columnTitle.boundingBox();
+  const to = await dropAfter.boundingBox();
+  if (from === null || to === null) {
+    throw new Error('The column titles are not on screen');
+  }
+  const titleY = from.y + 12;
+  await page.mouse.move(from.x + 20, titleY);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width - 15, titleY, { steps: 15 });
+  await page.mouse.up();
 }
 
 /** Drags the right edge of a column title sideways, as a user does to make the column wider. */

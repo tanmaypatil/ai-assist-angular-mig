@@ -20,6 +20,7 @@ export const GRID_THEME = themeQuartz.withParams({
   headerColumnBorder: true,
   rowHeight: 34,
   oddRowBackgroundColor: '#f3f3f3',
+  rowHoverColor: 'transparent',
   wrapperBorderRadius: 0,
   cellHorizontalPadding: 6,
   columnBorder: true,

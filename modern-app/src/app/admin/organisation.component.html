@@ -5,7 +5,10 @@
 </div>
 
 <div data-testid="organisation-grid">
-  <div class="org-heading"><span class="org-name">Name</span><span class="org-info">Role or size</span></div>
+  <div class="org-heading">
+    <button type="button" class="org-toggle" data-testid="org-toggle-all" aria-label="Show or hide everything"
+            [attr.aria-expanded]="allExpanded(tree)" (click)="toggleAll(tree)"></button>
+    <span class="org-name">Name</span><span class="org-info">Role or size</span></div>
   <cdk-tree #tree class="org-tree" [dataSource]="departments" [childrenAccessor]="childrenOf">
     <cdk-nested-tree-node *cdkTreeNodeDef="let node" [isExpandable]="node.children.length > 0">
       <div class="org-row" [class]="'org-' + node.level" [attr.data-testid]="'org-row-' + node.id">

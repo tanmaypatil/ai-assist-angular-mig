@@ -172,4 +172,29 @@ test.describe('Apply for leave', { tag: '@apply' }, () => {
 
     await expect(applyPage.from).toHaveValue('10 Mar 2026');
   });
+
+  test('A13 the calendar popup has Today, Clear and Done', { tag: '@widget' }, async ({ applyPage }) => {
+    await applyPage.fromCalendarButton.click();
+    await applyPage.popupButton('Today').click();
+    await expect(applyPage.from).toHaveValue('02 Mar 2026');
+    await expect(applyPage.popupButton('Today')).toHaveCount(0);   // the popup closed
+
+    await applyPage.fromCalendarButton.click();
+    await applyPage.popupButton('Done').click();
+    await expect(applyPage.popupButton('Done')).toHaveCount(0);
+    await expect(applyPage.from).toHaveValue('02 Mar 2026');       // Done changes nothing
+
+    await applyPage.fromCalendarButton.click();
+    await applyPage.popupButton('Clear').click();
+    await expect(applyPage.from).toHaveValue('');
+    await expect(applyPage.popupButton('Clear')).toHaveCount(0);
+  });
+
+  test('A14 the Down arrow key in a date box opens the calendar, and Escape closes it', { tag: '@widget' }, async ({ applyPage, page }) => {
+    await applyPage.from.press('ArrowDown');
+    await expect(applyPage.popupButton('Done')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(applyPage.popupButton('Done')).toHaveCount(0);
+  });
 });

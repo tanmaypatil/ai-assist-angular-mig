@@ -9,7 +9,7 @@ The exercise: build a small, deliberately classic AngularJS leave-management app
 | Phase | What | Status |
 | --- | --- | --- |
 | 1 | Legacy AngularJS app and mock APIs | Done |
-| 2 | Playwright suite against the legacy app | Done: 86 tests and 7 parity tests |
+| 2 | Playwright suite against the legacy app | Done: 94 tests and 7 parity tests |
 | 3 | Pre-work: discovery, decision register, migration guide | Guide written and used once: [docs/MIGRATION_GUIDE.md](docs/MIGRATION_GUIDE.md) |
 | 4 | Migration with both apps under test | Done, under review: [modern-app/](modern-app), [docs/MIGRATION_NOTES.md](docs/MIGRATION_NOTES.md) |
 | 5 | Verify, compare, measure | Planned |
@@ -111,8 +111,8 @@ The Playwright suite is the contract for the migration: written against the Angu
 
 ```bash
 npx playwright install chromium      # once
-npm run test:legacy                  # 86 tests against the AngularJS app (starts the servers itself)
-npm run test:modern                  # the same 86 tests against the Angular 22 app (builds it first)
+npm run test:legacy                  # 94 tests against the AngularJS app (starts the servers itself)
+npm run test:modern                  # the same 94 tests against the Angular 22 app (builds it first)
 npm run test:legacy:3x               # the Phase 2 gate: every test, three runs in a row
 npm run test:parity                  # the same steps on two apps, compared side by side
 npm run test:report                  # open the last HTML report

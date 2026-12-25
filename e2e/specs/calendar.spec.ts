@@ -68,6 +68,15 @@ test.describe('Leave calendar', { tag: '@calendar' }, () => {
     await expect(calendarPage.details).toHaveCount(0);
   });
 
+  test('C5b the Space and Enter keys open and close the filter panel', async ({ calendarPage }) => {
+    await calendarPage.open();
+    await calendarPage.filterPanelHeading.press('Space');
+    await expect(calendarPage.teamFilter).toBeHidden();
+
+    await calendarPage.filterPanelHeading.press('Enter');
+    await expect(calendarPage.teamFilter).toBeVisible();
+  });
+
   test('C5 the filter panel closes and opens, and keeps the chosen team', async ({ calendarPage }) => {
     await calendarPage.open();
     await calendarPage.teamFilter.selectOption('Platform');

@@ -1,0 +1,6 @@
+<mat-calendar-header />
+<div class="date-popup-buttons">
+  <button type="button" class="btn btn-info btn-sm" [disabled]="!todayIsAllowed" (click)="chooseToday()">Today</button>
+  <button type="button" class="btn btn-danger btn-sm" (click)="clear()">Clear</button>
+  <button type="button" class="btn btn-success btn-sm done" (click)="close()">Done</button>
+</div>

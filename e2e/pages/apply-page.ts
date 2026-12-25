@@ -77,6 +77,9 @@ export class ApplyPage {
     return ids[0];
   }
 
+  /** The buttons at the bottom of the calendar popup. */
+  popupButton(name: 'Today' | 'Clear' | 'Done') { return this.page.getByRole('button', { name, exact: true }); }
+
   /**
    * A day of the current month in the open calendar popup, e.g. 10 for 10 March.
    * Date pickers label their days differently: "10" (ui-bootstrap) or "10 March 2026" (Angular

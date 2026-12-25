@@ -17,13 +17,14 @@
         <div class="input-group">
           <input id="from-date" type="text" class="form-control" data-testid="apply-from" placeholder="08 May 2026"
                  autocomplete="off" formControlName="from" aria-required="true"
-                 [matDatepicker]="fromPicker" [min]="today" [matDatepickerFilter]="isWeekday">
+                 (keydown.arrowdown)="fromPicker.open()" [matDatepicker]="fromPicker"
+                 [min]="today" [matDatepickerFilter]="isWeekday">
           <span class="input-group-btn">
             <button type="button" class="btn btn-default" data-testid="apply-from-calendar" aria-label="Open the From calendar"
                     (click)="fromPicker.open()"><i class="glyphicon glyphicon-calendar" aria-hidden="true"></i></button>
           </span>
         </div>
-        <mat-datepicker #fromPicker />
+        <mat-datepicker #fromPicker [calendarHeaderComponent]="datePopupHeader" />
         @if (form.controls.from.touched) {
           @if (form.controls.from.hasError('matDatepickerParse')) {
             <div role="alert" class="text-danger" data-testid="apply-from-message">Enter a date like 08 May 2026.</div>
@@ -37,13 +38,14 @@
         <div class="input-group">
           <input id="to-date" type="text" class="form-control" data-testid="apply-to" placeholder="08 May 2026"
                  autocomplete="off" formControlName="to" aria-required="true"
-                 [matDatepicker]="toPicker" [min]="today" [matDatepickerFilter]="isWeekday">
+                 (keydown.arrowdown)="toPicker.open()" [matDatepicker]="toPicker"
+                 [min]="today" [matDatepickerFilter]="isWeekday">
           <span class="input-group-btn">
             <button type="button" class="btn btn-default" data-testid="apply-to-calendar" aria-label="Open the To calendar"
                     (click)="toPicker.open()"><i class="glyphicon glyphicon-calendar" aria-hidden="true"></i></button>
           </span>
         </div>
-        <mat-datepicker #toPicker />
+        <mat-datepicker #toPicker [calendarHeaderComponent]="datePopupHeader" />
         @if (form.controls.to.touched) {
           @if (form.controls.to.hasError('matDatepickerParse')) {
             <div role="alert" class="text-danger" data-testid="apply-to-message">Enter a date like 08 May 2026.</div>

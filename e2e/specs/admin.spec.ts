@@ -109,6 +109,19 @@ test.describe('Admin: organisation', { tag: '@admin' }, () => {
     await expect.poll(() => organisationPage.rowIds()).toEqual(['Banking', 'Control', 'Technology']);
   });
 
+  test('O4 the button in the heading opens and closes the whole tree', async ({ organisationPage }) => {
+    await organisationPage.headingToggle.click();
+    await expect(organisationPage.row('E1017')).toContainText('Lakshmi Menon');
+    await expect(organisationPage.headingToggle).toHaveAttribute('aria-expanded', 'true');
+
+    await organisationPage.headingToggle.click();
+    await expect.poll(() => organisationPage.rowIds()).toEqual(['Banking', 'Control', 'Technology']);
+
+    // It follows the other buttons.
+    await organisationPage.expandAll.click();
+    await expect(organisationPage.headingToggle).toHaveAttribute('aria-expanded', 'true');
+  });
+
   test("O3 a person's name opens their profile", async ({ organisationPage, page }) => {
     await organisationPage.toggle('Control').click();
     await organisationPage.toggle('Risk').click();
