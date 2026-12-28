@@ -261,7 +261,9 @@ A recording holds real answers. Record with invented data only, and check the fi
 
 ## 7. Patterns to copy
 
-The samples use an invented "orders" application.
+**Why there is code here.** These samples show the agent the style we want, so every screen looks as if one careful developer wrote it. Without them, the agent chooses its own style, which can differ from screen to screen and bring in newer features. They also let the team agree on the style before any code is written.
+
+**`Orders` is invented.** Nothing here is copied into your application. The agent copies the structure and uses the names of your own screens. To change the style of the whole new application, change these samples before step 3.
 
 ### 7.1 Service
 
