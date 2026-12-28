@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AngularJS to Angular: migration guide for the team</title>
+<style>
+:root{--ink:#17263a;--soft:#51617a;--line:#d3dbe5;--old:#8a5200;--old-bg:#fdf3dc;--new:#0a6a58;--new-bg:#e2f4ee;--bad:#a8232f;--bad-bg:#fbe7e8;--link:#1f56a8;--panel:#f3f6fa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;color:var(--ink);background:#fff;font:17px/1.6 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
+h1,h2,h3,summary{font-family:Charter,"Sitka Text","Bitstream Charter",Cambria,Georgia,serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);margin:0 0 18px;max-width:20ch}
+h2{font-size:1.75rem;margin:0 0 14px}
+h3{font-size:1.2rem;margin:28px 0 6px}
+h4{font-size:1.02rem;margin:26px 0 6px}
+p,li{max-width:70ch}
+p{margin:0 0 14px} ul,ol{padding-left:22px;margin:0 0 16px} li{margin:5px 0}
+a{color:var(--link)} :focus-visible{outline:3px solid var(--link);outline-offset:2px}
+code{font:.88em/1.5 Consolas,Menlo,"DejaVu Sans Mono",monospace;background:var(--panel);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--panel);border-left:3px solid var(--line);padding:14px 16px;overflow-x:auto;margin:0 0 18px}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:0 28px}
+nav{position:sticky;top:0;align-self:start;padding:44px 0;max-height:100vh;overflow:auto;font-size:.94rem}
+nav b{display:block;margin-bottom:10px} nav a{display:block;padding:5px 0;color:var(--soft);text-decoration:none} nav a:hover{color:var(--ink);text-decoration:underline}
+main{padding:44px 0 90px;min-width:0} section{margin:0 0 68px}
+.lead{font-size:1.18rem;max-width:62ch}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+/* the walkthrough */
+.walk{border:1px solid var(--ink);margin:30px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ink)}
+.steps button{font:inherit;font-size:.96rem;text-align:left;padding:12px 16px;border:0;border-right:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer}
+.steps button:last-child{border-right:0}
+.steps button[aria-pressed=true]{background:var(--ink);color:#fff}
+.walk .say{padding:16px 18px 4px;margin:0;min-height:5.4em}
+.walk table{margin:0} .walk th,.walk td{padding:9px 18px} .walk tr:last-child td{border-bottom:0}
+.walk .c{width:128px;text-align:center}
+.mark{display:inline-block;min-width:84px;padding:2px 8px;font-size:.88rem;border-radius:3px}
+.mark.none{color:#6b7a90}.mark.o{background:var(--old-bg);color:var(--old)}.mark.n{background:var(--new-bg);color:var(--new)}.mark.x{background:var(--bad-bg);color:var(--bad);font-weight:600}
+/* step rows */
+.step{display:grid;grid-template-columns:200px 1fr 1fr;gap:26px;padding:20px 0;border-top:1px solid var(--line)}
+.step:last-of-type{border-bottom:1px solid var(--line)}
+.step h3{margin:0 0 4px}.step code{white-space:nowrap}.step p{margin:0 0 8px}.step .gate{border-left:3px solid var(--new);padding-left:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}.two>div{min-width:0}.two h3{margin-top:0}
+.two .a pre{border-color:var(--old)}.two .b pre{border-color:var(--new)}
+details{border-top:1px solid var(--line)} details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 0;font-size:1.12rem;font-weight:600} .ref{padding:4px 0 24px}
+.ref p,.ref li{font-size:.98rem}
+dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width:70ch}
+@media(max-width:900px){.shell{display:block;padding:0 18px}nav{position:static;padding:24px 0 0;max-height:none}nav a{display:inline-block;margin-right:16px}main{padding-top:26px}.step,.two{grid-template-columns:1fr;gap:10px}.steps{grid-template-columns:1fr 1fr}.walk .c{width:auto}.walk th,.walk td{padding:8px 10px}.mark{min-width:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.steps{display:none}.shell{display:block}pre{white-space:pre-wrap}section{margin-bottom:30px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Contents"><b>Migration guide</b>
+<a href="#idea">The idea</a><a href="#steps">Three steps, two gates</a><a href="#code">The code you will get</a><a href="#people">What people do</a><a href="#doubts">Fair doubts</a><a href="#pilot">Start with a pilot</a><a href="#ref">Full rules and patterns</a></nav>
+<main>
+
+<section id="idea">
+<h1>Move from AngularJS to Angular without losing anything</h1>
+<p class="lead">First we write down what the old application does. Then we turn that list into tests that pass on the old application. Only then does the AI agent build the new one, until the same tests pass on both.</p>
+<div class="walk">
+<div class="steps" role="group" aria-label="Stage of the migration">
+<button type="button" data-s="0" aria-pressed="true">Before</button><button type="button" data-s="1" aria-pressed="false">1. Discover</button><button type="button" data-s="2" aria-pressed="false">2. Protect</button><button type="button" data-s="3" aria-pressed="false">3. Migrate</button></div>
+<p class="say" id="say" aria-live="polite"></p>
+<div class="scroll" style="margin:0"><table><thead><tr><th>What users can do on an invented Orders screen</th><th class="c">Old app</th><th class="c">New app</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+</section>
+
+<section id="steps">
+<h2>Three steps, two gates</h2>
+<p>Each step is one command in GitHub Copilot. The agent stops after steps 1 and 2 and waits for the team to sign.</p>
+<div class="step"><div><h3>1. Discover</h3><code>/migration-discover</code></div><div><p>The agent reads the old code and lists every screen, rule, message and request. It also reads the old widget libraries, because they give users features our own code never mentions.</p></div><div class="gate"><p><strong>Gate 1.</strong> People who know the application check the list. What is missing here is missing in the end.</p></div></div>
+<div class="step"><div><h3>2. Protect</h3><code>/migration-protect</code></div><div><p>The agent writes one Playwright test for each line of the list and runs them on the old application. It then breaks a copy of the old application on purpose, to show that the tests notice.</p></div><div class="gate"><p><strong>Gate 2.</strong> The team checks that every behaviour has a test, and that all tests pass on the old application three times in a row.</p></div></div>
+<div class="step"><div><h3>3. Migrate</h3><code>/migration-run</code></div><div><p>One instruction, one run. For each screen, the agent writes the code, runs the same tests on both applications, compares them side by side and fixes the new code. It may never change an existing test.</p></div><div class="gate"><p><strong>Before release.</strong> People compare screenshots, a daily user tries it, engineers review the code, and a developer passes the hand-fix test.</p></div></div>
+</section>
+
+<section id="code">
+<h2>The code you will get</h2>
+<p class="lead">A developer who has never seen the code must be able to understand it and fix it by hand during a production incident, without AI help.</p>
+<ul>
+<li><strong>Friendly to developers.</strong> Names come from the business. Short files, short functions, no tricks.</li>
+<li><strong>Proven Angular features only.</strong> No signals, no <code>effect</code>, no Signal Forms, no <code>httpResource</code>. They can come later, one screen at a time.</li>
+<li><strong>No optimising without a measured problem.</strong> Simple code first.</li>
+</ul>
+<div class="two"><div class="a"><h3>Not this</h3><pre><code>get canSubmit() {
+  return !this.busy &amp;&amp; !!this.form?.valid
+    &amp;&amp; !Object.values(this.errors)
+        .some(Boolean);
+}</code></pre></div><div class="b"><h3>This</h3><pre><code>get canSubmit(): boolean {
+  const noRuleBroken = Object
+    .values(this.errors)
+    .every((error) =&gt; !error);
+  const formIsComplete = this.form.valid;
+  return formIsComplete &amp;&amp; noRuleBroken
+    &amp;&amp; !this.busy;
+}</code></pre></div></div>
+<p>Lint rules check much of this automatically: they reject signals, long functions and nested conditions. A person checks the rest with the <strong>hand-fix test</strong>. A developer who did not take part gets one invented bug and no AI help, and must fix it within 30 minutes. If they cannot, the code has to become simpler.</p>
+</section>
+
+<section id="people">
+<h2>What people do</h2>
+<div class="scroll"><table><thead><tr><th>Who</th><th>Before the run</th><th>After the run</th></tr></thead><tbody>
+<tr><td>Developers of the old application</td><td>Check the behaviour list and the oddities to keep</td><td>Review the new code</td></tr>
+<tr><td>Tech lead</td><td>Decide on libraries and style, sign both gates</td><td>Approve every remaining difference</td></tr>
+<tr><td>Testers</td><td>Arrange test data that can be reset, review the tests</td><td>Compare both applications side by side</td></tr>
+<tr><td>A daily user, support</td><td>Say what is not in the list: shortcuts, habits, bookmarks</td><td>Try the new application</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="doubts">
+<h2>Fair doubts</h2>
+<dl>
+<dt>Is one shot not simply a big risk?</dt>
+<dd>It would be without the first two steps. One shot means one instruction for step 3. The new application is not released by the agent, and the old one stays in use until you decide.</dd>
+<dt>Has this been tried?</dt>
+<dd>Once, on a small practice application with grids, dialogs, forms and a tree. All 84 tests passed on the first full run. Nine behaviours were still missing, such as Shift + click and "select all", because nobody had listed them. Step 1 was added for that reason. The three Copilot commands are new and have not been used on a real application yet.</dd>
+<dt>Who says the generated tests are right?</dt>
+<dd>The old application does: a test that fails there is wrong. The team checks that no behaviour is without a test. Breaking a copy on purpose shows that the tests notice changes.</dd>
+<dt>Will we understand the result?</dt>
+<dd>That is a condition for release, not a hope. See the hand-fix test above.</dd>
+<dt>What does it not solve?</dt>
+<dd>Tests need stable data, and arranging that can take longer than the migration. The agent also cannot know rules that exist only in people's heads. Slow pages and security need their own checks.</dd>
+<dt>Does our code leave the company?</dt>
+<dd>Use only the AI tool and models your organisation has approved, and only invented data in tests and recordings.</dd>
+</dl>
+</section>
+
+<section id="pilot">
+<h2>Start with a pilot</h2>
+<ol>
+<li><strong>Choose one module</strong> with three to five screens, including a grid and a form. Not the easiest one, or it proves nothing.</li>
+<li><strong>Agree beforehand what success means.</strong> For example: all tests pass on both, no unlisted loss of behaviour, and the hand-fix test passed.</li>
+<li><strong>Write down the hours</strong> for each step, for people and for the run. This is the number the next estimate needs.</li>
+<li><strong>Improve the guide.</strong> Every surprise becomes a rule or a trap in it before the next module.</li>
+<li><strong>Then decide together</strong> whether to go on.</li>
+</ol>
+</section>
+
+<section id="ref">
+<h2>Full rules and patterns</h2>
+<p>This is the text the agent follows. If this page and <code>MIGRATION_GUIDE.md</code> ever differ, the Markdown file is right.</p>
+<details id="ref-1"><summary>1. The approach</summary><div class="ref"><p><strong>Goal.</strong> Rebuild the old application in Angular. Users must not notice, except for the differences listed in the app sheet.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Skill</th>
+<th>Result</th>
+<th>People check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Discover</td>
+<td><code>/migration-discover</code></td>
+<td>A filled-in <code>APP_SHEET.md</code></td>
+<td>Is every behaviour listed? Are the decisions right?</td>
+</tr>
+<tr>
+<td>2. Protect</td>
+<td><code>/migration-protect</code></td>
+<td>Playwright tests that pass on the <strong>old</strong> app</td>
+<td>Does every listed behaviour have a test?</td>
+</tr>
+<tr>
+<td>3. Migrate</td>
+<td><code>/migration-run</code></td>
+<td>The new app, with all tests passing on both</td>
+<td>Tests, side-by-side comparison, screenshots, code review</td>
+</tr>
+</tbody>
+</table></div>
+<p>"One shot" means the agent does step 3 from one instruction. It does not mean nobody checks: steps 1 and 2 decide whether step 3 can be trusted.</p>
+<h4>The code we want</h4>
+<p>A developer who has never seen this code must be able to open a file, understand it and <strong>fix it by hand, during a production incident, without the AI agent</strong>. Everything else in this guide serves that. It means:</p>
+<ol>
+<li><strong>Friendly to developers.</strong> The code says what it does, in the words of the business. A reader should not have to know a trick.</li>
+<li><strong>Proven features only.</strong> No signals, <code>computed</code>, <code>effect</code>, signal inputs, Signal Forms, <code>resource</code> or <code>httpResource</code>. Some of these are stable and good; they are still new to most teams, and a migration is the wrong moment to learn them. They can come later, one screen at a time.</li>
+<li><strong>No optimising without a measured problem.</strong> No OnPush, no caching, no lazy loading, no virtual scrolling, no clever RxJS "for performance", unless the old app had it or somebody measured a problem and wrote it in the app sheet.</li>
+<li><strong>When two solutions work, take the one that is easier to debug,</strong> even if it is longer.</li>
+</ol>
+<p>Section 8 turns this into rules, and <code>lint-template/eslint.config.js</code> checks many of them automatically.</p>
+<p><strong>Two sources of truth:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>What</em> must the app do?</td>
+<td>The tests, then the app sheet, then the old code</td>
+</tr>
+<tr>
+<td><em>How</em> should the code look?</td>
+<td>The app sheet's decisions, then this guide, then the reference app if the app sheet names one</td>
+</tr>
+</tbody>
+</table></div></div></details>
+<details id="ref-2"><summary>2. Hard rules</summary><div class="ref"><ol>
+<li><strong>Keep the contract.</strong> Addresses (URLs), labels, visible messages, keyboard use, roles for screen readers and API requests stay as they are.</li>
+<li><strong>No lost functionality,</strong> however small. That includes what the old libraries give users for free: shortcuts, small buttons, saved settings.</li>
+<li><strong>No improvements.</strong> No redesign, no bug fixes, no new features. Write a suspected bug in <code>MIGRATION_NOTES.md</code> and copy the behaviour.</li>
+<li><strong>Never change a test to make it pass.</strong> In step 3 the tests and the old application are read-only.</li>
+<li><strong>Only the libraries the app sheet allows.</strong> Never add one without asking.</li>
+<li><strong>Only the patterns in this guide.</strong> If something is not covered, choose the simplest way and log the choice in <code>MIGRATION_NOTES.md</code>.</li>
+<li><strong>Proven features only</strong> (section 1). Nothing deprecated, nothing experimental, and none of the signal-based features, even when they are stable.</li>
+<li><strong>Every component sets its change detection explicitly.</strong> Without it, Angular 22 uses OnPush, and plain fields stop refreshing the screen.</li>
+<li><strong>Every <code>subscribe()</code> that reads data</strong> ends with <code>takeUntilDestroyed()</code>, or is replaced by the <code>async</code> pipe. <strong>A <code>subscribe()</code> that saves has neither:</strong> a save must finish even if the user leaves the screen.</li>
+<li><strong>Business rules live in plain functions,</strong> in one file per subject. Components call them and never repeat them.</li>
+<li><strong>TypeScript strict mode, no <code>any</code>.</strong></li>
+<li><strong>No jQuery and no direct changes to the page.</strong></li>
+<li><strong>No secrets and no customer data</strong> in code, tests, recordings or notes.</li>
+</ol></div></details>
+<details id="ref-3"><summary>3. Discover: what must not be lost</summary><div class="ref"><p>Tests protect only what somebody listed. In the rehearsal, all 84 tests passed on the first run, and nine behaviours were still missing. Almost all of them came from the old libraries, so nothing in the application's own code mentioned them. This step exists to prevent that.</p>
+<h4>3.1 Read the code</h4>
+<ol>
+<li>Run <code>node tools/discover-angularjs.mjs &lt;old app folder&gt;</code> and save the result as <code>inventory.md</code>.</li>
+<li>Read every route, controller, service, directive, filter and template it lists.</li>
+<li>For each screen, write down: its address, who may open it, what it loads, what the user can do, the rules and messages, and what it saves.</li>
+</ol>
+<h4>3.2 List what each library gives users for free</h4>
+<p>For every widget library, open its own templates, event handlers and default options. Do not rely on memory. List what a user can do with the mouse, with the keyboard and with small buttons, and what the browser remembers.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Widget</th>
+<th>Look for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data grid</strong></td>
+<td>Sorting by several columns (Shift + click); Shift + click to select a range; select all; the x that clears a filter; column resize, move and hide; saved widths and order; column menu; copying cells; keyboard movement; edit keys (Enter, Escape, Tab); what an export contains, and in which column order</td>
+</tr>
+<tr>
+<td><strong>Date picker</strong></td>
+<td>Today, Clear and Done buttons; typing a date, and which formats; arrow keys; Escape; jumping to a month or year; first day of the week; disabled days</td>
+</tr>
+<tr>
+<td><strong>Dialog</strong></td>
+<td>Escape and clicking outside; which field has the focus on opening and after closing; what Back does while it is open</td>
+</tr>
+<tr>
+<td><strong>Dropdown, typeahead, select2</strong></td>
+<td>Typing to search; arrow keys and Enter; clearing; more than one choice; loading while typing</td>
+</tr>
+<tr>
+<td><strong>Tabs, accordion, collapse</strong></td>
+<td>Space and Enter keys; whether hidden parts keep what was typed; whether the choice is in the address</td>
+</tr>
+<tr>
+<td><strong>Tree</strong></td>
+<td>Expand all; keyboard; whether open branches are remembered</td>
+</tr>
+<tr>
+<td><strong>File upload</strong></td>
+<td>Drag and drop; several files; size and type limits; progress; cancelling</td>
+</tr>
+<tr>
+<td><strong>Charts</strong></td>
+<td>Tooltips; hiding a series through the legend; zoom; saving as an image</td>
+</tr>
+</tbody>
+</table></div>
+<h4>3.3 Look outside the code</h4>
+<ul>
+<li><strong>Browser storage:</strong> every key, its format and who reads it.</li>
+<li><strong>Addresses people have saved:</strong> bookmarks, links in e-mails, links from other applications.</li>
+<li><strong>Browser behaviour:</strong> Back, Refresh, opening in a new tab, printing, autofill, zoom.</li>
+<li><strong>Other systems:</strong> single sign-on, session timeout, analytics, logging, embedding in another page.</li>
+<li><strong>People:</strong> ask a daily user, a tester and a support engineer what they do that the list does not mention.</li>
+</ul>
+<p>Every line gets an ID (<code>B-001</code>, <code>B-002</code>, ...) in the app sheet. The IDs return in the test names.</p></div></details>
+<details id="ref-4"><summary>4. Decide: choices and defaults</summary><div class="ref"><p>Decide once, before any code. <strong>If you already have an Angular application your team knows, copy its choices</strong> and name it in the app sheet as the reference app. Otherwise use the defaults. They favour code that is easy to read and to debug over the newest style. A choice that brings in signals or OnPush needs the tech lead's name in the app sheet, and a change in the lint rules.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Default</th>
+<th>Choose differently when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Components</td>
+<td>Standalone, as the Angular CLI creates them</td>
+<td>The reference app uses NgModules</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Template syntax</td>
+<td><code>@if</code>, <code>@for</code> with <code>track</code>, <code>@switch</code></td>
+<td>Never: the older directives are deprecated</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Change detection</td>
+<td><code>ChangeDetectionStrategy.Eager</code> on every component</td>
+<td>The reference app uses OnPush everywhere</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Zone</td>
+<td>zone.js. New projects leave it out: add it to <code>polyfills</code> and use <code>provideZoneChangeDetection()</code></td>
+<td>The reference app runs without it</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>State</td>
+<td>Plain fields; a <code>BehaviorSubject</code> or <code>Subject</code> in a service when shared</td>
+<td>The reference app uses signals or a store</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Forms</td>
+<td>Reactive forms</td>
+<td>The reference app uses template-driven forms</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>Data loading</td>
+<td><code>HttpClient</code> returning Observables</td>
+<td></td>
+</tr>
+<tr>
+<td>D8</td>
+<td>Inputs, outputs</td>
+<td><code>@Input</code>, <code>@Output</code></td>
+<td>The reference app uses <code>input()</code>, <code>output()</code></td>
+</tr>
+<tr>
+<td>D9</td>
+<td>Dependency injection</td>
+<td>Constructor</td>
+<td>The reference app uses <code>inject()</code></td>
+</tr>
+<tr>
+<td>D10</td>
+<td>Guards, interceptors</td>
+<td>Classes</td>
+<td>The reference app uses functions</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>Loading of screens</td>
+<td>All at once</td>
+<td>The application is large: load per feature</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>Router</td>
+<td>Angular Router; keep <code>#/</code> addresses if the old app has them</td>
+<td></td>
+</tr>
+<tr>
+<td>D13</td>
+<td>Styling</td>
+<td>Keep the old CSS files unchanged</td>
+<td>A redesign is a separate project, later</td>
+</tr>
+<tr>
+<td>D14</td>
+<td>jQuery</td>
+<td>Remove</td>
+<td></td>
+</tr>
+<tr>
+<td>D15</td>
+<td>Widget libraries</td>
+<td>See the next table</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Usual replacements. Check the licence and your organisation's approval list first.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Old</th>
+<th>Usual replacement</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ui-grid, ng-grid, ngTable</td>
+<td>AG Grid Community, or a plain table for simple lists</td>
+<td>Tree data, grouping and Excel export need the paid edition</td>
+</tr>
+<tr>
+<td>ui-grid tree</td>
+<td>Angular CDK tree</td>
+<td></td>
+</tr>
+<tr>
+<td>Bootstrap <code>.modal()</code>, <code>$uibModal</code></td>
+<td>Angular CDK <code>Dialog</code></td>
+<td>Opens in the middle; the old one opened at the top</td>
+</tr>
+<tr>
+<td><code>uib-accordion</code>, tabs</td>
+<td>Angular CDK accordion; Material or hand-made tabs</td>
+<td></td>
+</tr>
+<tr>
+<td><code>data-toggle="collapse"</code></td>
+<td>A boolean field and <code>@if</code>, or <code>[hidden]</code> when typed text must survive</td>
+<td></td>
+</tr>
+<tr>
+<td><code>uib-datepicker-popup</code></td>
+<td>Angular Material date picker</td>
+<td>No Today, Clear or Done buttons unless you add them</td>
+</tr>
+<tr>
+<td><code>uib-typeahead</code>, select2, ui-select</td>
+<td>Angular Material autocomplete, or ng-select</td>
+<td></td>
+</tr>
+<tr>
+<td>angular-translate</td>
+<td>ngx-translate, or Angular's own i18n</td>
+<td>The own i18n builds one app per language</td>
+</tr>
+<tr>
+<td>Restangular, <code>$resource</code></td>
+<td>A plain service with <code>HttpClient</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Moment.js</td>
+<td>date-fns, or Angular's <code>DatePipe</code> for display</td>
+<td></td>
+</tr>
+</tbody>
+</table></div></div></details>
+<details id="ref-5"><summary>5. Protect: tests on the old app</summary><div class="ref"><p>The tests are written by the agent, from the behaviour list in the app sheet, <strong>before any new code exists</strong>. They must pass on the old app. That proves they describe what the application does, not what the agent assumed.</p>
+<h4>5.1 Three kinds of checks</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Question it answers</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Functional tests</strong></td>
+<td>Does this app do what the list says?</td>
+<td><code>e2e/specs/</code>, one file per screen</td>
+</tr>
+<tr>
+<td><strong>Parity tests</strong></td>
+<td>Do both apps show and send the same?</td>
+<td><code>e2e/parity/</code>, one test per screen</td>
+</tr>
+<tr>
+<td><strong>Screenshots side by side</strong></td>
+<td>What did nobody think of?</td>
+<td>Taken in step 3, looked at by a person</td>
+</tr>
+</tbody>
+</table></div>
+<p>Templates for the setup are in <code>e2e-templates/</code>.</p>
+<h4>5.2 Rules for the tests</h4>
+<ul>
+<li><strong>Never depend on the old technology.</strong> No <code>ng-</code>, <code>ui-grid-</code> or <code>uib-</code> classes, no <code>angular.element</code>. Find things as a user does: <code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code>. The same test must run on both apps.</li>
+<li><strong>Where that is impossible,</strong> add a <code>data-testid</code> to the old template. It is the only change allowed in the old app.</li>
+<li><strong>Name each test after its behaviour ID:</strong> <code>B-014 Shift + click selects every row in between</code>.</li>
+<li><strong>Tag each file with its screen:</strong> <code>{ tag: '@orders' }</code>. The agent runs one screen at a time.</li>
+<li><strong>Check the result, not the call.</strong> After a save, check what the server holds or what the screen shows after a reload.</li>
+<li><strong>Test failures too:</strong> server error, no connection, slow answer, answers in the wrong order, double click on Save.</li>
+<li><strong>Fix the clock and the time zone.</strong> Use <code>page.clock.install</code>, not <code>setFixedTime</code>: a clock that stands still also stops the code that waits for the user to finish typing.</li>
+<li><strong>No fixed waiting times.</strong> Wait for something the user can see.</li>
+<li><strong>Readable for a person who does not know Playwright.</strong> Page objects with plain names, no clever helpers.</li>
+</ul>
+<h4>5.3 Test data</h4>
+<p>Every test must start from the same data. Choose one way in the app sheet:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Way</th>
+<th>When</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Mock server</strong> with a reset address</td>
+<td>The API is small or well described</td>
+<td>It must answer like the real one, including errors and sorting</td>
+</tr>
+<tr>
+<td><strong>B. Test environment</strong> with data you can reset</td>
+<td>Such an environment exists</td>
+<td>Other people's tests change the data</td>
+</tr>
+<tr>
+<td><strong>C. Recorded answers</strong> (<code>e2e-templates/replay-api.ts</code>)</td>
+<td>The back end cannot be reset or copied</td>
+<td>Every request must be in the recording; record again when the steps change</td>
+</tr>
+</tbody>
+</table></div>
+<p>A recording holds real answers. Record with invented data only, and check the file for names, account numbers and tokens before you commit it.</p>
+<h4>5.4 Prove that the tests work</h4>
+<ol>
+<li>All tests pass on the old app, <strong>three times in a row</strong>.</li>
+<li>Every behaviour ID has at least one test, or a written reason why not.</li>
+<li><strong>Break the old app on purpose</strong> in at least three places, in a copy: change a rule, a message and a request. A test must fail each time.</li>
+<li>Run the parity tests with the old app on both sides. They must pass, or they report differences that are not real.</li>
+</ol></div></details>
+<details id="ref-6"><summary>6. Concept map</summary><div class="ref"><div class="scroll"><table>
+<thead>
+<tr>
+<th>AngularJS</th>
+<th>Angular</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>angular.module</code>, <code>.config</code></td>
+<td><code>app.config.ts</code> and <code>app.routes.ts</code> (or NgModules, see D1)</td>
+</tr>
+<tr>
+<td><code>.constant</code>, <code>.value</code></td>
+<td>An exported <code>const</code></td>
+</tr>
+<tr>
+<td><code>.run</code></td>
+<td><code>provideAppInitializer</code>, or a service</td>
+</tr>
+<tr>
+<td>Controller with <code>$scope</code> or <code>vm</code></td>
+<td>Component class; <code>$scope</code> fields become public fields</td>
+</tr>
+<tr>
+<td>Service or factory with <code>$http</code></td>
+<td><code>@Injectable({ providedIn: 'root' })</code> class returning Observables</td>
+</tr>
+<tr>
+<td><code>$q</code>, <code>.then</code></td>
+<td>Observable with <code>.pipe(map, switchMap)</code> and <code>.subscribe</code></td>
+</tr>
+<tr>
+<td><code>$q.all</code></td>
+<td><code>forkJoin</code></td>
+</tr>
+<tr>
+<td><code>$rootScope.$broadcast</code>, <code>$on</code></td>
+<td>A <code>Subject</code> (an event) or <code>BehaviorSubject</code> (has a current value) in a service</td>
+</tr>
+<tr>
+<td><code>$scope.$watch</code> on a form</td>
+<td><code>form.valueChanges</code></td>
+</tr>
+<tr>
+<td><code>$scope.$watch</code> for a calculated value</td>
+<td>A getter or a method</td>
+</tr>
+<tr>
+<td><code>$timeout</code> to wait for typing</td>
+<td><code>debounceTime</code></td>
+</tr>
+<tr>
+<td><code>$timeout(0)</code> to wait for the screen</td>
+<td>Usually not needed; remove it</td>
+</tr>
+<tr>
+<td><code>$interval</code></td>
+<td><code>timer</code> or <code>interval</code>, with <code>takeUntilDestroyed()</code></td>
+</tr>
+<tr>
+<td><code>$scope.$on('$destroy')</code></td>
+<td><code>takeUntilDestroyed()</code>, or <code>DestroyRef.onDestroy</code></td>
+</tr>
+<tr>
+<td><code>ngRoute</code> route, ui-router state</td>
+<td>Route</td>
+</tr>
+<tr>
+<td>Nested ui-router states</td>
+<td>Parent route with <code>children</code> and a <code>&lt;router-outlet&gt;</code></td>
+</tr>
+<tr>
+<td>Several named views in one state</td>
+<td>Usually one layout component; named outlets only if they change separately</td>
+</tr>
+<tr>
+<td><code>resolve</code></td>
+<td>Resolver class</td>
+</tr>
+<tr>
+<td><code>$stateChangeStart</code>, <code>$routeChangeStart</code> checks</td>
+<td>Guard class. Guards run <strong>before</strong> resolvers</td>
+</tr>
+<tr>
+<td><code>ui-sref</code>, <code>ng-href="#/..."</code></td>
+<td><code>routerLink</code></td>
+</tr>
+<tr>
+<td><code>$stateParams</code>, <code>$routeParams</code></td>
+<td><code>route.paramMap</code></td>
+</tr>
+<tr>
+<td><code>$location.search()</code></td>
+<td><code>route.queryParamMap</code></td>
+</tr>
+<tr>
+<td><code>ng-model</code> with ng-messages</td>
+<td>Reactive form control with <code>@if (control.hasError(...))</code></td>
+</tr>
+<tr>
+<td><code>ng-model-options</code> debounce</td>
+<td><code>debounceTime</code> on <code>valueChanges</code></td>
+</tr>
+<tr>
+<td><code>ng-repeat ... track by</code></td>
+<td><code>@for (... ; track ...)</code></td>
+</tr>
+<tr>
+<td><code>ng-if</code>, <code>ng-switch</code></td>
+<td><code>@if</code>, <code>@switch</code></td>
+</tr>
+<tr>
+<td><code>ng-show</code>, <code>ng-hide</code></td>
+<td><code>[hidden]</code>, or <code>@if</code> when nothing inside must be kept</td>
+</tr>
+<tr>
+<td><code>ng-class</code>, <code>ng-style</code>, <code>ng-disabled</code></td>
+<td><code>[class.x]</code>, <code>[style.x]</code>, <code>[disabled]</code></td>
+</tr>
+<tr>
+<td><code>ng-include</code></td>
+<td>A component</td>
+</tr>
+<tr>
+<td><code>ng-bind-html</code> with <code>$sce</code></td>
+<td><code>[innerHTML]</code>. Angular cleans it; never switch that off without a security review</td>
+</tr>
+<tr>
+<td>Directive with a template, <code>.component</code></td>
+<td>Component</td>
+</tr>
+<tr>
+<td>Directive that only adds behaviour</td>
+<td>Attribute directive</td>
+</tr>
+<tr>
+<td><code>transclude</code></td>
+<td><code>&lt;ng-content&gt;</code></td>
+</tr>
+<tr>
+<td>Isolate scope <code>=</code>, <code>&lt;</code>, <code>@</code>, <code>&amp;</code></td>
+<td><code>@Input</code> and <code>@Output</code></td>
+</tr>
+<tr>
+<td><code>require: '^parent'</code></td>
+<td>Inject the parent component</td>
+</tr>
+<tr>
+<td>Filter in a template</td>
+<td>Pipe</td>
+</tr>
+<tr>
+<td><code>orderBy</code>, <code>filter</code> in a template</td>
+<td>A sorted or filtered field in the component</td>
+</tr>
+<tr>
+<td><code>$http</code> interceptor</td>
+<td><code>HttpInterceptor</code> class</td>
+</tr>
+<tr>
+<td><code>$exceptionHandler</code></td>
+<td><code>ErrorHandler</code></td>
+</tr>
+<tr>
+<td><code>$cookies</code>, <code>ngStorage</code></td>
+<td>A small service around <code>document.cookie</code> or <code>localStorage</code>, same keys</td>
+</tr>
+</tbody>
+</table></div></div></details>
+<details id="ref-7"><summary>7. Patterns to copy</summary><div class="ref"><p>The samples use an invented "orders" application.</p>
+<h4>7.1 Service</h4>
+<pre><code class="language-ts">@Injectable({ providedIn: 'root' })
+export class OrderService {
+  constructor(private http: HttpClient) {}
+
+  /** One page of orders. filters: only the ones the user filled in. */
+  list(page: number, filters: Record&lt;string, string&gt;): Observable&lt;Page&lt;Order&gt;&gt; {
+    const params = new HttpParams({ fromObject: { page, ...filters } });
+    return this.http.get&lt;Order[]&gt;('/api/orders', { params, observe: 'response' }).pipe(
+      map((response) =&gt; ({
+        items: response.body ?? [],
+        total: Number(response.headers.get('X-Total-Count')),
+      })),
+    );
+  }
+
+  ship(order: Order): Observable&lt;Order&gt; {
+    return this.http.patch&lt;Order&gt;(`/api/orders/${order.id}`, { status: 'Shipped' });
+  }
+}
+</code></pre>
+<h4>7.2 Component that loads a list</h4>
+<p>One <code>reload$</code> stream. Every reason to load again calls <code>reload$.next()</code>.</p>
+<pre><code class="language-ts">@Component({
+  selector: 'app-orders',
+  templateUrl: './list.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+})
+export class OrdersComponent implements OnInit {
+  orders: Order[] = [];
+  total = 0;
+  page = 1;
+  busy = false;
+
+  private customerFilter = '';
+  private readonly reload$ = new Subject&lt;void&gt;();
+  private readonly filterTyped$ = new Subject&lt;void&gt;();
+
+  constructor(private orderService: OrderService, private destroyRef: DestroyRef) {}
+
+  ngOnInit(): void {
+    this.reload$.pipe(
+      // switchMap drops an older answer that is still on its way.
+      switchMap(() =&gt; this.orderService.list(this.page, this.filters()).pipe(
+        catchError(() =&gt; EMPTY),   // the error banner shows it; keep listening for the next reload
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((result) =&gt; {
+      this.orders = result.items;
+      this.total = result.total;
+    });
+
+    // Wait until the user stops typing, then start again from page 1.
+    this.filterTyped$.pipe(
+      debounceTime(300),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() =&gt; {
+      this.page = 1;
+      this.reload$.next();
+    });
+
+    this.reload$.next();
+  }
+
+  onFilterTyped(event: Event): void {
+    this.customerFilter = (event.target as HTMLInputElement).value;
+    this.filterTyped$.next();
+  }
+
+  shipAll(selected: Order[]): void {
+    this.busy = true;
+    // Saving: no takeUntilDestroyed, so it finishes even if the user leaves the screen.
+    // concatMap: one after the other, in the order the user sees.
+    from(selected).pipe(
+      concatMap((order) =&gt; this.orderService.ship(order)),
+      catchError(() =&gt; EMPTY),   // the error banner shows it
+      finalize(() =&gt; {
+        this.busy = false;
+        this.reload$.next();
+      }),
+    ).subscribe();
+  }
+
+  /** Leaves empty filters out: Angular would send the text &quot;undefined&quot; for a missing value. */
+  private filters(): Record&lt;string, string&gt; {
+    return this.customerFilter ? { customer: this.customerFilter } : {};
+  }
+}
+</code></pre>
+<pre><code class="language-html">&lt;input type=&quot;text&quot; aria-label=&quot;Filter by customer&quot; (input)=&quot;onFilterTyped($event)&quot;&gt;
+
+@if (total === 0) {
+  &lt;p&gt;No orders found.&lt;/p&gt;
+} @else {
+  &lt;ul&gt;
+    @for (order of orders; track order.id) {
+      &lt;li [class.cancelled]=&quot;order.status === 'Cancelled'&quot;&gt;{{ order.customer }}&lt;/li&gt;
+    }
+  &lt;/ul&gt;
+}
+</code></pre>
+<ul>
+<li><strong><code>catchError</code> must be inside <code>switchMap</code>.</strong> Outside it, one failed request ends the stream and the list never loads again.</li>
+<li><strong><code>switchMap</code> is for reading, <code>concatMap</code> is for saving.</strong> <code>switchMap</code> cancels what is still running; for a save that could leave half the work done.</li>
+</ul>
+<h4>7.3 Form</h4>
+<pre><code class="language-ts">/** AngularJS trims text before it checks &quot;required&quot;. Angular does not, so this validator does. */
+export function requiredText(control: AbstractControl&lt;string&gt;): ValidationErrors | null {
+  return control.value.trim() ? null : { required: true };
+}
+
+@Component({
+  selector: 'app-cancel-order',
+  imports: [ReactiveFormsModule],
+  templateUrl: './form.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+})
+export class CancelOrderComponent {
+  form: FormGroup&lt;{ reason: FormControl&lt;string&gt; }&gt;;
+
+  constructor(formBuilder: FormBuilder) {
+    this.form = formBuilder.group({
+      reason: formBuilder.nonNullable.control('', requiredText),
+    });
+  }
+
+  submit(): void {
+    if (this.form.invalid) { return; }
+    const reason = this.form.getRawValue().reason.trim();
+    this.cancelOrder(reason);
+  }
+
+  private cancelOrder(reason: string): void {
+    console.log(reason);
+  }
+}
+</code></pre>
+<pre><code class="language-html">&lt;form [formGroup]=&quot;form&quot; (ngSubmit)=&quot;submit()&quot;&gt;
+  &lt;label for=&quot;reason&quot;&gt;Reason&lt;/label&gt;
+  &lt;textarea id=&quot;reason&quot; formControlName=&quot;reason&quot; aria-required=&quot;true&quot;&gt;&lt;/textarea&gt;
+  @if (form.controls.reason.touched &amp;&amp; form.controls.reason.hasError('required')) {
+    &lt;div role=&quot;alert&quot;&gt;Reason is required.&lt;/div&gt;
+  }
+  &lt;button type=&quot;submit&quot; [disabled]=&quot;form.invalid&quot;&gt;Cancel order&lt;/button&gt;
+&lt;/form&gt;
+</code></pre>
+<h4>7.4 Shared data and events</h4>
+<pre><code class="language-ts">@Injectable({ providedIn: 'root' })
+export class CurrentUserService {
+  private readonly changed = new Subject&lt;void&gt;();
+  private readonly user$: Observable&lt;User&gt;;
+
+  /** Replaces $rootScope.$broadcast('userChanged'): a screen that cares subscribes to this. */
+  readonly changed$: Observable&lt;void&gt; = this.changed.asObservable();
+
+  constructor(http: HttpClient) {
+    this.user$ = http.get&lt;User&gt;('/api/me').pipe(shareReplay(1));   // loaded once, shared by everyone
+  }
+
+  ready(): Observable&lt;User&gt; {
+    return this.user$;
+  }
+}
+</code></pre>
+<h4>7.5 Guard, routes and start-up</h4>
+<pre><code class="language-ts">@Injectable({ providedIn: 'root' })
+export class AdminGuard implements CanActivate {
+  constructor(private currentUser: CurrentUserService, private router: Router) {}
+
+  canActivate(): Observable&lt;boolean | UrlTree&gt; {
+    // Angular runs guards BEFORE resolvers, so the guard waits for the user itself.
+    return this.currentUser.ready().pipe(
+      map((user) =&gt; user.isAdmin ? true : this.router.parseUrl('/home')),
+    );
+  }
+}
+</code></pre>
+<pre><code class="language-ts">export const routes: Routes = [
+  { path: 'orders', component: OrdersComponent, canActivate: [AdminGuard], data: { title: 'Orders' } },
+  { path: '**', redirectTo: 'orders' },
+];
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes, withHashLocation()),       // only when the old app has #/ in its addresses
+    provideHttpClient(withInterceptorsFromDi()),     // so class interceptors work
+  ],
+};
+</code></pre>
+<h4>7.6 Dialog</h4>
+<p>The dialog is a component of its own, and it returns its answer.</p>
+<pre><code class="language-ts">@Component({
+  selector: 'app-confirm-dialog',
+  template: `
+    &lt;h2 id=&quot;confirm-title&quot;&gt;Ship order {{ order.id }}?&lt;/h2&gt;
+    &lt;button type=&quot;button&quot; (click)=&quot;close(false)&quot;&gt;Cancel&lt;/button&gt;
+    &lt;button type=&quot;button&quot; (click)=&quot;close(true)&quot;&gt;Ship&lt;/button&gt;`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+})
+export class ConfirmDialogComponent {
+  constructor(private dialogRef: DialogRef&lt;boolean&gt;, @Inject(DIALOG_DATA) public order: Order) {}
+
+  close(confirmed: boolean): void {
+    this.dialogRef.close(confirmed);
+  }
+}
+</code></pre>
+<pre><code class="language-ts">askBeforeShipping(order: Order): void {
+  this.dialog.open&lt;boolean&gt;(ConfirmDialogComponent, { data: order, ariaLabelledBy: 'confirm-title' })
+    .closed
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe((confirmed) =&gt; {
+      if (confirmed) { this.ship(order); }   // empty when the user pressed Escape
+    });
+}
+</code></pre>
+<p>Add <code>@angular/cdk/overlay-prebuilt.css</code> to the styles in <code>angular.json</code>.</p>
+<h4>7.7 Data grid (AG Grid)</h4>
+<p>Use this when the old app has ui-grid or a similar library, and the server sorts, filters and pages. The grid then only shows rows.</p>
+<pre><code class="language-ts">@Component({
+  selector: 'app-order-grid',
+  imports: [AgGridAngular],
+  templateUrl: './grid.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+})
+export class OrderGridComponent {
+  orders: Order[] = [];
+  private gridApi: GridApi&lt;Order&gt; | null = null;
+
+  readonly defaultColumn: ColDef&lt;Order&gt; = {
+    comparator: () =&gt; 0,   // the server sorts; the grid must keep the server's order
+  };
+  readonly columns: ColDef&lt;Order&gt;[] = [
+    { field: 'id', headerName: 'ID', width: 90 },
+    { field: 'customer', headerName: 'Customer', flex: 1, tooltipField: 'customer' },
+    { field: 'amount', headerName: 'Amount', width: 110 },
+  ];
+
+  // AG Grid calls this itself, so it is an arrow function: &quot;this&quot; stays the component.
+  readonly rowId = (row: GetRowIdParams&lt;Order&gt;): string =&gt; row.data.id;
+
+  onGridReady(event: GridReadyEvent&lt;Order&gt;): void {
+    this.gridApi = event.api;
+  }
+
+  /** The sort order the user chose in the headings, as query parameters. */
+  sortParams(): Record&lt;string, string&gt; {
+    const sorted = this.gridApi?.getColumnState().find((column) =&gt; column.sort);
+    if (!sorted?.sort) { return { sort: 'id', order: 'asc' }; }
+    return { sort: sorted.colId, order: sorted.sort };
+  }
+
+  onSortChanged(): void {
+    console.log(this.sortParams());
+  }
+}
+</code></pre>
+<pre><code class="language-html">&lt;ag-grid-angular style=&quot;display: block; height: 400px&quot;
+  [rowData]=&quot;orders&quot; [columnDefs]=&quot;columns&quot; [defaultColDef]=&quot;defaultColumn&quot; [getRowId]=&quot;rowId&quot;
+  [ensureDomOrder]=&quot;true&quot;
+  (gridReady)=&quot;onGridReady($event)&quot; (sortChanged)=&quot;onSortChanged()&quot; /&gt;
+</code></pre>
+<ul>
+<li><strong>Register the grid once,</strong> at start-up: <code>ModuleRegistry.registerModules([AllCommunityModule]);</code></li>
+<li><strong><code>ensureDomOrder</code> is required.</strong> Without it, rows look sorted but are in another order in the page. Tests and screen readers then read the wrong order.</li>
+<li><strong>Filter boxes inside the headings:</strong> use <code>floatingFilterComponent</code> with <code>enableFilterHandlers</code>. The component only reports what was typed; the server filters.</li>
+<li><strong>Selecting rows:</strong> compare with the behaviour list first. Shift + click and select all must work as before.</li>
+<li><strong>Export:</strong> the grid's own export contains only the loaded page. For all rows, ask the server and build the file yourself.</li>
+</ul></div></details>
+<details id="ref-8"><summary>8. Conventions and readability</summary><div class="ref"><p>The person who debugs this code in production did not write it. Write for that person.</p>
+<h4>Readable</h4>
+<ul>
+<li><strong>No tricks.</strong> No line whose only purpose is a side effect, no clever one-liners. Named steps, with a short comment that says why.</li>
+<li><strong>Keep the words of the business.</strong> If users say "shipment", the class is called <code>Shipment</code>.</li>
+<li>A component has at most about 200 lines, a template about 100, a function about 60. Complexity is at most 10.</li>
+<li>Two duplicated lines are better than a helper nobody can find. No base classes, no custom RxJS operators.</li>
+<li>Explicit types on public members.</li>
+<li>Templates only read. They never change data.</li>
+<li>Each business rule names its source: <code>// from order-rules.service.js: canShip</code>.</li>
+<li>A pipe with more than two operators has a comment that says what it does.</li>
+<li>One folder per feature, plus <code>core/</code> (services, guards, interceptors, models), <code>shell/</code> (menu, header) and <code>shared/</code>.</li>
+</ul>
+<h4>Not this, but this</h4>
+<pre><code class="language-ts">// Not this: short, but you have to decode it, and you cannot stop the debugger in the middle.
+get canSubmit() { return !this.busy &amp;&amp; !!this.form?.valid &amp;&amp; !Object.values(this.errors).some(Boolean); }
+
+// This: each step has a name. A breakpoint on the last line shows every value.
+get canSubmit(): boolean {
+  const noRuleBroken = Object.values(this.errors).every((error) =&gt; !error);
+  const formIsComplete = this.form.valid;
+  return formIsComplete &amp;&amp; noRuleBroken &amp;&amp; !this.busy;
+}
+</code></pre>
+<h4>Easy to fix in production</h4>
+<ul>
+<li><strong>One screen, one obvious file.</strong> The name of the screen, its address and its component match, so a developer finds the file from the address alone.</li>
+<li><strong>Name the steps.</strong> Use named methods instead of long unnamed functions, so error reports show useful names.</li>
+<li><strong>Never swallow an error silently.</strong> Every <code>catchError</code> shows or logs the error, or has a comment that says who does.</li>
+<li><strong>Say why, not what.</strong> Comment each oddity that was kept from the old app, so nobody "repairs" it by accident.</li>
+<li><strong>Keep the way back to the old code.</strong> The source comments on business rules let a developer compare old and new.</li>
+<li><strong>Build with hidden source maps:</strong> <code>"sourceMap": { "scripts": true, "hidden": true }</code> in the production configuration. Keep the maps for your own team and do not publish them. Error reports can then be traced to real lines.</li>
+</ul>
+<h4>Checked automatically</h4>
+<p>Copy <code>lint-template/eslint.config.js</code> into the new app. It rejects long and complex functions, nested <code>? :</code>, lines that exist only for a side effect, <code>any</code>, and all signal-based imports.</p>
+<h4>Checked by a person: the hand-fix test</h4>
+<p>After the first screen and again at the end, a developer who did <strong>not</strong> take part gets one invented bug and no AI help. They must find the right file, fix it, and see a test turn green within 30 minutes. If they cannot, the code is not simple enough: change the code, and the guide.</p></div></details>
+<details id="ref-9"><summary>9. Migrate: the working order</summary><div class="ref"><h4>9.1 Before the first screen</h4>
+<ol>
+<li>Create the new project, with the lint rules from <code>lint-template/</code> and the old CSS. Build and lint must pass.</li>
+<li><strong>Try the risky libraries first.</strong> For each widget replacement in the app sheet, build a throwaway page and run the tests of its behaviours against it. Delete the page afterwards. If a behaviour cannot be done, stop and report: this is the moment to choose another library.</li>
+<li>Build the shell: layout, menu, routes, guards, error handling, sign-in, and an empty page with the right title for every address.</li>
+</ol>
+<h4>9.2 For each screen, in the order of the app sheet</h4>
+<ol>
+<li>Read the old template, controller, services and the behaviour list of this screen.</li>
+<li>Write the new files.</li>
+<li>Build and lint.</li>
+<li>Run the screen's tests on both apps, then its parity test.</li>
+<li>Fix failures as section 11 says.</li>
+<li>Take a screenshot of the screen, and of every dialog and popup, in both apps. Compare them.</li>
+<li>Commit. Write the result and every choice in <code>MIGRATION_NOTES.md</code>.</li>
+<li>Go on with the next screen. Do not wait for approval.</li>
+</ol>
+<p><strong>A good order:</strong> the shell, a simple list, a simple form, the hardest screen, then the rest. The hardest screen comes early enough to change the plan.</p>
+<p><code>MIGRATION_NOTES.md</code> also holds a table with the state of each screen. A long run can stop in the middle; the next run reads the table and continues there.</p>
+<h4>9.3 At the end</h4>
+<p>Run all functional and parity tests three times in a row. Go through the behaviour list once more, line by line.</p></div></details>
+<details id="ref-10"><summary>10. Traps</summary><div class="ref"><p>Each of these compiles, and most do not fail a simple test.</p>
+<h4>Data and requests</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Trap</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Angular sends the text <code>undefined</code> or <code>null</code> for an empty parameter. AngularJS leaves it out</td>
+<td>Add a parameter only when it has a value</td>
+</tr>
+<tr>
+<td>AngularJS removes fields starting with <code>$$</code> before sending</td>
+<td>Copy the data without them</td>
+</tr>
+<tr>
+<td><code>HttpClient</code> does nothing until someone subscribes, and sends again for each subscriber</td>
+<td>Subscribe exactly once to a save; use <code>shareReplay(1)</code> for shared data</td>
+</tr>
+<tr>
+<td><code>new Date('2026-05-08')</code> is midnight in London, not where the user is</td>
+<td>Build dates from year, month and day</td>
+</tr>
+<tr>
+<td>AngularJS <code>orderBy</code> ignores upper and lower case</td>
+<td>Compare in lower case</td>
+</tr>
+<tr>
+<td>The old app used <code>$http</code> promises that could answer in the wrong order</td>
+<td><code>switchMap</code> for reading</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Forms</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Trap</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AngularJS trims text before it checks and saves it</td>
+<td>Trim in the validator and before saving</td>
+</tr>
+<tr>
+<td>AngularJS sets an invalid field to <code>undefined</code>; Angular keeps the text</td>
+<td>Check <code>form.valid</code> before using a value</td>
+</tr>
+<tr>
+<td><code>required</code> on an old field also told screen readers</td>
+<td>With <code>Validators.required</code>, add <code>aria-required="true"</code></td>
+</tr>
+<tr>
+<td>Dropdown values such as <code>string:7</code> (AngularJS) or <code>0: 7</code> (<code>[ngValue]</code>)</td>
+<td>Use <code>[value]</code> with plain values</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Screen</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Trap</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Angular removes the white space between tags, so buttons and labels touch</td>
+<td><code>"preserveWhitespaces": true</code> in <code>angularCompilerOptions</code></td>
+</tr>
+<tr>
+<td>Component elements are <code>display: inline</code></td>
+<td>Give them <code>display: block</code> where the layout needs it</td>
+</tr>
+<tr>
+<td><code>replace: true</code> directives left no element of their own; a component always does</td>
+<td>Check the CSS selectors that expect a direct child</td>
+</tr>
+<tr>
+<td>Bootstrap 3 makes 1rem 10px, so Angular Material text is tiny</td>
+<td>Set Material's text sizes in px</td>
+</tr>
+<tr>
+<td>The old plugin put a backdrop on <code>&lt;body&gt;</code> that could outlive its screen</td>
+<td>CDK dialogs close on navigation; test Back while a dialog is open</td>
+</tr>
+<tr>
+<td>Material ignores Escape while a popup is still opening</td>
+<td>Turn its animations off if the old popup opened at once</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Navigation and storage</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Trap</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Angular reuses a component when only the ID in the address changes</td>
+<td>Listen to <code>paramMap</code>; do not read it once</td>
+</tr>
+<tr>
+<td>Guards run before resolvers</td>
+<td>The guard waits for the data it needs</td>
+</tr>
+<tr>
+<td>Changing a query parameter does not create the screen again</td>
+<td>Listen to <code>queryParamMap</code></td>
+</tr>
+<tr>
+<td>The old library saved settings in its own format</td>
+<td>Read the old format too, and serve the new app from the same address: the browser stores settings per address</td>
+</tr>
+</tbody>
+</table></div></div></details>
+<details id="ref-11"><summary>11. When a test fails</summary><div class="ref"><div class="scroll"><table>
+<thead>
+<tr>
+<th>Old app</th>
+<th>New app</th>
+<th>Meaning</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pass</td>
+<td>Pass</td>
+<td>Good</td>
+<td>Continue when parity passes too</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>Fail</td>
+<td>The new code is wrong</td>
+<td>Fix the new code, never the test</td>
+</tr>
+<tr>
+<td>Fail</td>
+<td>Fail</td>
+<td>The test or the environment is broken</td>
+<td>Stop and report</td>
+</tr>
+<tr>
+<td>Fail</td>
+<td>Pass</td>
+<td>The old app or its data is broken</td>
+<td>Stop and report</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Three failed attempts on the same test:</strong> stop work on that screen, write down what you tried, continue with the next screen and report it at the end.</li>
+<li><strong>Missing behaviour that no test covers:</strong> first write the test, see it pass on the old app and fail on the new one, then fix the code. Adding a test is allowed in step 3; changing one is not.</li>
+<li><strong>Log every fix</strong> in <code>MIGRATION_NOTES.md</code>: test, what was visible, cause, fix.</li>
+</ul></div></details>
+<details id="ref-12"><summary>12. Done means</summary><div class="ref"><ul>
+<li>Build and lint are clean.</li>
+<li>All functional tests pass on both apps, three times in a row, and no existing test was changed.</li>
+<li>All parity tests pass.</li>
+<li>Every behaviour ID is ticked in the app sheet.</li>
+<li>A person has compared screenshots of every screen, dialog and popup.</li>
+<li>A person who uses the old app every day has tried the new one.</li>
+<li>Every remaining difference is in the app sheet, with the name of the person who accepted it.</li>
+<li>A developer who did not take part has passed the hand-fix test (section 8).</li>
+<li><code>MIGRATION_NOTES.md</code> is complete, and an engineer has reviewed the code.</li>
+</ul></div></details>
+
+</section>
+</main></div>
+<script>
+// The walkthrough at the top: which marks each row shows at each stage.
+const explanations = [
+  'The old application works, but nobody has a complete list of what it does.',
+  'Now there is a list. Two of the lines come from the grid library, not from our own code. Without this step nobody would have thought of them.',
+  'Every line has a test, and all of them pass on the old application. From now on the tests decide what is right.',
+  'The same tests run on the new application. One fails: Shift + click does not work yet. The agent must fix the new code. It may not change the test.',
+];
+const behaviours = [
+  { text: 'See open orders, newest first', fails: false },
+  { text: 'Cancel an order, with a reason', fails: false },
+  { text: 'Get the message "Reason is required"', fails: false },
+  { text: 'Shift + click to select several rows (from the grid library)', fails: true },
+  { text: 'Find the column widths from last time (from the grid library)', fails: false },
+];
+
+function mark(text, kind) {
+  return `<span class="mark ${kind}">${text}</span>`;
+}
+
+function oldAppMark(stage) {
+  if (stage === 0) { return mark('Not listed', 'none'); }
+  if (stage === 1) { return mark('Listed', 'none'); }
+  return mark('Passes', 'o');
+}
+
+function newAppMark(stage, behaviour) {
+  if (stage < 3) { return mark('Not built', 'none'); }
+  return behaviour.fails ? mark('Fails', 'x') : mark('Passes', 'n');
+}
+
+function show(stage) {
+  document.getElementById('say').textContent = explanations[stage];
+  document.getElementById('rows').innerHTML = behaviours.map((behaviour) =>
+    `<tr><td>${behaviour.text}</td><td class="c">${oldAppMark(stage)}</td><td class="c">${newAppMark(stage, behaviour)}</td></tr>`).join('');
+  for (const button of document.querySelectorAll('.steps button')) {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.s) === stage));
+  }
+}
+
+for (const button of document.querySelectorAll('.steps button')) {
+  button.addEventListener('click', () => show(Number(button.dataset.s)));
+}
+show(3);
+</script>
+</body>
+</html>

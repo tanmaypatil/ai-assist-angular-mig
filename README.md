@@ -4,6 +4,8 @@ AI-assisted migration of an AngularJS 1.4 app (ui-router 0.2, ui-bootstrap, ui-g
 
 The exercise: build a small, deliberately classic AngularJS leave-management app, freeze its behaviour with Playwright tests, then migrate it to Angular 22 with one prompt and a written migration guide, testing both apps side by side throughout.
 
+**For real projects:** [migration-kit/](migration-kit) holds the generic guide, the Copilot commands and the test templates. It does not depend on this practice app.
+
 ## Status
 
 | Phase | What | Status |

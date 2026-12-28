@@ -61,7 +61,7 @@ One mistake was in the test setup, not the app: with `--project=legacy --project
 
 These are about looks only.
 
-- **Date popup** (accepted by Tanmay, 25 Dec): Angular Material's look, and it does not show the last and first days of the months before and after.
+- **Date popup** (accepted by Tanmay, 25 Dec): Angular Material's look, and it does not show the last and first days of the months before and after. Accepted as well, 28 Dec.
 - **Organisation tree:** plain white rows for people, where the legacy app has striped rows. The names are indented.
 
 **Condition for keeping saved columns:** the browser stores them per web address. They are found again only if the new app replaces the old one at the same address.
