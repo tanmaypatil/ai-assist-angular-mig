@@ -4,7 +4,7 @@ Version 1, 28 December 2026. For any AngularJS 1.x application, moving to Angula
 
 **Who reads this.** The AI agent follows it as written. Engineers read it to review the agent's work. Everything specific to one application is in `APP_SHEET.md`, next to this file. If the two disagree, the app sheet wins.
 
-**Status of the patterns.** Every code sample in section 7 was compiled on Angular 22.3. The approach was rehearsed on a small practice application with grids, dialogs, forms and a tree.
+**Status of the patterns.** Every code sample in section 7 was compiled on Angular 22.3.
 
 Contents:
 
@@ -33,11 +33,11 @@ Contents:
 | 2. Protect | `/migration-protect` | Playwright tests that pass on the **old** app | Does every listed behaviour have a test? |
 | 3. Migrate | `/migration-run` | The new app, with all tests passing on both | Tests, side-by-side comparison, screenshots, code review |
 
-"One shot" means the agent does step 3 from one instruction. It does not mean nobody checks: steps 1 and 2 decide whether step 3 can be trusted.
+Each step is one command. The agent stops after steps 1 and 2 until the gate in the app sheet is signed.
 
 ### Who does what
 
-**A developer writes one page. The agent does the rest.** Nobody writes prompts or tests screen by screen.
+Each command covers all screens. No prompts or tests per screen are needed.
 
 | | Developer | Agent |
 | --- | --- | --- |
@@ -46,16 +46,29 @@ Contents:
 | Protect | Reads the summary, not every test | Generates **all** tests for all screens in one run, and proves them on the old app |
 | Migrate | Reviews the result | Migrates all screens in one run, tests and fixes |
 
-The brief says what matters most. The old code says everything else. If they contradict each other, the agent asks and does not choose.
+The brief says what matters most. The old code says everything else. If they contradict each other, the agent asks and does not choose. A brief can be this short:
 
-**More detail is welcome, never required.** A developer or tester who knows the process can add instructions for a screen, in section 6 of the brief or behind the command: `/migration-protect Orders: also test a partial delivery`. The agent then adds to what exists. Without such instructions it does the complete job on its own.
+```text
+What it is for
+  Order clerks use it to enter, change and ship customer orders.
+
+Key functionality
+  1. A clerk can ship an order only when it is fully paid.
+  2. Orders above 10,000 need a second approval.
+  3. A cancelled order gives the stock back.
+
+What the code does not show
+  On the last day of the month, shipping closes at 17:00.
+```
+
+**Extra instructions are optional.** A developer or tester can add them for any screen, in section 6 of the brief or behind the command: `/migration-protect Orders: also test a partial delivery`. The agent then adds to what exists. Without such instructions it does the complete job on its own.
 
 ### The code we want
 
 A developer who has never seen this code must be able to open a file, understand it and **fix it by hand, during a production incident, without the AI agent**. Everything else in this guide serves that. It means:
 
 1. **Friendly to developers.** The code says what it does, in the words of the business. A reader should not have to know a trick.
-2. **Proven features only.** No signals, `computed`, `effect`, signal inputs, Signal Forms, `resource` or `httpResource`. Some of these are stable and good; they are still new to most teams, and a migration is the wrong moment to learn them. They can come later, one screen at a time.
+2. **Proven features only.** No signals, `computed`, `effect`, signal inputs, Signal Forms, `resource` or `httpResource`. A migration changes one thing at a time; these can come later, screen by screen.
 3. **No optimising without a measured problem.** No OnPush, no caching, no lazy loading, no virtual scrolling, no clever RxJS "for performance", unless the old app had it or somebody measured a problem and wrote it in the app sheet.
 4. **When two solutions work, take the one that is easier to debug,** even if it is longer.
 
@@ -90,7 +103,7 @@ Section 8 turns this into rules, and `lint-template/eslint.config.js` checks man
 
 ## 3. Discover: what must not be lost
 
-Tests protect only what somebody listed. In the rehearsal, all 84 tests passed on the first run, and nine behaviours were still missing. Almost all of them came from the old libraries, so nothing in the application's own code mentioned them. This step exists to prevent that.
+Tests protect only what is listed here. The behaviours most often missed come from the old widget libraries, because the application's own code never mentions them.
 
 ### 3.1 Read the code
 

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AngularJS to Angular: migration guide for the team</title>
+<title>AngularJS to Angular migration guide</title>
 <style>
 :root{--ink:#17263a;--soft:#51617a;--line:#d3dbe5;--old:#8a5200;--old-bg:#fdf3dc;--new:#0a6a58;--new-bg:#e2f4ee;--bad:#a8232f;--bad-bg:#fbe7e8;--link:#1f56a8;--panel:#f3f6fa}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;color:var(--ink);background:#fff;font:17px/1.6 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
 h1,h2,h3,summary{font-family:Charter,"Sitka Text","Bitstream Charter",Cambria,Georgia,serif;line-height:1.2;text-wrap:balance}
-h1{font-size:clamp(2rem,4.6vw,3.1rem);margin:0 0 18px;max-width:20ch}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);margin:0 0 18px;max-width:22ch}
 h2{font-size:1.75rem;margin:0 0 14px}
 h3{font-size:1.2rem;margin:28px 0 6px}
 h4{font-size:1.02rem;margin:26px 0 6px}
@@ -23,150 +23,41 @@ pre code{background:none;padding:0;overflow-wrap:normal}
 .shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:0 28px}
 nav{position:sticky;top:0;align-self:start;padding:44px 0;max-height:100vh;overflow:auto;font-size:.94rem}
 nav b{display:block;margin-bottom:10px} nav a{display:block;padding:5px 0;color:var(--soft);text-decoration:none} nav a:hover{color:var(--ink);text-decoration:underline}
-main{padding:44px 0 90px;min-width:0} section{margin:0 0 68px}
+main{padding:44px 0 90px;min-width:0} section{margin:44px 0 68px}
 .lead{font-size:1.18rem;max-width:62ch}
 .scroll{overflow-x:auto;margin:0 0 20px}
 table{border-collapse:collapse;width:100%;font-size:.95rem}
 th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
 th{font-weight:600;border-bottom:2px solid var(--ink)}
-/* the walkthrough */
-.walk{border:1px solid var(--ink);margin:30px 0 0}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ink)}
-.steps button{font:inherit;font-size:.96rem;text-align:left;padding:12px 16px;border:0;border-right:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer}
-.steps button:last-child{border-right:0}
-.steps button[aria-pressed=true]{background:var(--ink);color:#fff}
-.walk .say{padding:16px 18px 4px;margin:0;min-height:5.4em}
-.walk table{margin:0} .walk th,.walk td{padding:9px 18px} .walk tr:last-child td{border-bottom:0}
-.walk .c{width:128px;text-align:center}
-.mark{display:inline-block;min-width:84px;padding:2px 8px;font-size:.88rem;border-radius:3px}
-.mark.none{color:#6b7a90}.mark.o{background:var(--old-bg);color:var(--old)}.mark.n{background:var(--new-bg);color:var(--new)}.mark.x{background:var(--bad-bg);color:var(--bad);font-weight:600}
-/* step rows */
-.step{display:grid;grid-template-columns:200px 1fr 1fr;gap:26px;padding:20px 0;border-top:1px solid var(--line)}
-.step:last-of-type{border-bottom:1px solid var(--line)}
-.step h3{margin:0 0 4px}.step code{white-space:nowrap}.step p{margin:0 0 8px}.step .gate{border-left:3px solid var(--new);padding-left:16px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}.two>div{min-width:0}.two h3{margin-top:0}
-.two .a pre{border-color:var(--old)}.two .b pre{border-color:var(--new)}
-details{border-top:1px solid var(--line)} details:last-of-type{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;padding:14px 0;font-size:1.12rem;font-weight:600} .ref{padding:4px 0 24px}
-.ref p,.ref li{font-size:.98rem}
-dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width:70ch}
-@media(max-width:900px){.shell{display:block;padding:0 18px}nav{position:static;padding:24px 0 0;max-height:none}nav a{display:inline-block;margin-right:16px}main{padding-top:26px}.step,.two{grid-template-columns:1fr;gap:10px}.steps{grid-template-columns:1fr 1fr}.walk .c{width:auto}.walk th,.walk td{padding:8px 10px}.mark{min-width:0}}
+section h3{margin-top:34px}
+@media(max-width:900px){.shell{display:block;padding:0 18px}nav{position:static;padding:24px 0 0;max-height:none}main{padding-top:26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{nav,.steps{display:none}.shell{display:block}pre{white-space:pre-wrap}section{margin-bottom:30px}}
+@media print{nav{display:none}.shell{display:block}pre{white-space:pre-wrap}section{margin-bottom:30px}}
 </style>
 </head>
 <body>
 <div class="shell">
-<nav aria-label="Contents"><b>Migration guide</b>
-<a href="#idea">The idea</a><a href="#people">What we expect from developers</a><a href="#steps">Three steps, two gates</a><a href="#code">The code you will get</a><a href="#doubts">Fair doubts</a><a href="#pilot">Start with a pilot</a><a href="#ref">Full rules and patterns</a></nav>
+<nav aria-label="Contents"><b>Contents</b>
+<a href="#s1">1. The approach</a>
+<a href="#s2">2. Hard rules</a>
+<a href="#s3">3. Discover: what must not be lost</a>
+<a href="#s4">4. Decide: choices and defaults</a>
+<a href="#s5">5. Protect: tests on the old app</a>
+<a href="#s6">6. Concept map</a>
+<a href="#s7">7. Patterns to copy</a>
+<a href="#s8">8. Conventions and readability</a>
+<a href="#s9">9. Migrate: the working order</a>
+<a href="#s10">10. Traps</a>
+<a href="#s11">11. When a test fails</a>
+<a href="#s12">12. Done means</a>
+</nav>
 <main>
-
-<section id="idea">
-<h1>Move from AngularJS to Angular without losing anything</h1>
-<p class="lead">First we write down what the old application does. Then we turn that list into tests that pass on the old application. Only then does the AI agent build the new one, until the same tests pass on both.</p>
-<div class="walk">
-<div class="steps" role="group" aria-label="Stage of the migration">
-<button type="button" data-s="0" aria-pressed="true">Before</button><button type="button" data-s="1" aria-pressed="false">1. Discover</button><button type="button" data-s="2" aria-pressed="false">2. Protect</button><button type="button" data-s="3" aria-pressed="false">3. Migrate</button></div>
-<p class="say" id="say" aria-live="polite"></p>
-<div class="scroll" style="margin:0"><table><thead><tr><th>What users can do on an invented Orders screen</th><th class="c">Old app</th><th class="c">New app</th></tr></thead><tbody id="rows"></tbody></table></div>
-</div>
-</section>
-
-<section id="people">
-<h2>What we expect from developers</h2>
-<p class="lead">Write one page about the application, type three commands, and check the results. Copilot generates the tests. Nobody writes tests or prompts screen by screen.</p>
-<div class="scroll"><table><thead><tr><th></th><th>A developer</th><th>Copilot</th></tr></thead><tbody>
-<tr><td><strong>Start</strong></td><td>Writes the brief: what the application is for, its five to ten key functions, and what the code does not show</td><td></td></tr>
-<tr><td style="white-space:nowrap"><strong>1. Discover</strong></td><td>Answers the open questions and corrects the list</td><td>Reads all the code and lists every behaviour</td></tr>
-<tr><td style="white-space:nowrap"><strong>2. Protect</strong></td><td>Reads a one-screen summary and spot-checks the tests of the key functions</td><td>Generates all tests for all screens in one run, and proves them on the old application</td></tr>
-<tr><td style="white-space:nowrap"><strong>3. Migrate</strong></td><td>Reviews the code and compares both applications</td><td>Migrates all screens in one run, tests and fixes</td></tr>
-</tbody></table></div>
-<h3>What a brief looks like</h3>
-<pre><code>What it is for
-  Order clerks use it to enter, change and ship customer orders.
-
-Key functionality
-  1. A clerk can ship an order only when it is fully paid.
-  2. Orders above 10,000 need a second approval.
-  3. A cancelled order gives the stock back.
-
-What the code does not show
-  On the last day of the month, shipping closes at 17:00.</code></pre>
-<p>That is enough. Copilot finds the screens, fields and messages in the code. The brief tells it what matters most, and what no code can tell it.</p>
-<h3>Want to give more detail? You can, but you never have to</h3>
-<p>Once you know the process, run a second pass with extra instructions, for example <code>/migration-protect Orders: also test a partial delivery</code>. Copilot adds those tests to the ones it has. This suits developers and testers who know a screen well. Nothing waits for it.</p>
-<h3>Who else helps, briefly</h3>
-<ul><li><strong>Tech lead:</strong> decides on libraries and signs the two gates.</li>
-<li><strong>Testers:</strong> arrange test data that can be reset.</li>
-<li><strong>A daily user:</strong> looks at the behaviour list once, and tries the new application at the end.</li></ul>
-</section>
-
-<section id="steps">
-<h2>Three steps, two gates</h2>
-<p>Each step is one command in GitHub Copilot. The agent stops after steps 1 and 2 and waits for the team to sign.</p>
-<div class="step"><div><h3>1. Discover</h3><code>/migration-discover</code></div><div><p>The agent reads the developer's brief and the old code, and lists every screen, rule, message and request. It also reads the old widget libraries, because they give users features our own code never mentions.</p></div><div class="gate"><p><strong>Gate 1.</strong> Someone who knows the application answers the open questions and adds what is missing.</p></div></div>
-<div class="step"><div><h3>2. Protect</h3><code>/migration-protect</code></div><div><p>The agent generates the Playwright tests for all screens in one run, with the key functions covered most, and runs them on the old application. It then breaks a copy of the old application on purpose, to show that the tests notice.</p></div><div class="gate"><p><strong>Gate 2.</strong> The team reads a one-screen summary: is every key function covered, what has no test, and did the tests pass three times in a row?</p></div></div>
-<div class="step"><div><h3>3. Migrate</h3><code>/migration-run</code></div><div><p>One instruction, one run. For each screen, the agent writes the code, runs the same tests on both applications, compares them side by side and fixes the new code. It may never change an existing test.</p></div><div class="gate"><p><strong>Before release.</strong> People compare screenshots, a daily user tries it, engineers review the code, and a developer passes the hand-fix test.</p></div></div>
-</section>
-
-<section id="code">
-<h2>The code you will get</h2>
-<p class="lead">A developer who has never seen the code must be able to understand it and fix it by hand during a production incident, without AI help.</p>
-<ul>
-<li><strong>Friendly to developers.</strong> Names come from the business. Short files, short functions, no tricks.</li>
-<li><strong>Proven Angular features only.</strong> No signals, no <code>effect</code>, no Signal Forms, no <code>httpResource</code>. They can come later, one screen at a time.</li>
-<li><strong>No optimising without a measured problem.</strong> Simple code first.</li>
-</ul>
-<div class="two"><div class="a"><h3>Not this</h3><pre><code>get canSubmit() {
-  return !this.busy &amp;&amp; !!this.form?.valid
-    &amp;&amp; !Object.values(this.errors)
-        .some(Boolean);
-}</code></pre></div><div class="b"><h3>This</h3><pre><code>get canSubmit(): boolean {
-  const noRuleBroken = Object
-    .values(this.errors)
-    .every((error) =&gt; !error);
-  const formIsComplete = this.form.valid;
-  return formIsComplete &amp;&amp; noRuleBroken
-    &amp;&amp; !this.busy;
-}</code></pre></div></div>
-<p>Lint rules check much of this automatically: they reject signals, long functions and nested conditions. A person checks the rest with the <strong>hand-fix test</strong>. A developer who did not take part gets one invented bug and no AI help, and must fix it within 30 minutes. If they cannot, the code has to become simpler.</p>
-</section>
-
-
-
-<section id="doubts">
-<h2>Fair doubts</h2>
-<dl>
-<dt>Is one shot not simply a big risk?</dt>
-<dd>It would be without the first two steps. One shot means one instruction for step 3. The new application is not released by the agent, and the old one stays in use until you decide.</dd>
-<dt>Has this been tried?</dt>
-<dd>Once, on a small practice application with grids, dialogs, forms and a tree. All 84 tests passed on the first full run. Nine behaviours were still missing, such as Shift + click and "select all", because nobody had listed them. Step 1 was added for that reason. The three Copilot commands are new and have not been used on a real application yet.</dd>
-<dt>Who says the generated tests are right?</dt>
-<dd>The old application does: a test that fails there is wrong. The team checks the tests of the key functions. Breaking a copy on purpose shows that the tests notice changes.</dd>
-<dt>Will we understand the result?</dt>
-<dd>That is a condition for release, not a hope. See the hand-fix test above.</dd>
-<dt>What does it not solve?</dt>
-<dd>Tests need stable data, and arranging that can take longer than the migration. The agent also cannot know rules that exist only in people's heads. Slow pages and security need their own checks.</dd>
-<dt>Does our code leave the company?</dt>
-<dd>Use only the AI tool and models your organisation has approved, and only invented data in tests and recordings.</dd>
-</dl>
-</section>
-
-<section id="pilot">
-<h2>Start with a pilot</h2>
-<ol>
-<li><strong>Choose one module</strong> with three to five screens, including a grid and a form. Not the easiest one, or it proves nothing.</li>
-<li><strong>Agree beforehand what success means.</strong> For example: all tests pass on both, no unlisted loss of behaviour, and the hand-fix test passed.</li>
-<li><strong>Write down the hours</strong> for each step, for people and for the run. This is the number the next estimate needs.</li>
-<li><strong>Improve the guide.</strong> Every surprise becomes a rule or a trap in it before the next module.</li>
-<li><strong>Then decide together</strong> whether to go on.</li>
-</ol>
-</section>
-
-<section id="ref">
-<h2>Full rules and patterns</h2>
-<p>This is the text the agent follows. If this page and <code>MIGRATION_GUIDE.md</code> ever differ, the Markdown file is right.</p>
-<details id="ref-1"><summary>1. The approach</summary><div class="ref"><p><strong>Goal.</strong> Rebuild the old application in Angular. Users must not notice, except for the differences listed in the app sheet.</p>
+<h1>AngularJS to Angular migration guide</h1>
+<p>Version 1, 28 December 2026. For any AngularJS 1.x application, moving to Angular 22.</p>
+<p><strong>Who reads this.</strong> The AI agent follows it as written. Engineers read it to review the agent's work. Everything specific to one application is in <code>APP_SHEET.md</code>, next to this file. If the two disagree, the app sheet wins.</p>
+<p><strong>Status of the patterns.</strong> Every code sample in section 7 was compiled on Angular 22.3.</p>
+<section id="s1"><h2>1. The approach</h2>
+<p><strong>Goal.</strong> Rebuild the old application in Angular. Users must not notice, except for the differences listed in the app sheet.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -197,9 +88,9 @@ What the code does not show
 </tr>
 </tbody>
 </table></div>
-<p>"One shot" means the agent does step 3 from one instruction. It does not mean nobody checks: steps 1 and 2 decide whether step 3 can be trusted.</p>
-<h4>Who does what</h4>
-<p><strong>A developer writes one page. The agent does the rest.</strong> Nobody writes prompts or tests screen by screen.</p>
+<p>Each step is one command. The agent stops after steps 1 and 2 until the gate in the app sheet is signed.</p>
+<h3>Who does what</h3>
+<p>Each command covers all screens. No prompts or tests per screen are needed.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -231,13 +122,24 @@ What the code does not show
 </tr>
 </tbody>
 </table></div>
-<p>The brief says what matters most. The old code says everything else. If they contradict each other, the agent asks and does not choose.</p>
-<p><strong>More detail is welcome, never required.</strong> A developer or tester who knows the process can add instructions for a screen, in section 6 of the brief or behind the command: <code>/migration-protect Orders: also test a partial delivery</code>. The agent then adds to what exists. Without such instructions it does the complete job on its own.</p>
-<h4>The code we want</h4>
+<p>The brief says what matters most. The old code says everything else. If they contradict each other, the agent asks and does not choose. A brief can be this short:</p>
+<pre><code class="language-text">What it is for
+  Order clerks use it to enter, change and ship customer orders.
+
+Key functionality
+  1. A clerk can ship an order only when it is fully paid.
+  2. Orders above 10,000 need a second approval.
+  3. A cancelled order gives the stock back.
+
+What the code does not show
+  On the last day of the month, shipping closes at 17:00.
+</code></pre>
+<p><strong>Extra instructions are optional.</strong> A developer or tester can add them for any screen, in section 6 of the brief or behind the command: <code>/migration-protect Orders: also test a partial delivery</code>. The agent then adds to what exists. Without such instructions it does the complete job on its own.</p>
+<h3>The code we want</h3>
 <p>A developer who has never seen this code must be able to open a file, understand it and <strong>fix it by hand, during a production incident, without the AI agent</strong>. Everything else in this guide serves that. It means:</p>
 <ol>
 <li><strong>Friendly to developers.</strong> The code says what it does, in the words of the business. A reader should not have to know a trick.</li>
-<li><strong>Proven features only.</strong> No signals, <code>computed</code>, <code>effect</code>, signal inputs, Signal Forms, <code>resource</code> or <code>httpResource</code>. Some of these are stable and good; they are still new to most teams, and a migration is the wrong moment to learn them. They can come later, one screen at a time.</li>
+<li><strong>Proven features only.</strong> No signals, <code>computed</code>, <code>effect</code>, signal inputs, Signal Forms, <code>resource</code> or <code>httpResource</code>. A migration changes one thing at a time; these can come later, screen by screen.</li>
 <li><strong>No optimising without a measured problem.</strong> No OnPush, no caching, no lazy loading, no virtual scrolling, no clever RxJS "for performance", unless the old app had it or somebody measured a problem and wrote it in the app sheet.</li>
 <li><strong>When two solutions work, take the one that is easier to debug,</strong> even if it is longer.</li>
 </ol>
@@ -260,8 +162,9 @@ What the code does not show
 <td>The app sheet's decisions, then this guide, then the reference app if the app sheet names one</td>
 </tr>
 </tbody>
-</table></div></div></details>
-<details id="ref-2"><summary>2. Hard rules</summary><div class="ref"><ol>
+</table></div></section>
+<section id="s2"><h2>2. Hard rules</h2>
+<ol>
 <li><strong>Keep the contract.</strong> Addresses (URLs), labels, visible messages, keyboard use, roles for screen readers and API requests stay as they are.</li>
 <li><strong>No lost functionality,</strong> however small. That includes what the old libraries give users for free: shortcuts, small buttons, saved settings.</li>
 <li><strong>No improvements.</strong> No redesign, no bug fixes, no new features. Write a suspected bug in <code>MIGRATION_NOTES.md</code> and copy the behaviour.</li>
@@ -275,16 +178,17 @@ What the code does not show
 <li><strong>TypeScript strict mode, no <code>any</code>.</strong></li>
 <li><strong>No jQuery and no direct changes to the page.</strong></li>
 <li><strong>No secrets and no customer data</strong> in code, tests, recordings or notes.</li>
-</ol></div></details>
-<details id="ref-3"><summary>3. Discover: what must not be lost</summary><div class="ref"><p>Tests protect only what somebody listed. In the rehearsal, all 84 tests passed on the first run, and nine behaviours were still missing. Almost all of them came from the old libraries, so nothing in the application's own code mentioned them. This step exists to prevent that.</p>
-<h4>3.1 Read the code</h4>
+</ol></section>
+<section id="s3"><h2>3. Discover: what must not be lost</h2>
+<p>Tests protect only what is listed here. The behaviours most often missed come from the old widget libraries, because the application's own code never mentions them.</p>
+<h3>3.1 Read the code</h3>
 <ol>
 <li>Read <code>APP_BRIEF.md</code>. Its key functionality comes first in the behaviour list and gets the most tests.</li>
 <li>Run <code>node tools/discover-angularjs.mjs &lt;old app folder&gt;</code> and save the result as <code>inventory.md</code>.</li>
 <li>Read every route, controller, service, directive, filter and template it lists.</li>
 <li>For each screen, write down: its address, who may open it, what it loads, what the user can do, the rules and messages, and what it saves.</li>
 </ol>
-<h4>3.2 List what each library gives users for free</h4>
+<h3>3.2 List what each library gives users for free</h3>
 <p>For every widget library, open its own templates, event handlers and default options. Do not rely on memory. List what a user can do with the mouse, with the keyboard and with small buttons, and what the browser remembers.</p>
 <div class="scroll"><table>
 <thead>
@@ -328,7 +232,7 @@ What the code does not show
 </tr>
 </tbody>
 </table></div>
-<h4>3.3 Look outside the code</h4>
+<h3>3.3 Look outside the code</h3>
 <ul>
 <li><strong>Browser storage:</strong> every key, its format and who reads it.</li>
 <li><strong>Addresses people have saved:</strong> bookmarks, links in e-mails, links from other applications.</li>
@@ -336,8 +240,9 @@ What the code does not show
 <li><strong>Other systems:</strong> single sign-on, session timeout, analytics, logging, embedding in another page.</li>
 <li><strong>People:</strong> ask a daily user, a tester and a support engineer what they do that the list does not mention.</li>
 </ul>
-<p>Every line gets an ID (<code>B-001</code>, <code>B-002</code>, ...) in the app sheet. The IDs return in the test names.</p></div></details>
-<details id="ref-4"><summary>4. Decide: choices and defaults</summary><div class="ref"><p>Decide once, before any code. <strong>If you already have an Angular application your team knows, copy its choices</strong> and name it in the app sheet as the reference app. Otherwise use the defaults. They favour code that is easy to read and to debug over the newest style. A choice that brings in signals or OnPush needs the tech lead's name in the app sheet, and a change in the lint rules.</p>
+<p>Every line gets an ID (<code>B-001</code>, <code>B-002</code>, ...) in the app sheet. The IDs return in the test names.</p></section>
+<section id="s4"><h2>4. Decide: choices and defaults</h2>
+<p>Decide once, before any code. <strong>If you already have an Angular application your team knows, copy its choices</strong> and name it in the app sheet as the reference app. Otherwise use the defaults. They favour code that is easy to read and to debug over the newest style. A choice that brings in signals or OnPush needs the tech lead's name in the app sheet, and a change in the lint rules.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -501,9 +406,10 @@ What the code does not show
 <td></td>
 </tr>
 </tbody>
-</table></div></div></details>
-<details id="ref-5"><summary>5. Protect: tests on the old app</summary><div class="ref"><p>The agent generates all tests, for all screens, in one run and without a prompt per screen. It works from the behaviour list in the app sheet, <strong>before any new code exists</strong>. They must pass on the old app. That proves they describe what the application does, not what the agent assumed.</p>
-<h4>5.1 Three kinds of checks</h4>
+</table></div></section>
+<section id="s5"><h2>5. Protect: tests on the old app</h2>
+<p>The agent generates all tests, for all screens, in one run and without a prompt per screen. It works from the behaviour list in the app sheet, <strong>before any new code exists</strong>. They must pass on the old app. That proves they describe what the application does, not what the agent assumed.</p>
+<h3>5.1 Three kinds of checks</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -531,7 +437,7 @@ What the code does not show
 </tbody>
 </table></div>
 <p>Templates for the setup are in <code>e2e-templates/</code>.</p>
-<h4>5.2 Rules for the tests</h4>
+<h3>5.2 Rules for the tests</h3>
 <ul>
 <li><strong>Never depend on the old technology.</strong> No <code>ng-</code>, <code>ui-grid-</code> or <code>uib-</code> classes, no <code>angular.element</code>. Find things as a user does: <code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code>. The same test must run on both apps.</li>
 <li><strong>Where that is impossible,</strong> add a <code>data-testid</code> to the old template. It is the only change allowed in the old app.</li>
@@ -543,7 +449,7 @@ What the code does not show
 <li><strong>No fixed waiting times.</strong> Wait for something the user can see.</li>
 <li><strong>Readable for a person who does not know Playwright.</strong> Page objects with plain names, no clever helpers.</li>
 </ul>
-<h4>5.3 Test data</h4>
+<h3>5.3 Test data</h3>
 <p>Every test must start from the same data. Choose one way in the app sheet:</p>
 <div class="scroll"><table>
 <thead>
@@ -572,14 +478,15 @@ What the code does not show
 </tbody>
 </table></div>
 <p>A recording holds real answers. Record with invented data only, and check the file for names, account numbers and tokens before you commit it.</p>
-<h4>5.4 Prove that the tests work</h4>
+<h3>5.4 Prove that the tests work</h3>
 <ol>
 <li>All tests pass on the old app, <strong>three times in a row</strong>.</li>
 <li>Every behaviour ID has at least one test, or a written reason why not.</li>
 <li><strong>Break the old app on purpose</strong> in at least three places, in a copy: change a rule, a message and a request. A test must fail each time.</li>
 <li>Run the parity tests with the old app on both sides. They must pass, or they report differences that are not real.</li>
-</ol></div></details>
-<details id="ref-6"><summary>6. Concept map</summary><div class="ref"><div class="scroll"><table>
+</ol></section>
+<section id="s6"><h2>6. Concept map</h2>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>AngularJS</th>
@@ -748,10 +655,11 @@ What the code does not show
 <td>A small service around <code>document.cookie</code> or <code>localStorage</code>, same keys</td>
 </tr>
 </tbody>
-</table></div></div></details>
-<details id="ref-7"><summary>7. Patterns to copy</summary><div class="ref"><p><strong>Why there is code here.</strong> These samples show the agent the style we want, so every screen looks as if one careful developer wrote it. Without them, the agent chooses its own style, which can differ from screen to screen and bring in newer features. They also let the team agree on the style before any code is written.</p>
+</table></div></section>
+<section id="s7"><h2>7. Patterns to copy</h2>
+<p><strong>Why there is code here.</strong> These samples show the agent the style we want, so every screen looks as if one careful developer wrote it. Without them, the agent chooses its own style, which can differ from screen to screen and bring in newer features. They also let the team agree on the style before any code is written.</p>
 <p><strong><code>Orders</code> is invented.</strong> Nothing here is copied into your application. The agent copies the structure and uses the names of your own screens. To change the style of the whole new application, change these samples before step 3.</p>
-<h4>7.1 Service</h4>
+<h3>7.1 Service</h3>
 <pre><code class="language-ts">@Injectable({ providedIn: 'root' })
 export class OrderService {
   constructor(private http: HttpClient) {}
@@ -772,7 +680,7 @@ export class OrderService {
   }
 }
 </code></pre>
-<h4>7.2 Component that loads a list</h4>
+<h3>7.2 Component that loads a list</h3>
 <p>One <code>reload$</code> stream. Every reason to load again calls <code>reload$.next()</code>.</p>
 <pre><code class="language-ts">@Component({
   selector: 'app-orders',
@@ -856,7 +764,7 @@ export class OrdersComponent implements OnInit {
 <li><strong><code>catchError</code> must be inside <code>switchMap</code>.</strong> Outside it, one failed request ends the stream and the list never loads again.</li>
 <li><strong><code>switchMap</code> is for reading, <code>concatMap</code> is for saving.</strong> <code>switchMap</code> cancels what is still running; for a save that could leave half the work done.</li>
 </ul>
-<h4>7.3 Form</h4>
+<h3>7.3 Form</h3>
 <pre><code class="language-ts">/** AngularJS trims text before it checks &quot;required&quot;. Angular does not, so this validator does. */
 export function requiredText(control: AbstractControl&lt;string&gt;): ValidationErrors | null {
   return control.value.trim() ? null : { required: true };
@@ -897,7 +805,7 @@ export class CancelOrderComponent {
   &lt;button type=&quot;submit&quot; [disabled]=&quot;form.invalid&quot;&gt;Cancel order&lt;/button&gt;
 &lt;/form&gt;
 </code></pre>
-<h4>7.4 Shared data and events</h4>
+<h3>7.4 Shared data and events</h3>
 <pre><code class="language-ts">@Injectable({ providedIn: 'root' })
 export class CurrentUserService {
   private readonly changed = new Subject&lt;void&gt;();
@@ -915,7 +823,7 @@ export class CurrentUserService {
   }
 }
 </code></pre>
-<h4>7.5 Guard, routes and start-up</h4>
+<h3>7.5 Guard, routes and start-up</h3>
 <pre><code class="language-ts">@Injectable({ providedIn: 'root' })
 export class AdminGuard implements CanActivate {
   constructor(private currentUser: CurrentUserService, private router: Router) {}
@@ -941,7 +849,7 @@ export const appConfig: ApplicationConfig = {
   ],
 };
 </code></pre>
-<h4>7.6 Dialog</h4>
+<h3>7.6 Dialog</h3>
 <p>The dialog is a component of its own, and it returns its answer.</p>
 <pre><code class="language-ts">@Component({
   selector: 'app-confirm-dialog',
@@ -969,7 +877,7 @@ export class ConfirmDialogComponent {
 }
 </code></pre>
 <p>Add <code>@angular/cdk/overlay-prebuilt.css</code> to the styles in <code>angular.json</code>.</p>
-<h4>7.7 Data grid (AG Grid)</h4>
+<h3>7.7 Data grid (AG Grid)</h3>
 <p>Use this when the old app has ui-grid or a similar library, and the server sorts, filters and pages. The grid then only shows rows.</p>
 <pre><code class="language-ts">@Component({
   selector: 'app-order-grid',
@@ -1020,9 +928,10 @@ export class OrderGridComponent {
 <li><strong>Filter boxes inside the headings:</strong> use <code>floatingFilterComponent</code> with <code>enableFilterHandlers</code>. The component only reports what was typed; the server filters.</li>
 <li><strong>Selecting rows:</strong> compare with the behaviour list first. Shift + click and select all must work as before.</li>
 <li><strong>Export:</strong> the grid's own export contains only the loaded page. For all rows, ask the server and build the file yourself.</li>
-</ul></div></details>
-<details id="ref-8"><summary>8. Conventions and readability</summary><div class="ref"><p>The person who debugs this code in production did not write it. Write for that person.</p>
-<h4>Readable</h4>
+</ul></section>
+<section id="s8"><h2>8. Conventions and readability</h2>
+<p>The person who debugs this code in production did not write it. Write for that person.</p>
+<h3>Readable</h3>
 <ul>
 <li><strong>No tricks.</strong> No line whose only purpose is a side effect, no clever one-liners. Named steps, with a short comment that says why.</li>
 <li><strong>Keep the words of the business.</strong> If users say "shipment", the class is called <code>Shipment</code>.</li>
@@ -1034,7 +943,7 @@ export class OrderGridComponent {
 <li>A pipe with more than two operators has a comment that says what it does.</li>
 <li>One folder per feature, plus <code>core/</code> (services, guards, interceptors, models), <code>shell/</code> (menu, header) and <code>shared/</code>.</li>
 </ul>
-<h4>Not this, but this</h4>
+<h3>Not this, but this</h3>
 <pre><code class="language-ts">// Not this: short, but you have to decode it, and you cannot stop the debugger in the middle.
 get canSubmit() { return !this.busy &amp;&amp; !!this.form?.valid &amp;&amp; !Object.values(this.errors).some(Boolean); }
 
@@ -1045,7 +954,7 @@ get canSubmit(): boolean {
   return formIsComplete &amp;&amp; noRuleBroken &amp;&amp; !this.busy;
 }
 </code></pre>
-<h4>Easy to fix in production</h4>
+<h3>Easy to fix in production</h3>
 <ul>
 <li><strong>One screen, one obvious file.</strong> The name of the screen, its address and its component match, so a developer finds the file from the address alone.</li>
 <li><strong>Name the steps.</strong> Use named methods instead of long unnamed functions, so error reports show useful names.</li>
@@ -1054,17 +963,18 @@ get canSubmit(): boolean {
 <li><strong>Keep the way back to the old code.</strong> The source comments on business rules let a developer compare old and new.</li>
 <li><strong>Build with hidden source maps:</strong> <code>"sourceMap": { "scripts": true, "hidden": true }</code> in the production configuration. Keep the maps for your own team and do not publish them. Error reports can then be traced to real lines.</li>
 </ul>
-<h4>Checked automatically</h4>
+<h3>Checked automatically</h3>
 <p>Copy <code>lint-template/eslint.config.js</code> into the new app. It rejects long and complex functions, nested <code>? :</code>, lines that exist only for a side effect, <code>any</code>, and all signal-based imports.</p>
-<h4>Checked by a person: the hand-fix test</h4>
-<p>After the first screen and again at the end, a developer who did <strong>not</strong> take part gets one invented bug and no AI help. They must find the right file, fix it, and see a test turn green within 30 minutes. If they cannot, the code is not simple enough: change the code, and the guide.</p></div></details>
-<details id="ref-9"><summary>9. Migrate: the working order</summary><div class="ref"><h4>9.1 Before the first screen</h4>
+<h3>Checked by a person: the hand-fix test</h3>
+<p>After the first screen and again at the end, a developer who did <strong>not</strong> take part gets one invented bug and no AI help. They must find the right file, fix it, and see a test turn green within 30 minutes. If they cannot, the code is not simple enough: change the code, and the guide.</p></section>
+<section id="s9"><h2>9. Migrate: the working order</h2>
+<h3>9.1 Before the first screen</h3>
 <ol>
 <li>Create the new project, with the lint rules from <code>lint-template/</code> and the old CSS. Build and lint must pass.</li>
 <li><strong>Try the risky libraries first.</strong> For each widget replacement in the app sheet, build a throwaway page and run the tests of its behaviours against it. Delete the page afterwards. If a behaviour cannot be done, stop and report: this is the moment to choose another library.</li>
 <li>Build the shell: layout, menu, routes, guards, error handling, sign-in, and an empty page with the right title for every address.</li>
 </ol>
-<h4>9.2 For each screen, in the order of the app sheet</h4>
+<h3>9.2 For each screen, in the order of the app sheet</h3>
 <ol>
 <li>Read the old template, controller, services and the behaviour list of this screen.</li>
 <li>Write the new files.</li>
@@ -1077,10 +987,11 @@ get canSubmit(): boolean {
 </ol>
 <p><strong>A good order:</strong> the shell, a simple list, a simple form, the hardest screen, then the rest. The hardest screen comes early enough to change the plan.</p>
 <p><code>MIGRATION_NOTES.md</code> also holds a table with the state of each screen. A long run can stop in the middle; the next run reads the table and continues there.</p>
-<h4>9.3 At the end</h4>
-<p>Run all functional and parity tests three times in a row. Go through the behaviour list once more, line by line.</p></div></details>
-<details id="ref-10"><summary>10. Traps</summary><div class="ref"><p>Each of these compiles, and most do not fail a simple test.</p>
-<h4>Data and requests</h4>
+<h3>9.3 At the end</h3>
+<p>Run all functional and parity tests three times in a row. Go through the behaviour list once more, line by line.</p></section>
+<section id="s10"><h2>10. Traps</h2>
+<p>Each of these compiles, and most do not fail a simple test.</p>
+<h3>Data and requests</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -1115,7 +1026,7 @@ get canSubmit(): boolean {
 </tr>
 </tbody>
 </table></div>
-<h4>Forms</h4>
+<h3>Forms</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -1142,7 +1053,7 @@ get canSubmit(): boolean {
 </tr>
 </tbody>
 </table></div>
-<h4>Screen</h4>
+<h3>Screen</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -1177,7 +1088,7 @@ get canSubmit(): boolean {
 </tr>
 </tbody>
 </table></div>
-<h4>Navigation and storage</h4>
+<h3>Navigation and storage</h3>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -1203,8 +1114,9 @@ get canSubmit(): boolean {
 <td>Read the old format too, and serve the new app from the same address: the browser stores settings per address</td>
 </tr>
 </tbody>
-</table></div></div></details>
-<details id="ref-11"><summary>11. When a test fails</summary><div class="ref"><div class="scroll"><table>
+</table></div></section>
+<section id="s11"><h2>11. When a test fails</h2>
+<div class="scroll"><table>
 <thead>
 <tr>
 <th>Old app</th>
@@ -1244,8 +1156,9 @@ get canSubmit(): boolean {
 <li><strong>Three failed attempts on the same test:</strong> stop work on that screen, write down what you tried, continue with the next screen and report it at the end.</li>
 <li><strong>Missing behaviour that no test covers:</strong> first write the test, see it pass on the old app and fail on the new one, then fix the code. Adding a test is allowed in step 3; changing one is not.</li>
 <li><strong>Log every fix</strong> in <code>MIGRATION_NOTES.md</code>: test, what was visible, cause, fix.</li>
-</ul></div></details>
-<details id="ref-12"><summary>12. Done means</summary><div class="ref"><ul>
+</ul></section>
+<section id="s12"><h2>12. Done means</h2>
+<ul>
 <li>Build and lint are clean.</li>
 <li>All functional tests pass on both apps, three times in a row, and no existing test was changed.</li>
 <li>All parity tests pass.</li>
@@ -1255,54 +1168,8 @@ get canSubmit(): boolean {
 <li>Every remaining difference is in the app sheet, with the name of the person who accepted it.</li>
 <li>A developer who did not take part has passed the hand-fix test (section 8).</li>
 <li><code>MIGRATION_NOTES.md</code> is complete, and an engineer has reviewed the code.</li>
-</ul></div></details>
+</ul></section>
 
-</section>
 </main></div>
-<script>
-// The walkthrough at the top: which marks each row shows at each stage.
-const explanations = [
-  'The old application works, but nobody has a complete list of what it does.',
-  'Now there is a list. Two of the lines come from the grid library, not from our own code. Without this step nobody would have thought of them.',
-  'Every line has a test, and all of them pass on the old application. From now on the tests decide what is right.',
-  'The same tests run on the new application. One fails: Shift + click does not work yet. The agent must fix the new code. It may not change the test.',
-];
-const behaviours = [
-  { text: 'See open orders, newest first', fails: false },
-  { text: 'Cancel an order, with a reason', fails: false },
-  { text: 'Get the message "Reason is required"', fails: false },
-  { text: 'Shift + click to select several rows (from the grid library)', fails: true },
-  { text: 'Find the column widths from last time (from the grid library)', fails: false },
-];
-
-function mark(text, kind) {
-  return `<span class="mark ${kind}">${text}</span>`;
-}
-
-function oldAppMark(stage) {
-  if (stage === 0) { return mark('Not listed', 'none'); }
-  if (stage === 1) { return mark('Listed', 'none'); }
-  return mark('Passes', 'o');
-}
-
-function newAppMark(stage, behaviour) {
-  if (stage < 3) { return mark('Not built', 'none'); }
-  return behaviour.fails ? mark('Fails', 'x') : mark('Passes', 'n');
-}
-
-function show(stage) {
-  document.getElementById('say').textContent = explanations[stage];
-  document.getElementById('rows').innerHTML = behaviours.map((behaviour) =>
-    `<tr><td>${behaviour.text}</td><td class="c">${oldAppMark(stage)}</td><td class="c">${newAppMark(stage, behaviour)}</td></tr>`).join('');
-  for (const button of document.querySelectorAll('.steps button')) {
-    button.setAttribute('aria-pressed', String(Number(button.dataset.s) === stage));
-  }
-}
-
-for (const button of document.querySelectorAll('.steps button')) {
-  button.addEventListener('click', () => show(Number(button.dataset.s)));
-}
-show(3);
-</script>
 </body>
 </html>

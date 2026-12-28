@@ -11,7 +11,7 @@ For GitHub Copilot. A developer writes one page about the application and types 
 | `e2e-templates/` | Playwright setup: two apps, side-by-side comparison, recorded answers |
 | `lint-template/` | Lint rules that keep the new code simple: no signals, no long or clever functions |
 | `tools/discover-angularjs.mjs` | Lists what the old application consists of. Reads only |
-| `MIGRATION_GUIDE.html` | The guide for people. Open it in a browser |
+| `MIGRATION_GUIDE.html` | The same guide as a web page, for reading. Made from the Markdown file |
 
 ## Use it
 

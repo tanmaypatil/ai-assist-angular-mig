@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AngularJS to Angular migration guide</title>
+<style>
+:root{--ink:#17263a;--soft:#51617a;--line:#d3dbe5;--old:#8a5200;--old-bg:#fdf3dc;--new:#0a6a58;--new-bg:#e2f4ee;--bad:#a8232f;--bad-bg:#fbe7e8;--link:#1f56a8;--panel:#f3f6fa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;color:var(--ink);background:#fff;font:17px/1.6 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
+h1,h2,h3,summary{font-family:Charter,"Sitka Text","Bitstream Charter",Cambria,Georgia,serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);margin:0 0 18px;max-width:22ch}
+h2{font-size:1.75rem;margin:0 0 14px}
+h3{font-size:1.2rem;margin:28px 0 6px}
+h4{font-size:1.02rem;margin:26px 0 6px}
+p,li{max-width:70ch}
+p{margin:0 0 14px} ul,ol{padding-left:22px;margin:0 0 16px} li{margin:5px 0}
+a{color:var(--link)} :focus-visible{outline:3px solid var(--link);outline-offset:2px}
+code{font:.88em/1.5 Consolas,Menlo,"DejaVu Sans Mono",monospace;background:var(--panel);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--panel);border-left:3px solid var(--line);padding:14px 16px;overflow-x:auto;margin:0 0 18px}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px;max-width:1240px;margin:0 auto;padding:0 28px}
+nav{position:sticky;top:0;align-self:start;padding:44px 0;max-height:100vh;overflow:auto;font-size:.94rem}
+nav b{display:block;margin-bottom:10px} nav a{display:block;padding:5px 0;color:var(--soft);text-decoration:none} nav a:hover{color:var(--ink);text-decoration:underline}
+main{padding:44px 0 90px;min-width:0} section{margin:44px 0 68px}
+.lead{font-size:1.18rem;max-width:62ch}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+section h3{margin-top:34px}
+@media(max-width:900px){.shell{display:block;padding:0 18px}nav{position:static;padding:24px 0 0;max-height:none}main{padding-top:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav{display:none}.shell{display:block}pre{white-space:pre-wrap}section{margin-bottom:30px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Contents"><b>Contents</b>
+@@NAV@@</nav>
+<main>
+<h1>AngularJS to Angular migration guide</h1>
+@@INTRO@@
+@@REF@@
+</main></div>
+</body>
+</html>
