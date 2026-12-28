@@ -48,6 +48,8 @@ Contents:
 
 The brief says what matters most. The old code says everything else. If they contradict each other, the agent asks and does not choose.
 
+**More detail is welcome, never required.** A developer or tester who knows the process can add instructions for a screen, in section 6 of the brief or behind the command: `/migration-protect Orders: also test a partial delivery`. The agent then adds to what exists. Without such instructions it does the complete job on its own.
+
 ### The code we want
 
 A developer who has never seen this code must be able to open a file, understand it and **fix it by hand, during a production incident, without the AI agent**. Everything else in this guide serves that. It means:

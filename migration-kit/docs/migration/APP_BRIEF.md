@@ -1,6 +1,6 @@
 # App brief: <APP NAME>
 
-**The only document a developer writes by hand. One page is enough.** Write as you would explain the application to a new colleague. Short sentences and bullet points are fine. Do not describe screens in detail: the agent reads those in the code.
+**The only document a developer writes by hand. One page is enough.** Write as you would explain the application to a new colleague. Short sentences and bullet points are fine. You do not have to describe screens: the agent reads those in the code.
 
 ## 1. What the application is for
 
@@ -32,3 +32,7 @@ Anything a newcomer would get wrong: special users, month-end behaviour, a worka
 - Screens to leave out:
 - Existing Angular application whose style we want to copy, if any:
 - Libraries we may or may not use:
+
+## 6. More detail (optional)
+
+Leave this empty the first time. Once you know the process, a developer or tester can add anything here, for one screen or for many: special cases, test ideas, steps users often do. Nothing waits for it.

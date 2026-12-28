@@ -1,6 +1,7 @@
 ---
 name: migration-protect
 description: Step 2 of an AngularJS to Angular migration. Writes Playwright tests from the behaviour list and proves them on the old application. Writes no Angular code.
+argument-hint: "optional: extra instructions, for one screen or more"
 disable-model-invocation: true
 ---
 
@@ -9,6 +10,8 @@ disable-model-invocation: true
 Your result is a set of Playwright tests that pass on the **old** app. Do not write any part of the new app.
 
 **Generate the tests for all screens in this one run.** Do not ask for instructions per screen and do not wait between screens. If the run stops in the middle, the next run continues with the first behaviour that has no test in the app sheet.
+
+**Extra instructions are optional.** If the developer or tester gives some, behind the command or in section 6 of the brief, follow them **in addition**: add new behaviours to the app sheet and write their tests. Keep the existing tests. If there are none, do not ask for them. When gate 2 was signed already, prove the new tests on the old app and ask for a new signature.
 
 1. Read `docs/migration/MIGRATION_GUIDE.md`, above all section 5, and `docs/migration/APP_SHEET.md`.
 2. If gate 1 in the app sheet is not signed, stop and say so.

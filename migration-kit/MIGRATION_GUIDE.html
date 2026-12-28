@@ -93,6 +93,8 @@ Key functionality
 What the code does not show
   On the last day of the month, shipping closes at 17:00.</code></pre>
 <p>That is enough. Copilot finds the screens, fields and messages in the code. The brief tells it what matters most, and what no code can tell it.</p>
+<h3>Want to give more detail? You can, but you never have to</h3>
+<p>Once you know the process, run a second pass with extra instructions, for example <code>/migration-protect Orders: also test a partial delivery</code>. Copilot adds those tests to the ones it has. This suits developers and testers who know a screen well. Nothing waits for it.</p>
 <h3>Who else helps, briefly</h3>
 <ul><li><strong>Tech lead:</strong> decides on libraries and signs the two gates.</li>
 <li><strong>Testers:</strong> arrange test data that can be reset.</li>
@@ -230,6 +232,7 @@ What the code does not show
 </tbody>
 </table></div>
 <p>The brief says what matters most. The old code says everything else. If they contradict each other, the agent asks and does not choose.</p>
+<p><strong>More detail is welcome, never required.</strong> A developer or tester who knows the process can add instructions for a screen, in section 6 of the brief or behind the command: <code>/migration-protect Orders: also test a partial delivery</code>. The agent then adds to what exists. Without such instructions it does the complete job on its own.</p>
 <h4>The code we want</h4>
 <p>A developer who has never seen this code must be able to open a file, understand it and <strong>fix it by hand, during a production incident, without the AI agent</strong>. Everything else in this guide serves that. It means:</p>
 <ol>
