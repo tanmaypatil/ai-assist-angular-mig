@@ -10,7 +10,7 @@ Your result is a complete `docs/migration/APP_SHEET.md`. Do not write applicatio
 
 1. Read `docs/migration/MIGRATION_GUIDE.md` completely. Section 3 describes this step.
 2. Read `docs/migration/APP_BRIEF.md`, written by a developer. If it is empty, ask for it and stop. It is short on purpose: do not ask the developer to describe screens. Find out everything the code can tell you yourself.
-3. Run `node tools/discover-angularjs.mjs <old app folder>` and save the result as `docs/migration/inventory.md`.
+3. If `tools/discover-angularjs.mjs` is missing, write it as section 13.1 of the guide says. Then run `node tools/discover-angularjs.mjs <old app folder>` and save the result as `docs/migration/inventory.md`.
 4. Read every file in the inventory: routes, controllers, services, directives, filters and templates. Do not guess from names.
 5. For every widget library, read its source, templates and default options, in the version this app uses. List what it gives users for free, using the table in section 3.2 of the guide. **This is the part most often missed.**
 6. Fill in every section of the app sheet:

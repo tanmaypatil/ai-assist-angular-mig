@@ -20,6 +20,7 @@ Contents:
 10. Traps
 11. When a test fails
 12. Done means
+13. Helper files
 
 ---
 
@@ -190,7 +191,7 @@ The agent generates all tests, for all screens, in one run and without a prompt 
 | **Parity tests** | Do both apps show and send the same? | `e2e/parity/`, one test per screen |
 | **Screenshots side by side** | What did nobody think of? | Taken in step 3, looked at by a person |
 
-Templates for the setup are in `e2e-templates/`.
+Templates for the setup are in `e2e-templates/`. If they are missing, see section 13.
 
 ### 5.2 Rules for the tests
 
@@ -624,7 +625,7 @@ get canSubmit(): boolean {
 
 ### Checked automatically
 
-Copy `lint-template/eslint.config.js` into the new app. It rejects long and complex functions, nested `? :`, lines that exist only for a side effect, `any`, and all signal-based imports.
+Copy `lint-template/eslint.config.js` into the new app, or write it as section 13.5 says. It rejects long and complex functions, nested `? :`, lines that exist only for a side effect, `any`, and all signal-based imports.
 
 ### Checked by a person: the hand-fix test
 
@@ -733,3 +734,48 @@ Each of these compiles, and most do not fail a simple test.
 - [ ] Every remaining difference is in the app sheet, with the name of the person who accepted it.
 - [ ] A developer who did not take part has passed the hand-fix test (section 8).
 - [ ] `MIGRATION_NOTES.md` is complete, and an engineer has reviewed the code.
+
+---
+
+## 13. Helper files
+
+The kit can come with ready-made helper files, or as Markdown only. **If a file below is missing, the agent writes it, as described here,** in simple code that follows section 8. An engineer reviews it like any other code.
+
+### 13.1 `tools/discover-angularjs.mjs`: list what the old app contains
+
+A Node.js script without packages. It takes the folder of the old app, only reads files, and prints a Markdown report. It skips libraries, build results and minified files, and names the folders it skipped. The report lists:
+
+- library versions, and the scripts the pages load
+- modules, routes and states, controllers, services, directives, components and filters, each with its file
+- widgets that bring their own behaviour: grids, date pickers, dialogs, `data-toggle`, `uib-*`, typeahead, file upload, charts
+- points to check by hand: `$rootScope` events, `$watch`, `$timeout`, direct jQuery, interceptors, browser storage, changed library templates, HTML written by code, keyboard handlers, translations
+
+### 13.2 `e2e/playwright.config.ts`: one set of tests, two apps
+
+Three projects: `old`, `new` and `parity`. The tests are the same; only the address differs, and it comes from the environment variables `OLD_APP_URL` and `NEW_APP_URL`. One worker, no retries, a fixed time zone and language, and a trace when a test fails.
+
+### 13.3 `e2e/compare-apps.ts`: do the same steps in both apps and compare
+
+For each app it opens a fresh browser window, fixes the clock, prepares the data, does the steps, and records three things:
+
+1. **The screen,** as the accessibility outline (`ariaSnapshot`) of the main area. Data grids are hidden from it, because two grid libraries never build the same outline.
+2. **The rows of the grids,** as text with spaces evened out.
+3. **The API requests:** method, path, parameters and data, with parameters and fields in alphabetical order. Fields that always differ, such as a time stamp, are left out. The list is sorted, because requests sent together leave in a random order.
+
+All three must be equal.
+
+### 13.4 `e2e/replay-api.ts`: answer from a recording
+
+Only for test data of kind C (section 5.3). It reads a recording made on the old app with Playwright's `routeFromHAR` (`update: true`, `updateContent: 'embed'`) and answers requests from it. It compares method, path, sorted parameters and data, but not the server address: the two apps run on different addresses. The same request recorded several times is answered in the order of the recording. An unknown request is logged and refused.
+
+Do not use `routeFromHAR` for the replay itself. It needs exactly the same address, and the two apps differ in server address and order of parameters.
+
+### 13.5 `eslint.config.js` of the new app: keep the code simple
+
+The recommended rules of ESLint, typescript-eslint and angular-eslint, plus:
+
+- complexity at most 10, nesting at most 3, functions at most 60 lines, files at most 300 lines
+- no nested `? :`, no comma expressions, no changing of parameters, no lines that only have a side effect
+- no `any`, no unused variables
+- imports refused: `signal`, `computed`, `effect`, `linkedSignal`, `resource`, `input`, `output`, `model`, `toSignal`, `toObservable`, `rxResource`, `httpResource` and `@angular/forms/signals`
+- switched off: the rules that ask for `inject()` and for OnPush

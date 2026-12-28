@@ -14,8 +14,9 @@ Your result is the new app, with every test passing on both apps.
 1. Read `docs/migration/MIGRATION_GUIDE.md` and `docs/migration/APP_SHEET.md` completely. The app sheet wins if they disagree.
 2. If gate 1 or gate 2 is not signed, stop and say so.
 3. Read `docs/migration/MIGRATION_NOTES.md` if it exists. If it shows finished screens, continue with the first unfinished one.
-4. If the app sheet names a reference app, read one component, one form and one service there and match their style.
-5. Run all tests on the old app. If any fails, stop and say so.
+4. If `lint-template/` is missing, write the lint rules as section 13.5 of the guide says.
+5. If the app sheet names a reference app, read one component, one form and one service there and match their style.
+6. Run all tests on the old app. If any fails, stop and say so.
 
 **The code you write** must be understood and fixed by hand by a developer who has never seen it, during a production incident, without you. Section 1 ("The code we want") and section 8 of the guide are requirements, not advice. Before each commit, read your own files once as that developer: rename what is unclear, split what is long, and remove what is clever. Do not use signals or other new features, and do not optimise.
 

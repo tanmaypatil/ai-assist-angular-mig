@@ -15,7 +15,7 @@ Your result is a set of Playwright tests that pass on the **old** app. Do not wr
 
 1. Read `docs/migration/MIGRATION_GUIDE.md`, above all section 5, and `docs/migration/APP_SHEET.md`.
 2. If gate 1 in the app sheet is not signed, stop and say so.
-3. Set up `e2e/` from the files in `e2e-templates/`. Set up the test data in the way the app sheet names.
+3. Set up `e2e/` from the files in `e2e-templates/`. If they are missing, write them as sections 13.2 to 13.4 of the guide say. Set up the test data in the way the app sheet names.
 4. For each screen, in the order of the app sheet:
    - Give each behaviour marked **Key** several tests: the normal case, the limits and the failures.
    - Write one test for each other line of the behaviour list, with its ID in the name and the screen's tag.

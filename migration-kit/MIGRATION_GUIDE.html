@@ -50,6 +50,7 @@ section h3{margin-top:34px}
 <a href="#s10">10. Traps</a>
 <a href="#s11">11. When a test fails</a>
 <a href="#s12">12. Done means</a>
+<a href="#s13">13. Helper files</a>
 </nav>
 <main>
 <h1>AngularJS to Angular migration guide</h1>
@@ -436,7 +437,7 @@ What the code does not show
 </tr>
 </tbody>
 </table></div>
-<p>Templates for the setup are in <code>e2e-templates/</code>.</p>
+<p>Templates for the setup are in <code>e2e-templates/</code>. If they are missing, see section 13.</p>
 <h3>5.2 Rules for the tests</h3>
 <ul>
 <li><strong>Never depend on the old technology.</strong> No <code>ng-</code>, <code>ui-grid-</code> or <code>uib-</code> classes, no <code>angular.element</code>. Find things as a user does: <code>getByRole</code>, <code>getByLabel</code>, <code>getByText</code>. The same test must run on both apps.</li>
@@ -964,7 +965,7 @@ get canSubmit(): boolean {
 <li><strong>Build with hidden source maps:</strong> <code>"sourceMap": { "scripts": true, "hidden": true }</code> in the production configuration. Keep the maps for your own team and do not publish them. Error reports can then be traced to real lines.</li>
 </ul>
 <h3>Checked automatically</h3>
-<p>Copy <code>lint-template/eslint.config.js</code> into the new app. It rejects long and complex functions, nested <code>? :</code>, lines that exist only for a side effect, <code>any</code>, and all signal-based imports.</p>
+<p>Copy <code>lint-template/eslint.config.js</code> into the new app, or write it as section 13.5 says. It rejects long and complex functions, nested <code>? :</code>, lines that exist only for a side effect, <code>any</code>, and all signal-based imports.</p>
 <h3>Checked by a person: the hand-fix test</h3>
 <p>After the first screen and again at the end, a developer who did <strong>not</strong> take part gets one invented bug and no AI help. They must find the right file, fix it, and see a test turn green within 30 minutes. If they cannot, the code is not simple enough: change the code, and the guide.</p></section>
 <section id="s9"><h2>9. Migrate: the working order</h2>
@@ -1168,6 +1169,38 @@ get canSubmit(): boolean {
 <li>Every remaining difference is in the app sheet, with the name of the person who accepted it.</li>
 <li>A developer who did not take part has passed the hand-fix test (section 8).</li>
 <li><code>MIGRATION_NOTES.md</code> is complete, and an engineer has reviewed the code.</li>
+</ul></section>
+<section id="s13"><h2>13. Helper files</h2>
+<p>The kit can come with ready-made helper files, or as Markdown only. <strong>If a file below is missing, the agent writes it, as described here,</strong> in simple code that follows section 8. An engineer reviews it like any other code.</p>
+<h3>13.1 <code>tools/discover-angularjs.mjs</code>: list what the old app contains</h3>
+<p>A Node.js script without packages. It takes the folder of the old app, only reads files, and prints a Markdown report. It skips libraries, build results and minified files, and names the folders it skipped. The report lists:</p>
+<ul>
+<li>library versions, and the scripts the pages load</li>
+<li>modules, routes and states, controllers, services, directives, components and filters, each with its file</li>
+<li>widgets that bring their own behaviour: grids, date pickers, dialogs, <code>data-toggle</code>, <code>uib-*</code>, typeahead, file upload, charts</li>
+<li>points to check by hand: <code>$rootScope</code> events, <code>$watch</code>, <code>$timeout</code>, direct jQuery, interceptors, browser storage, changed library templates, HTML written by code, keyboard handlers, translations</li>
+</ul>
+<h3>13.2 <code>e2e/playwright.config.ts</code>: one set of tests, two apps</h3>
+<p>Three projects: <code>old</code>, <code>new</code> and <code>parity</code>. The tests are the same; only the address differs, and it comes from the environment variables <code>OLD_APP_URL</code> and <code>NEW_APP_URL</code>. One worker, no retries, a fixed time zone and language, and a trace when a test fails.</p>
+<h3>13.3 <code>e2e/compare-apps.ts</code>: do the same steps in both apps and compare</h3>
+<p>For each app it opens a fresh browser window, fixes the clock, prepares the data, does the steps, and records three things:</p>
+<ol>
+<li><strong>The screen,</strong> as the accessibility outline (<code>ariaSnapshot</code>) of the main area. Data grids are hidden from it, because two grid libraries never build the same outline.</li>
+<li><strong>The rows of the grids,</strong> as text with spaces evened out.</li>
+<li><strong>The API requests:</strong> method, path, parameters and data, with parameters and fields in alphabetical order. Fields that always differ, such as a time stamp, are left out. The list is sorted, because requests sent together leave in a random order.</li>
+</ol>
+<p>All three must be equal.</p>
+<h3>13.4 <code>e2e/replay-api.ts</code>: answer from a recording</h3>
+<p>Only for test data of kind C (section 5.3). It reads a recording made on the old app with Playwright's <code>routeFromHAR</code> (<code>update: true</code>, <code>updateContent: 'embed'</code>) and answers requests from it. It compares method, path, sorted parameters and data, but not the server address: the two apps run on different addresses. The same request recorded several times is answered in the order of the recording. An unknown request is logged and refused.</p>
+<p>Do not use <code>routeFromHAR</code> for the replay itself. It needs exactly the same address, and the two apps differ in server address and order of parameters.</p>
+<h3>13.5 <code>eslint.config.js</code> of the new app: keep the code simple</h3>
+<p>The recommended rules of ESLint, typescript-eslint and angular-eslint, plus:</p>
+<ul>
+<li>complexity at most 10, nesting at most 3, functions at most 60 lines, files at most 300 lines</li>
+<li>no nested <code>? :</code>, no comma expressions, no changing of parameters, no lines that only have a side effect</li>
+<li>no <code>any</code>, no unused variables</li>
+<li>imports refused: <code>signal</code>, <code>computed</code>, <code>effect</code>, <code>linkedSignal</code>, <code>resource</code>, <code>input</code>, <code>output</code>, <code>model</code>, <code>toSignal</code>, <code>toObservable</code>, <code>rxResource</code>, <code>httpResource</code> and <code>@angular/forms/signals</code></li>
+<li>switched off: the rules that ask for <code>inject()</code> and for OnPush</li>
 </ul></section>
 
 </main></div>
