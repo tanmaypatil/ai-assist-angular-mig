@@ -1,6 +1,6 @@
 # App sheet: <APP NAME>
 
-Everything about this one application. The agent fills it in during step 1; the team corrects and approves it. `MIGRATION_GUIDE.md` holds the general rules. If the two disagree, this sheet wins.
+Everything about this one application. **The agent fills this in, not you.** You write only `APP_BRIEF.md`; then you correct and approve this sheet. `MIGRATION_GUIDE.md` holds the general rules. If the two disagree, this sheet wins.
 
 **Status:** Draft. The agent starts step 2 only when gate 1 below is signed, and step 3 only when gate 2 is signed.
 

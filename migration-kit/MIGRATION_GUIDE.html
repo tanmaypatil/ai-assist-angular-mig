@@ -58,7 +58,7 @@ dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width
 <body>
 <div class="shell">
 <nav aria-label="Contents"><b>Migration guide</b>
-<a href="#idea">The idea</a><a href="#steps">Three steps, two gates</a><a href="#code">The code you will get</a><a href="#people">What people do</a><a href="#doubts">Fair doubts</a><a href="#pilot">Start with a pilot</a><a href="#ref">Full rules and patterns</a></nav>
+<a href="#idea">The idea</a><a href="#people">What we expect from developers</a><a href="#steps">Three steps, two gates</a><a href="#code">The code you will get</a><a href="#doubts">Fair doubts</a><a href="#pilot">Start with a pilot</a><a href="#ref">Full rules and patterns</a></nav>
 <main>
 
 <section id="idea">
@@ -72,11 +72,38 @@ dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width
 </div>
 </section>
 
+<section id="people">
+<h2>What we expect from developers</h2>
+<p class="lead">Write one page about the application, type three commands, and check the results. Copilot generates the tests. Nobody writes tests or prompts screen by screen.</p>
+<div class="scroll"><table><thead><tr><th></th><th>A developer</th><th>Copilot</th></tr></thead><tbody>
+<tr><td><strong>Start</strong></td><td>Writes the brief: what the application is for, its five to ten key functions, and what the code does not show</td><td></td></tr>
+<tr><td style="white-space:nowrap"><strong>1. Discover</strong></td><td>Answers the open questions and corrects the list</td><td>Reads all the code and lists every behaviour</td></tr>
+<tr><td style="white-space:nowrap"><strong>2. Protect</strong></td><td>Reads a one-screen summary and spot-checks the tests of the key functions</td><td>Generates all tests for all screens in one run, and proves them on the old application</td></tr>
+<tr><td style="white-space:nowrap"><strong>3. Migrate</strong></td><td>Reviews the code and compares both applications</td><td>Migrates all screens in one run, tests and fixes</td></tr>
+</tbody></table></div>
+<h3>What a brief looks like</h3>
+<pre><code>What it is for
+  Order clerks use it to enter, change and ship customer orders.
+
+Key functionality
+  1. A clerk can ship an order only when it is fully paid.
+  2. Orders above 10,000 need a second approval.
+  3. A cancelled order gives the stock back.
+
+What the code does not show
+  On the last day of the month, shipping closes at 17:00.</code></pre>
+<p>That is enough. Copilot finds the screens, fields and messages in the code. The brief tells it what matters most, and what no code can tell it.</p>
+<h3>Who else helps, briefly</h3>
+<ul><li><strong>Tech lead:</strong> decides on libraries and signs the two gates.</li>
+<li><strong>Testers:</strong> arrange test data that can be reset.</li>
+<li><strong>A daily user:</strong> looks at the behaviour list once, and tries the new application at the end.</li></ul>
+</section>
+
 <section id="steps">
 <h2>Three steps, two gates</h2>
 <p>Each step is one command in GitHub Copilot. The agent stops after steps 1 and 2 and waits for the team to sign.</p>
-<div class="step"><div><h3>1. Discover</h3><code>/migration-discover</code></div><div><p>The agent reads the old code and lists every screen, rule, message and request. It also reads the old widget libraries, because they give users features our own code never mentions.</p></div><div class="gate"><p><strong>Gate 1.</strong> People who know the application check the list. What is missing here is missing in the end.</p></div></div>
-<div class="step"><div><h3>2. Protect</h3><code>/migration-protect</code></div><div><p>The agent writes one Playwright test for each line of the list and runs them on the old application. It then breaks a copy of the old application on purpose, to show that the tests notice.</p></div><div class="gate"><p><strong>Gate 2.</strong> The team checks that every behaviour has a test, and that all tests pass on the old application three times in a row.</p></div></div>
+<div class="step"><div><h3>1. Discover</h3><code>/migration-discover</code></div><div><p>The agent reads the developer's brief and the old code, and lists every screen, rule, message and request. It also reads the old widget libraries, because they give users features our own code never mentions.</p></div><div class="gate"><p><strong>Gate 1.</strong> Someone who knows the application answers the open questions and adds what is missing.</p></div></div>
+<div class="step"><div><h3>2. Protect</h3><code>/migration-protect</code></div><div><p>The agent generates the Playwright tests for all screens in one run, with the key functions covered most, and runs them on the old application. It then breaks a copy of the old application on purpose, to show that the tests notice.</p></div><div class="gate"><p><strong>Gate 2.</strong> The team reads a one-screen summary: is every key function covered, what has no test, and did the tests pass three times in a row?</p></div></div>
 <div class="step"><div><h3>3. Migrate</h3><code>/migration-run</code></div><div><p>One instruction, one run. For each screen, the agent writes the code, runs the same tests on both applications, compares them side by side and fixes the new code. It may never change an existing test.</p></div><div class="gate"><p><strong>Before release.</strong> People compare screenshots, a daily user tries it, engineers review the code, and a developer passes the hand-fix test.</p></div></div>
 </section>
 
@@ -103,15 +130,7 @@ dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width
 <p>Lint rules check much of this automatically: they reject signals, long functions and nested conditions. A person checks the rest with the <strong>hand-fix test</strong>. A developer who did not take part gets one invented bug and no AI help, and must fix it within 30 minutes. If they cannot, the code has to become simpler.</p>
 </section>
 
-<section id="people">
-<h2>What people do</h2>
-<div class="scroll"><table><thead><tr><th>Who</th><th>Before the run</th><th>After the run</th></tr></thead><tbody>
-<tr><td>Developers of the old application</td><td>Check the behaviour list and the oddities to keep</td><td>Review the new code</td></tr>
-<tr><td>Tech lead</td><td>Decide on libraries and style, sign both gates</td><td>Approve every remaining difference</td></tr>
-<tr><td>Testers</td><td>Arrange test data that can be reset, review the tests</td><td>Compare both applications side by side</td></tr>
-<tr><td>A daily user, support</td><td>Say what is not in the list: shortcuts, habits, bookmarks</td><td>Try the new application</td></tr>
-</tbody></table></div>
-</section>
+
 
 <section id="doubts">
 <h2>Fair doubts</h2>
@@ -121,7 +140,7 @@ dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width
 <dt>Has this been tried?</dt>
 <dd>Once, on a small practice application with grids, dialogs, forms and a tree. All 84 tests passed on the first full run. Nine behaviours were still missing, such as Shift + click and "select all", because nobody had listed them. Step 1 was added for that reason. The three Copilot commands are new and have not been used on a real application yet.</dd>
 <dt>Who says the generated tests are right?</dt>
-<dd>The old application does: a test that fails there is wrong. The team checks that no behaviour is without a test. Breaking a copy on purpose shows that the tests notice changes.</dd>
+<dd>The old application does: a test that fails there is wrong. The team checks the tests of the key functions. Breaking a copy on purpose shows that the tests notice changes.</dd>
 <dt>Will we understand the result?</dt>
 <dd>That is a condition for release, not a hope. See the hand-fix test above.</dd>
 <dt>What does it not solve?</dt>
@@ -177,6 +196,40 @@ dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width
 </tbody>
 </table></div>
 <p>"One shot" means the agent does step 3 from one instruction. It does not mean nobody checks: steps 1 and 2 decide whether step 3 can be trusted.</p>
+<h4>Who does what</h4>
+<p><strong>A developer writes one page. The agent does the rest.</strong> Nobody writes prompts or tests screen by screen.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Developer</th>
+<th>Agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start</td>
+<td>Writes <code>APP_BRIEF.md</code>: what the application is for, its key functionality, what the code does not show</td>
+<td></td>
+</tr>
+<tr>
+<td>Discover</td>
+<td>Answers the open questions, corrects the list</td>
+<td>Reads all code and libraries, lists all behaviours</td>
+</tr>
+<tr>
+<td>Protect</td>
+<td>Reads the summary, not every test</td>
+<td>Generates <strong>all</strong> tests for all screens in one run, and proves them on the old app</td>
+</tr>
+<tr>
+<td>Migrate</td>
+<td>Reviews the result</td>
+<td>Migrates all screens in one run, tests and fixes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The brief says what matters most. The old code says everything else. If they contradict each other, the agent asks and does not choose.</p>
 <h4>The code we want</h4>
 <p>A developer who has never seen this code must be able to open a file, understand it and <strong>fix it by hand, during a production incident, without the AI agent</strong>. Everything else in this guide serves that. It means:</p>
 <ol>
@@ -223,6 +276,7 @@ dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width
 <details id="ref-3"><summary>3. Discover: what must not be lost</summary><div class="ref"><p>Tests protect only what somebody listed. In the rehearsal, all 84 tests passed on the first run, and nine behaviours were still missing. Almost all of them came from the old libraries, so nothing in the application's own code mentioned them. This step exists to prevent that.</p>
 <h4>3.1 Read the code</h4>
 <ol>
+<li>Read <code>APP_BRIEF.md</code>. Its key functionality comes first in the behaviour list and gets the most tests.</li>
 <li>Run <code>node tools/discover-angularjs.mjs &lt;old app folder&gt;</code> and save the result as <code>inventory.md</code>.</li>
 <li>Read every route, controller, service, directive, filter and template it lists.</li>
 <li>For each screen, write down: its address, who may open it, what it loads, what the user can do, the rules and messages, and what it saves.</li>
@@ -445,7 +499,7 @@ dt{font-weight:600;margin-top:20px;font-size:1.06rem}dd{margin:4px 0 0;max-width
 </tr>
 </tbody>
 </table></div></div></details>
-<details id="ref-5"><summary>5. Protect: tests on the old app</summary><div class="ref"><p>The tests are written by the agent, from the behaviour list in the app sheet, <strong>before any new code exists</strong>. They must pass on the old app. That proves they describe what the application does, not what the agent assumed.</p>
+<details id="ref-5"><summary>5. Protect: tests on the old app</summary><div class="ref"><p>The agent generates all tests, for all screens, in one run and without a prompt per screen. It works from the behaviour list in the app sheet, <strong>before any new code exists</strong>. They must pass on the old app. That proves they describe what the application does, not what the agent assumed.</p>
 <h4>5.1 Three kinds of checks</h4>
 <div class="scroll"><table>
 <thead>

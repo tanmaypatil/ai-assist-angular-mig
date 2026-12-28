@@ -35,6 +35,19 @@ Contents:
 
 "One shot" means the agent does step 3 from one instruction. It does not mean nobody checks: steps 1 and 2 decide whether step 3 can be trusted.
 
+### Who does what
+
+**A developer writes one page. The agent does the rest.** Nobody writes prompts or tests screen by screen.
+
+| | Developer | Agent |
+| --- | --- | --- |
+| Start | Writes `APP_BRIEF.md`: what the application is for, its key functionality, what the code does not show | |
+| Discover | Answers the open questions, corrects the list | Reads all code and libraries, lists all behaviours |
+| Protect | Reads the summary, not every test | Generates **all** tests for all screens in one run, and proves them on the old app |
+| Migrate | Reviews the result | Migrates all screens in one run, tests and fixes |
+
+The brief says what matters most. The old code says everything else. If they contradict each other, the agent asks and does not choose.
+
 ### The code we want
 
 A developer who has never seen this code must be able to open a file, understand it and **fix it by hand, during a production incident, without the AI agent**. Everything else in this guide serves that. It means:
@@ -79,9 +92,10 @@ Tests protect only what somebody listed. In the rehearsal, all 84 tests passed o
 
 ### 3.1 Read the code
 
-1. Run `node tools/discover-angularjs.mjs <old app folder>` and save the result as `inventory.md`.
-2. Read every route, controller, service, directive, filter and template it lists.
-3. For each screen, write down: its address, who may open it, what it loads, what the user can do, the rules and messages, and what it saves.
+1. Read `APP_BRIEF.md`. Its key functionality comes first in the behaviour list and gets the most tests.
+2. Run `node tools/discover-angularjs.mjs <old app folder>` and save the result as `inventory.md`.
+3. Read every route, controller, service, directive, filter and template it lists.
+4. For each screen, write down: its address, who may open it, what it loads, what the user can do, the rules and messages, and what it saves.
 
 ### 3.2 List what each library gives users for free
 
@@ -151,7 +165,7 @@ Usual replacements. Check the licence and your organisation's approval list firs
 
 ## 5. Protect: tests on the old app
 
-The tests are written by the agent, from the behaviour list in the app sheet, **before any new code exists**. They must pass on the old app. That proves they describe what the application does, not what the agent assumed.
+The agent generates all tests, for all screens, in one run and without a prompt per screen. It works from the behaviour list in the app sheet, **before any new code exists**. They must pass on the old app. That proves they describe what the application does, not what the agent assumed.
 
 ### 5.1 Three kinds of checks
 

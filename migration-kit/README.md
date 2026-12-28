@@ -1,11 +1,12 @@
 # AngularJS to Angular migration kit
 
-For GitHub Copilot. One guide, one sheet to fill in, three commands.
+For GitHub Copilot. A developer writes one page about the application and types three commands. The agent generates the tests and the new application. Nobody writes prompts or tests screen by screen.
 
 | File | For |
 | --- | --- |
 | `docs/migration/MIGRATION_GUIDE.md` | The rules and patterns the agent follows. The same for every application |
-| `docs/migration/APP_SHEET.md` | Everything about your application. Starts empty |
+| `docs/migration/APP_BRIEF.md` | **The one page you write:** what the application is for and its key functionality |
+| `docs/migration/APP_SHEET.md` | The full list of behaviours and decisions. The agent fills it in, you correct it |
 | `.github/skills/` | The three commands |
 | `e2e-templates/` | Playwright setup: two apps, side-by-side comparison, recorded answers |
 | `lint-template/` | Lint rules that keep the new code simple: no signals, no long or clever functions |
@@ -15,11 +16,12 @@ For GitHub Copilot. One guide, one sheet to fill in, three commands.
 ## Use it
 
 1. Copy the content of this folder into the root of your repository, on a new branch. If `docs/` or `.github/` exist already, merge the folders.
-2. Open the repository in VS Code, open Copilot Chat and choose **Agent**.
-3. Type `/migration-discover path/to/old-app`. Review the app sheet with the team and sign gate 1.
-4. Start a **new chat**. Type `/migration-protect`. Review the tests and sign gate 2.
-5. Start a **new chat**. Type `/migration-run`.
-6. If a run stops in the middle, start a new chat and type `/migration-run` again. It continues from the notes.
+2. Fill in `docs/migration/APP_BRIEF.md`. One page.
+3. Open the repository in VS Code, open Copilot Chat and choose **Agent**.
+4. Type `/migration-discover`. Answer its open questions, review the app sheet with the team and sign gate 1.
+5. Start a **new chat**. Type `/migration-protect`. It generates all tests in one run. Read its summary and sign gate 2.
+6. Start a **new chat**. Type `/migration-run`.
+7. If a run stops in the middle, start a new chat and type the same command again. It continues where it stopped.
 
 A new chat for each step keeps the agent's memory free for the work.
 
